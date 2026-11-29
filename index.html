@@ -1,0 +1,4519 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090b10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Diário Psicanalítico" />
+  <title>Diário de Leituras Psicanalíticas</title>
+
+  <!-- PWA Manifest via Data URI -->
+  <link
+    rel="manifest"
+    href="data:application/manifest+json,%7B%22name%22%3A%22Di%C3%A1rio%20de%20Leituras%20Psicanal%C3%ADticas%22%2C%22short_name%22%3A%22Di%C3%A1rio%20Psi%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23090b10%22%2C%22theme_color%22%3A%22%233b82f6%22%7D"
+  />
+
+  <!-- Tipografia editorial (Newsreader), interface (Inter) e tabular monoespaçada (JetBrains Mono) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            canvas: '#090b10',
+            surface: '#0d111a',
+            card: '#111520',
+            cardAlt: '#161b28',
+            borderSubtle: '#1e2638',
+            blueMain: '#3b82f6',
+            blueLight: '#60a5fa',
+            blueDark: '#1d4ed8',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Supabase JS v2 (degrada com segurança quando offline) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    html,
+    body {
+      background-color: #090b10;
+      color: #e5e7eb;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .editorial-title {
+      font-family: 'Newsreader', Georgia, serif;
+      hyphens: auto;
+      -webkit-hyphens: auto;
+    }
+
+    .editorial-text {
+      text-align: justify;
+      hyphens: auto;
+      -webkit-hyphens: auto;
+      -ms-hyphens: auto;
+      word-break: break-word;
+    }
+
+    .tabular-figures {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Botões compactos por ícone com tooltips acessíveis */
+    .nav-icon-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 42px;
+      min-height: 42px;
+      border-radius: 0.75rem;
+      transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 120ms ease;
+    }
+
+    .nav-icon-btn:active {
+      transform: scale(0.97);
+    }
+
+    .nav-tooltip {
+      pointer-events: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-4px);
+      background: #161b28;
+      color: #f9fafb;
+      border: 1px solid #2b364f;
+      font-size: 0.7rem;
+      font-weight: 500;
+      line-height: 1;
+      padding: 0.35rem 0.6rem;
+      border-radius: 0.5rem;
+      white-space: nowrap;
+      opacity: 0;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
+      transition: opacity 140ms ease, transform 140ms ease;
+      z-index: 70;
+    }
+
+    .nav-icon-btn:hover .nav-tooltip,
+    .nav-icon-btn:focus-visible .nav-tooltip {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Anel circular SVG animado para progresso de leitura */
+    .progress-ring-circle {
+      transition: stroke-dashoffset 420ms cubic-bezier(0.22, 1, 0.36, 1);
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    /* Barra deslizante minimalista em azul */
+    input[type='range'].blue-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #1e2638;
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type='range'].blue-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #3b82f6;
+      border: 2px solid #090b10;
+      cursor: pointer;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
+    }
+
+    input[type='range'].blue-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #3b82f6;
+      border: 2px solid #090b10;
+      cursor: pointer;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-canvas text-[#e5e7eb] pb-24 sm:pb-12">
+  <!-- Notificações discretas -->
+  <div
+    id="toast-region"
+    class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-[92vw] sm:max-w-sm pointer-events-none"
+    aria-live="polite"
+  ></div>
+
+  <!-- Cabeçalho Editorial com Navegação Compacta por Ícones + Tooltips -->
+  <header class="sticky top-0 z-30 bg-card/95 backdrop-blur-md border-b border-borderSubtle">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-blueLight font-medium">
+            Psicanálise · Agenda & Estudo
+          </span>
+          <span
+            id="sync-badge"
+            class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full border border-borderSubtle bg-cardAlt text-[#cbd5e1]"
+          >
+            <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-blueLight"></span>
+            <span id="sync-label">Conectando</span>
+          </span>
+          <span
+            id="queue-pill"
+            class="hidden text-[11px] tabular-figures px-2 py-0.5 rounded-full bg-blueMain/15 text-blueLight border border-blueMain/30"
+          ></span>
+        </div>
+        <h1 class="editorial-title text-lg sm:text-2xl font-semibold text-[#f9fafb] truncate">
+          Diário de Leituras Psicanalíticas
+        </h1>
+      </div>
+
+      <!-- Navegação Compacta por Ícones com Tooltips (Desktop/Tablet) -->
+      <nav aria-label="Abas principais" class="hidden sm:flex items-center gap-1.5 shrink-0">
+        <button
+          type="button"
+          data-tab="grade"
+          aria-label="Hoje e Grade Semanal"
+          class="main-tab-btn nav-icon-btn border bg-blueMain/20 border-blueMain text-blueLight"
+        >
+          <span class="nav-tooltip">Hoje / Grade</span>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          data-tab="avulsas"
+          aria-label="Rotinas Avulsas"
+          class="main-tab-btn nav-icon-btn border bg-cardAlt border-borderSubtle text-[#cbd5e1] hover:border-blueMain/50"
+        >
+          <span class="nav-tooltip">Rotinas Avulsas</span>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          data-tab="fichamento"
+          aria-label="Fichamento e Trechos"
+          class="main-tab-btn nav-icon-btn border bg-cardAlt border-borderSubtle text-[#cbd5e1] hover:border-blueMain/50"
+        >
+          <span class="nav-tooltip">Fichamento</span>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          data-tab="concluidos"
+          aria-label="Concluídos e Histórico"
+          class="main-tab-btn nav-icon-btn border bg-cardAlt border-borderSubtle text-[#cbd5e1] hover:border-blueMain/50"
+        >
+          <span class="nav-tooltip">Concluídos</span>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          data-tab="ajustes"
+          aria-label="Ajustes e Sincronização"
+          class="main-tab-btn nav-icon-btn border bg-cardAlt border-borderSubtle text-[#cbd5e1] hover:border-blueMain/50"
+        >
+          <span class="nav-tooltip">Sync & Backup</span>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-3 sm:px-6 pt-5 space-y-6">
+    <!-- Painel Modo Foco (Zen Mode) durante cronômetro ativo -->
+    <section
+      id="zen-focus-panel"
+      aria-label="Modo Foco durante cronômetro ativo"
+      class="hidden bg-gradient-to-br from-[#101829] via-card to-[#0c121e] border border-blueMain rounded-2xl p-4 sm:p-5 space-y-4 shadow-[0_0_0_1px_rgba(59,130,246,0.18)]"
+    >
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-borderSubtle pb-3">
+        <div class="space-y-1 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-blueLight">
+              <span id="zen-pulse-dot" class="w-2 h-2 rounded-full bg-blueLight animate-pulse"></span>
+              Modo Foco (Zen)
+            </span>
+            <span id="zen-day-tag" class="text-xs text-[#94a3b8]"></span>
+            <span id="zen-state-tag" class="text-[11px] px-2 py-0.5 rounded-full bg-blueMain/20 text-blueLight">
+              Em andamento
+            </span>
+          </div>
+          <h2 id="zen-item-title" class="editorial-title text-xl sm:text-2xl font-semibold text-[#f9fafb] truncate">
+            Sessão Ativa
+          </h2>
+          <p id="zen-meta-line" class="text-xs text-[#cbd5e1] editorial-text"></p>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0 flex-wrap">
+          <div class="bg-canvas/90 border border-blueMain/40 rounded-xl px-3.5 py-2 text-right">
+            <span class="block text-[10px] uppercase tracking-wider text-[#94a3b8]">Cronômetro</span>
+            <span id="zen-clock-display" class="tabular-figures text-lg sm:text-xl font-semibold text-blueLight">
+              00:00
+            </span>
+          </div>
+
+          <button
+            id="zen-toggle-pause-btn"
+            type="button"
+            class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-cardAlt hover:bg-[#1e2638] border border-borderSubtle text-[#f9fafb] transition min-h-[42px]"
+          >
+            Pausar
+          </button>
+
+          <button
+            id="zen-finish-btn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-blueMain hover:bg-blueLight text-white transition min-h-[42px]"
+          >
+            Finalizar
+          </button>
+        </div>
+      </div>
+
+      <!-- Captura rápida de insights ou citações ao vivo -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <label for="zen-insight-input" class="text-xs font-medium text-[#cbd5e1]">
+            Anotar insight ou citação ao vivo
+          </label>
+          <span class="text-[11px] text-[#94a3b8]">
+            Atalho: <kbd class="px-1.5 py-0.5 rounded bg-canvas border border-borderSubtle font-mono text-[10px]">Espaço</kbd> pausar/retomar · <kbd class="px-1.5 py-0.5 rounded bg-canvas border border-borderSubtle font-mono text-[10px]">Esc</kbd> fechar modais
+          </span>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input
+            id="zen-insight-input"
+            type="text"
+            placeholder="Registre uma ideia clínica, conceito ou citação do texto..."
+            class="flex-1 bg-canvas border border-borderSubtle focus:border-blueMain rounded-xl px-3.5 py-2 text-xs sm:text-sm text-[#f9fafb] placeholder-[#64748b] outline-none min-h-[42px]"
+          />
+          <button
+            id="zen-save-insight-btn"
+            type="button"
+            class="px-4 py-2 rounded-xl text-xs font-semibold bg-cardAlt hover:bg-[#1e2638] border border-blueMain/50 text-blueLight transition min-h-[42px] shrink-0"
+          >
+            Salvar Insight
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ABA 1: HOJE / GRADE                                       -->
+    <!-- ========================================================= -->
+    <div id="tab-panel-grade" class="space-y-6">
+      <!-- Seletor de Dia da Semana (Segunda a Domingo) + Ações Rápidas -->
+      <section aria-label="Seleção de dia da semana" class="bg-card border border-borderSubtle rounded-2xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.16em] text-blueLight font-medium">
+              Dia Selecionado
+            </p>
+            <h2 id="selected-day-title" class="editorial-title text-lg sm:text-xl font-semibold text-[#f9fafb]">
+              Segunda-feira
+            </h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="btn-today-jump"
+              type="button"
+              class="px-3 py-2 rounded-xl text-xs font-medium bg-cardAlt hover:bg-[#1e2638] border border-borderSubtle text-blueLight transition min-h-[40px]"
+            >
+              Hoje
+            </button>
+            <button
+              id="btn-mode-day"
+              type="button"
+              class="px-3 py-2 rounded-xl text-xs font-medium border transition min-h-[40px]"
+            >
+              Dia
+            </button>
+            <button
+              id="btn-mode-week"
+              type="button"
+              class="px-3 py-2 rounded-xl text-xs font-medium border transition min-h-[40px]"
+            >
+              Semana
+            </button>
+            <button
+              id="btn-open-new-book-modal"
+              type="button"
+              class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blueMain hover:bg-blueLight text-white transition min-h-[40px]"
+            >
+              + Adicionar Livro
+            </button>
+            <button
+              id="btn-quick-new-adhoc"
+              type="button"
+              class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-cardAlt hover:bg-[#1e2638] border border-blueMain/50 text-blueLight transition min-h-[40px]"
+            >
+              + Rotina Avulsa
+            </button>
+          </div>
+        </div>
+
+        <div id="day-selector-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+          <!-- Populado via JS -->
+        </div>
+      </section>
+
+      <!-- Destaque no Topo: Leitura do Dia -->
+      <section
+        id="top-day-reading-section"
+        aria-label="Destaque Leitura do Dia"
+        class="bg-card border border-blueMain/60 rounded-2xl p-4 sm:p-5 space-y-4"
+      >
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-borderSubtle pb-3">
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.18em] text-blueLight font-medium">
+              Leitura do Dia
+            </p>
+            <h2 id="top-reading-heading" class="editorial-title text-xl sm:text-2xl font-semibold text-[#f9fafb] mt-0.5">
+              Leitura Programada
+            </h2>
+          </div>
+          <span
+            id="top-reading-summary-pill"
+            class="tabular-figures text-xs font-medium px-3 py-1 rounded-full bg-blueMain/15 text-blueLight border border-blueMain/30 self-start sm:self-auto"
+          >
+            0 / 0 pág.
+          </span>
+        </div>
+
+        <div id="top-day-reading-list" class="space-y-4">
+          <!-- Populado via JS -->
+        </div>
+      </section>
+
+      <!-- Resumo Executivo de Leitura -->
+      <section aria-label="Resumo do progresso de leitura" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="bg-card border border-borderSubtle rounded-2xl p-4">
+          <p class="text-xs text-[#94a3b8]">Total Lido na Grade</p>
+          <p id="stat-total-pages" class="tabular-figures text-2xl font-semibold text-[#f9fafb] mt-1">
+            0 <span class="font-sans text-xs font-normal text-[#94a3b8]">/ 3.793 pág.</span>
+          </p>
+          <div class="mt-2.5 w-full h-1.5 bg-[#1e2638] rounded-full overflow-hidden">
+            <div id="stat-global-bar" class="h-full bg-blueMain rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="bg-card border border-borderSubtle rounded-2xl p-4">
+          <p class="text-xs text-[#94a3b8]">Conclusão Geral</p>
+          <p id="stat-global-pct" class="tabular-figures text-2xl font-semibold text-blueLight mt-1">
+            0,0%
+          </p>
+          <p id="stat-books-done" class="tabular-figures text-xs text-[#94a3b8] mt-1">
+            0 livros ativos na grade
+          </p>
+        </div>
+
+        <div class="bg-card border border-borderSubtle rounded-2xl p-4">
+          <p class="text-xs text-[#94a3b8]">Ritmo Médio</p>
+          <p id="stat-avg-pages" class="tabular-figures text-2xl font-semibold text-[#f9fafb] mt-1">
+            — <span class="font-sans text-xs font-normal text-[#94a3b8]">pág./sessão</span>
+          </p>
+          <p id="stat-sessions-count" class="tabular-figures text-xs text-[#94a3b8] mt-1">
+            0 sessões registradas
+          </p>
+        </div>
+      </section>
+
+      <!-- Cards de Livros (Dia ou Semana) com Editar, Excluir e Concluir -->
+      <section id="weekly-schedule-section" aria-label="Cards de livros" class="space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="schedule-section-title" class="editorial-title text-lg sm:text-xl font-semibold text-[#f9fafb]">
+            Livros do Dia & Ajuste Rápido
+          </h2>
+          <span id="schedule-section-count" class="tabular-figures text-xs text-[#94a3b8]"></span>
+        </div>
+
+        <div id="readings-cards-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populado via JS -->
+        </div>
+      </section>
+
+      <!-- Rotinas Diárias de Estudo: Estudo IBRAPSI, Estudo ABRAFP e Estudo PCO -->
+      <section aria-label="Rotinas diárias de estudo" class="bg-card border border-borderSubtle rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-borderSubtle pb-3">
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.16em] text-blueLight font-medium">
+              Todos os Dias · Segunda a Domingo
+            </p>
+            <h2 class="editorial-title text-lg sm:text-xl font-semibold text-[#f9fafb] mt-0.5">
+              Estudo IBRAPSI, Estudo ABRAFP e Estudo PCO
+            </h2>
+            <p id="routines-day-caption" class="text-xs text-[#94a3b8] editorial-text mt-0.5">
+              Marque a conclusão diária ou inicie o cronômetro informando material, atividade, página inicial e trecho onde parou.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2 self-start sm:self-auto">
+            <label for="routine-date-picker" class="text-xs text-[#94a3b8]">Data:</label>
+            <input
+              id="routine-date-picker"
+              type="date"
+              class="tabular-figures bg-cardAlt border border-borderSubtle focus:border-blueMain rounded-xl px-3 py-2 text-xs text-[#f9fafb] outline-none min-h-[40px]"
+            />
+          </div>
+        </div>
+
+        <div id="routines-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Populado via JS -->
+        </div>
+      </section>
+
+      <!-- Mapa de Calor e Equilíbrio Semanal dos 3 Eixos -->
+      <section aria-label="Mapa de calor e equilíbrio dos eixos" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-card border border-borderSubtle rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[11px] uppercase tracking-[0.16em] text-blueLight font-medium">
+                Constância · 10 Semanas
+              </p>
+              <h3 class="editorial-title text-lg font-semibold text-[#f9fafb]">
+                Mapa de Calor de Estudo e Leitura
+              </h3>
+            </div>
+            <div class="flex items-center gap-1 text-[10px] text-[#94a3b8]">
+              <span>Menos</span>
+              <span class="w-3 h-3 rounded-sm bg-[#161b28] border border-borderSubtle"></span>
+              <span class="w-3 h-3 rounded-sm bg-blueDark/65"></span>
+              <span class="w-3 h-3 rounded-sm bg-blueMain/80"></span>
+              <span class="w-3 h-3 rounded-sm bg-blueLight"></span>
+              <span>Mais</span>
+            </div>
+          </div>
+          <div id="heatmap-container" class="overflow-x-auto pb-1">
+            <!-- Populado via JS -->
+          </div>
+        </div>
+
+        <div class="bg-card border border-borderSubtle rounded-2xl p-4 sm:p-5 space-y-3">
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.16em] text-blueLight font-medium">
+              Últimos 7 Dias
+            </p>
+            <h3 class="editorial-title text-lg font-semibold text-[#f9fafb]">
+              Equilíbrio: IBRAPSI · ABRAFP · PCO
+            </h3>
+          </div>
+          <div id="axis-balance-container" class="space-y-3">
+            <!-- Populado via JS -->
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- ABA 2: ROTINAS AVULSAS (LIVRO, ARTIGO, OUTRO)             -->
+    <!-- ========================================================= -->
+    <div id="tab-panel-avulsas" class="hidden space-y-6">
+      <section aria-label="Cadastrar rotina avulsa" class="bg-card border border-borderSubtle rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="border-b border-borderSubtle pb-3">
+          <p class="text-[11px] uppercase tracking-[0.16em] text-blueLight font-medium">
+            Livre · Pontual ou Recorrente
+          </p>
+          <h2 class="editorial-title text-xl font-semibold text-[#f9fafb] mt-0.5">
+            Nova Rotina Avulsa (Livro, Artigo ou Outro)
+          </h2>
+          <p class="text-xs text-[#94a3b8] editorial-text mt-0.5">
+            Adicione um livro extra, artigo psicanalítico, seminário, transcrição ou qualquer outra rotina com cronômetro e registro de conclusão.
+          </p>
+        </div>
+
+        <form id="adhoc-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+          <div class="lg:col-span-2">
+            <label for="adhoc-title-input" class="block text-xs font-medium text-[#cbd5e1] mb-1">
+              Título / assunto da rotina
+            </label>
+            <input
+              id="adhoc-title-input"
+              type="text"
+              required
+              placeholder="Ex.: Artigo sobre Transferência, Seminário..."
+              class="w-full bg-cardAlt border border-borderSubtle focus:border-blueMain rounded-xl px-3 py-2 text-xs sm:text-sm text-[#f9fafb] placeholder-[#64748b] outline-none min-h-[42px]"
+            />
+          </div>
+
+          <div>
+            <label for="adhoc-type-select" class="block text-xs font-medium text-[#cbd5e1] mb-1">
+              Tipo
+            </label>
+            <select
+              id="adhoc-type-select"
+              class="w-full bg-cardAlt border border-borderSubtle focus:border-blueMain rounded-xl px-3 py-2 text-xs sm:text-sm text-[#f9fafb] outline-none min-h-[42px]"
+            >
+              <option value="Livro">Livro</option>
+              <option value="Artigo">Artigo</option>
+              <option value="Outro">Outro</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="adhoc-day-select" class="block text-xs font-medium text-[#cbd5e1] mb-1">
+              Dia (opcional)
+            </label>
+            <select
+              id="adhoc-day-select"
+              class="w-full bg-cardAlt border border-borderSubtle focus:border-blueMain rounded-xl px-3 py-2 text-xs sm:text-sm text-[#f9fafb] outline-none min-h-[42px]"
+            >
+              <option value="ANY">Qualquer dia / Avulsa</option>
+              <option value="MON">Segunda-feira</option>
+              <option value="TUE">Terça-feira</option>
+              <option value="WED">Quarta-feira</option>
+              <option value="THU">Quinta-feira</option>
+              <option value="FRI">Sexta-feira</option>
+              <option value="SAT">Sábado</option>
+              <option value="SUN">Domingo</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="adhoc-pages-input" class="block text-xs font-medium text-[#cbd5e1] mb-1">
+              Meta de páginas
+            </label>
+            <input
+              id="adhoc-pages-input"
+              type="number"
+              min="0"
+              value="0"
+              class="tabular-figures w-full bg-cardAlt border border-borderSubtle focus:border-blueMain rounded-xl px-3 py-2 text-xs sm:text-sm text-[#f9fafb] outline-none min-h-[42px]"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="w-full px-4 py-2.5 rounded-xl text-xs font-semibold bg-blueMain hover:bg-blueLight text-white transition min-h-[42px]"
+          >
+            Criar Rotina
+          </button>
+        </form>
+      </section>
+
+      <section aria-label="Lista de rotinas avulsas" class="space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="editorial-title text-lg sm:text-xl font-semibold text-[#f9fafb]">
+            Rotinas Avulsas Ativas
+          </h2>
+          <span id="adhoc-count-label" class="tabular-figures text-xs text-[#94a3b8]">0 rotinas</span>
+        </div>
+        <div id="adhoc-cards-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populado via JS -->
+        </div>
+      </section>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- ABA 3: FICHAMENTO & TRECHOS                               -->
+    <!-- ========================================================= -->
+    <div id="tab-panel-fichamento" class="hidden space-y-6">
+      <section aria-label="Caderno de trechos e insights" class="bg-card border border-borderSubtle rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b border-borderSubtle pb-4">
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.16em] text-blueLight font-medium">
+              Arquivo de Passagens & Ideias
+            </p>
+            <h2 class="editorial-title text-xl font-semibold text-[#f9fafb] mt-0.5">
+              Fichamento & Trechos Onde Parou
+            </h2>
+            <p class="text-xs text-[#94a3b8] editorial-text mt-0.5">
+              Trechos exatos onde você parou e insights registrados em livros da grade, Estudo IBRAPSI, Estudo ABRAFP, Estudo PCO e rotinas avulsas.
+            </p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
+            <input
+              id="notes-search-input"
+              type="search"
+              placeholder="Buscar palavra-chave..."
+              class="bg-cardAlt border border-borderSubtle focus:border-blueMain rounded-xl px-3 py-2 text-xs text-[#f9fafb] placeholder-[#64748b] outline-none min-h-[40px] sm:w-52"
+            />
+            <select
+              id="notes-source-filter"
+              aria-label="Filtrar por origem"
+              class="bg-cardAlt border border-borderSubtle focus:border-blueMain rounded-xl px-3 py-2 text-xs text-[#e5e7eb] outline-none min-h-[40px]"
+            >
+              <option value="ALL">Todas as origens</option>
+              <option value="reading">Livros da Grade</option>
+              <option value="ibrapsi">Estudo IBRAPSI</option>
+              <option value="abrafp">Estudo ABRAFP</option>
+              <option value="pco">Estudo PCO</option>
+              <option value="adhoc">Rotinas Avulsas</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="fichamento-list-container" class="space-y-3">
+          <!-- Populado via JS -->
+        </div>
+      </section>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- ABA 4: CONCLUÍDOS & HISTÓRICO                            -->
+    <!-- ========================================================= -->
+    <div id="tab-panel-concluidos" class="hidden space-y-6">
+      <section aria-label="Histórico unificado de concluídos" class="bg-card border border-borderSubtle rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-borderSubtle pb-3">
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.16em] text-blueLight font-medium">
+              Arquivo de Conclusões e Sessões
+            </p>
+            <h2 class="editorial-title text-xl font-semibold text-[#f9fafb] mt-0.5">
+              Livros, Estudos e Rotinas Concluídas
+            </h2>
+            <p class="text-xs text-[#94a3b8] editorial-text mt-0.5">
+              Livros arquivados ao concluir (com opção de reabrir), rotinas avulsas finalizadas e histórico de sessões de leitura e estudo.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2 self-start sm:self-auto">
+            <label for="completed-filter-select" class="sr-only">Filtrar concluídos</label>
+            <select
+              id="completed-filter-select"
+              class="bg-cardAlt border border-borderSubtle focus:border-blueMain rounded-xl px-3 py-2 text-xs text-[#e5e7eb] outline-none min-h-[40px]"
+            >
+              <option value="ALL">Tudo (Livros, Estudos, Avulsas)</option>
+              <option value="BOOK_COMPLETED">Livros Concluídos</option>
+              <option value="ADHOC_COMPLETED">Rotinas Avulsas Concluídas</option>
+              <option value="SESSION_READING">Sessões de Livro</option>
+              <option value="SESSION_ROUTINE">Sessões IBRAPSI / ABRAFP / PCO</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="completed-history-container" class="space-y-3">
+          <!-- Populado via JS -->
+        </div>
+      </section>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- ABA 5: AJUSTES / SYNC / OFFLINE                           -->
+    <!-- ========================================================= -->
+    <div id="tab-panel-ajustes" class="hidden space-y-6">
+      <section aria-label="Backup JSON, reinício e sincronização Supabase" class="bg-card border border-borderSubtle rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-borderSubtle pb-3">
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.16em] text-blueLight font-medium">
+              Local-First · Offline PWA · Supabase Realtime
+            </p>
+            <h2 class="editorial-title text-xl font-semibold text-[#f9fafb] mt-0.5">
+              Sincronização Automática & Backup
+            </h2>
+            <p id="supabase-status-detail" class="text-xs text-[#94a3b8] mt-0.5">
+              Sincronização automática ativada.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="btn-export-json"
+              type="button"
+              class="px-3.5 py-2 rounded-xl text-xs font-medium bg-cardAlt hover:bg-[#1e2638] border border-borderSubtle text-[#f9fafb] transition min-h-[40px]"
+            >
+              Exportar JSON
+            </button>
+            <label
+              for="file-import-json"
+              class="px-3.5 py-2 rounded-xl text-xs font-medium bg-cardAlt hover:bg-[#1e2638] border border-borderSubtle text-[#f9fafb] transition min-h-[40px] cursor-pointer inline-flex items-center"
+            >
+              Importar JSON
+            </label>
+            <input id="file-import-json" type="file" accept="application/json,.json" class="hidden" />
+            <button
+              id="btn-reset-app"
+              type="button"
+              class="px-3.5 py-2 rounded-xl text-xs font-medium bg-red-950/35 hover:bg-red-950/60 border border-red-800/60 text-red-200 transition min-h-[40px]"
+            >
+              Reiniciar Grade
+            </button>
+          </div>
+        </div>
+
+        <form id="supabase-form" class="space-y-3">
+          <div>
+            <label for="sb-url-input" class="block text-xs font-medium text-[#cbd5e1] mb-1">
+              Supabase URL
+            </label>
+            <input
+              id="sb-url-input"
+              type="url"
+              placeholder="https://ntmmptorujihlbutyplx.supabase.co"
+              class="w-full bg-cardAlt border border-borderSubtle focus:border-blueMain rounded-xl px-3 py-2 text-sm text-[#f9fafb] placeholder-[#64748b] outline-none min-h-[40px]"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label for="sb-key-input" class="block text-xs font-medium text-[#cbd5e1] mb-1">
+                Publishable / Anon Key
+              </label>
+              <input
+                id="sb-key-input"
+                type="password"
+                autocomplete="off"
+                placeholder="sb_publishable_..."
+                class="w-full bg-cardAlt border border-borderSubtle focus:border-blueMain rounded-xl px-3 py-2 text-sm text-[#f9fafb] placeholder-[#64748b] outline-none min-h-[40px]"
+              />
+            </div>
+
+            <div>
+              <label for="sb-table-input" class="block text-xs font-medium text-[#cbd5e1] mb-1">
+                Tabela
+              </label>
+              <input
+                id="sb-table-input"
+                type="text"
+                value="reading_diaries"
+                class="w-full bg-cardAlt border border-borderSubtle focus:border-blueMain rounded-xl px-3 py-2 text-sm text-[#f9fafb] outline-none min-h-[40px]"
+              />
+            </div>
+
+            <div>
+              <label for="sb-user-input" class="block text-xs font-medium text-[#cbd5e1] mb-1">
+                Chave / User ID
+              </label>
+              <input
+                id="sb-user-input"
+                type="text"
+                placeholder="idpaulovitor"
+                class="w-full bg-cardAlt border border-borderSubtle focus:border-blueMain rounded-xl px-3 py-2 text-sm text-[#f9fafb] outline-none min-h-[40px]"
+              />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button
+              type="submit"
+              class="px-4 py-2 rounded-xl text-xs font-semibold bg-blueMain hover:bg-blueLight text-white transition min-h-[40px]"
+            >
+              Salvar Credenciais
+            </button>
+            <button
+              id="btn-sb-push"
+              type="button"
+              class="px-3.5 py-2 rounded-xl text-xs font-medium bg-cardAlt hover:bg-[#1e2638] border border-borderSubtle text-[#f9fafb] transition min-h-[40px]"
+            >
+              Sincronizar Agora (Enviar)
+            </button>
+            <button
+              id="btn-sb-pull"
+              type="button"
+              class="px-3.5 py-2 rounded-xl text-xs font-medium bg-cardAlt hover:bg-[#1e2638] border border-borderSubtle text-[#f9fafb] transition min-h-[40px]"
+            >
+              Baixar da Nuvem
+            </button>
+          </div>
+        </form>
+
+        <div class="bg-cardAlt/65 border border-borderSubtle rounded-xl p-3.5 space-y-1.5 text-xs text-[#cbd5e1] editorial-text">
+          <p class="font-semibold text-blueLight">Como funciona o modo Offline + Tempo Real:</p>
+          <p>
+            1. Todas as suas marcações são salvas instantaneamente no aparelho. Se você estiver sem internet, uma fila offline guarda tudo com segurança.
+          </p>
+          <p>
+            2. Assim que a internet voltar, o aplicativo envia o backup para o Supabase automaticamente em segundo plano e mantém outros aparelhos sincronizados em tempo real.
+          </p>
+        </div>
+
+        <div class="space-y-2 border-t border-borderSubtle pt-3">
+          <span class="block text-xs font-medium text-[#cbd5e1]">
+            Permissões SQL no Supabase (<code class="text-blueLight">public.reading_diaries</code>)
+          </span>
+          <pre
+            class="bg-canvas border border-borderSubtle rounded-xl p-3 text-[11px] leading-relaxed text-[#cbd5e1] overflow-x-auto select-all font-mono"
+          >grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on table public.reading_diaries to anon, authenticated;</pre>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal de Segunda Confirmação Global para Ações Críticas -->
+  <div
+    id="confirm-action-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-3 sm:p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="confirm-modal-title"
+  >
+    <div class="bg-card border border-blueMain/60 rounded-2xl w-full max-w-md p-5 sm:p-6 space-y-4 shadow-2xl">
+      <div class="space-y-1.5">
+        <p id="confirm-modal-badge" class="text-[11px] uppercase tracking-[0.16em] text-blueLight font-semibold">
+          Segunda Confirmação
+        </p>
+        <h3 id="confirm-modal-title" class="editorial-title text-xl font-semibold text-[#f9fafb]">
+          Confirmar ação
+        </h3>
+        <p id="confirm-modal-message" class="text-xs sm:text-sm text-[#cbd5e1] editorial-text leading-relaxed">
+          Deseja confirmar esta operação?
+        </p>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-borderSubtle">
+        <button
+          id="confirm-modal-cancel-btn"
+          type="button"
+          class="px-4 py-2.5 rounded-xl text-xs font-medium bg-cardAlt hover:bg-[#1e2638] border border-borderSubtle text-[#cbd5e1] hover:text-white min-h-[42px]"
+        >
+          Cancelar (Esc)
+        </button>
+        <button
+          id="confirm-modal-accept-btn"
+          type="button"
+          class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-blueMain hover:bg-blueLight text-white transition min-h-[42px]"
+        >
+          Confirmar (Enter)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Adicionar / Editar Livro -->
+  <div
+    id="book-crud-modal"
+    class="fixed inset-0 z-40 hidden items-center justify-center bg-black/75 p-3 sm:p-4 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="book-crud-modal-title"
+  >
+    <div class="bg-card border border-borderSubtle rounded-2xl w-full max-w-lg p-5 sm:p-6 space-y-4 my-auto max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-borderSubtle pb-3">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.16em] text-blueLight font-medium">
+            Grade de Leituras
+          </p>
+          <h3 id="book-crud-modal-title" class="editorial-title text-xl font-semibold text-[#f9fafb] mt-0.5">
+            Adicionar Livro
+          </h3>
+        </div>
+        <button
+          id="close-book-crud-btn"
+          type="button"
+          class="nav-icon-btn text-[#94a3b8] hover:text-white"
+          aria-label="Fechar modal de livro"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="book-crud-form" class="space-y-3.5">
+        <input id="book-edit-id" type="hidden" />
+
+        <div>
+          <label for="book-title-input" class="block text-xs font-medium text-[#cbd5e1] mb-1">
+            Título do livro
+          </label>
+          <input
+            id="book-title-input"
+            type="text"
+            required
+            placeholder="Ex.: O Mal-Estar na Cultura"
+            class="w-full bg-cardAlt border border-borderSubtle focus:border-blueMain rounded-xl px-3 py-2 text-sm text-[#f9fafb] placeholder-[#64748b] outline-none min-h-[42px]"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="book-author-input" class="block text-xs font-medium text-[#cbd5e1] mb-1">
+              Autor(a)
+            </label>
+            <input
+              id="book-author-input"
+              type="text"
+              required
+              placeholder="Ex.: S. Freud"
+              class="w-full bg-cardAlt border border-borderSubtle focus:border-blueMain rounded-xl px-3 py-2 text-sm text-[#f9fafb] placeholder-[#64748b] outline-none min-h-[42px]"
+            />
+          </div>
+
+          <div>
+            <label for="book-publisher-input" class="block text-xs font-medium text-[#cbd5e1] mb-1">
+              Editora
+            </label>
+            <input
+              id="book-publisher-input"
+              type="text"
+              placeholder="Ex.: Companhia das Letras"
+              class="w-full bg-cardAlt border border-borderSubtle focus:border-blueMain rounded-xl px-3 py-2 text-sm text-[#f9fafb] placeholder-[#64748b] outline-none min-h-[42px]"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="book-day-select" class="block text-xs font-medium text-[#cbd5e1] mb-1">
+              Dia da semana
+            </label>
+            <select
+              id="book-day-select"
+              class="w-full bg-cardAlt border border-borderSubtle focus:border-blueMain rounded-xl px-3 py-2 text-sm text-[#f9fafb] outline-none min-h-[42px]"
+            >
+              <option value="MON">Segunda-feira</option>
+              <option value="TUE">Terça-feira</option>
+              <option value="WED">Quarta-feira</option>
+              <option value="THU">Quinta-feira</option>
+              <option value="FRI">Sexta-feira</option>
+              <option value="SAT">Sábado</option>
+              <option value="SUN">Domingo</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="book-total-pages-input" class="block text-xs font-medium text-[#cbd5e1] mb-1">
+              Total de páginas
+            </label>
+            <input
+              id="book-total-pages-input"
+              type="number"
+              min="1"
+              required
+              value="200"
+              class="tabular-figures w-full bg-cardAlt border border-borderSubtle focus:border-blueMain rounded-xl px-3 py-2 text-sm text-[#f9fafb] outline-none min-h-[42px]"
+            />
+          </div>
+
+          <div>
+            <label for="book-current-page-input" class="block text-xs font-medium text-[#cbd5e1] mb-1">
+              Página atual
+            </label>
+            <input
+              id="book-current-page-input"
+              type="number"
+              min="0"
+              value="0"
+              class="tabular-figures w-full bg-cardAlt border border-borderSubtle focus:border-blueMain rounded-xl px-3 py-2 text-sm text-[#f9fafb] outline-none min-h-[42px]"
+            />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-borderSubtle">
+          <button
+            id="cancel-book-crud-btn"
+            type="button"
+            class="px-4 py-2 rounded-xl text-xs font-medium bg-cardAlt border border-borderSubtle text-[#cbd5e1] hover:text-white min-h-[42px]"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-xl text-xs font-semibold bg-blueMain hover:bg-blueLight text-white transition min-h-[42px]"
+          >
+            Salvar Livro
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Finalização de Cronômetro e Registro de Sessão -->
+  <div
+    id="finish-modal"
+    class="fixed inset-0 z-40 hidden items-center justify-center bg-black/75 p-3 sm:p-4 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="finish-modal-title"
+  >
+    <div class="bg-card border border-borderSubtle rounded-2xl w-full max-w-lg p-5 sm:p-6 space-y-4 my-auto max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-borderSubtle pb-3">
+        <div>
+          <p id="finish-modal-badge" class="text-[11px] uppercase tracking-[0.16em] text-blueLight font-medium">
+            Encerrar Sessão
+          </p>
+          <h3 id="finish-modal-title" class="editorial-title text-xl font-semibold text-[#f9fafb] mt-0.5">
+            Concluir Sessão e Registrar Parada
+          </h3>
+          <p id="finish-modal-subtitle" class="text-xs text-[#94a3b8] editorial-text mt-1">
+            Informe a página em que parou, os minutos e o texto/trecho específico onde parou.
+          </p>
+        </div>
+
+        <button
+          id="close-finish-modal-btn"
+          type="button"
+          class="nav-icon-btn text-[#94a3b8] hover:text-white"
+          aria-label="Fechar modal de finalização"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="finish-modal-form" class="space-y-3.5">
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label for="finish-start-page" class="block text-xs font-medium text-[#cbd5e1] mb-1">
+              Pág. inicial
+            </label>
+            <input
+              id="finish-start-page"
+              type="number"
+              min="0"
+              class="tabular-figures w-full bg-cardAlt border border-borderSubtle focus:border-blueMain rounded-xl px-3 py-2 text-sm text-[#f9fafb] outline-none min-h-[42px]"
+            />
+          </div>
+
+          <div>
+            <label for="finish-end-page" class="block text-xs font-medium text-[#cbd5e1] mb-1">
+              Página onde parei
+            </label>
+            <input
+              id="finish-end-page"
+              type="number"
+              min="0"
+              required
+              class="tabular-figures w-full bg-cardAlt border border-blueMain focus:border-blueLight rounded-xl px-3 py-2 text-sm font-semibold text-blueLight outline-none min-h-[42px]"
+            />
+          </div>
+
+          <div>
+            <label for="finish-elapsed-minutes" class="block text-xs font-medium text-[#cbd5e1] mb-1">
+              Minutos
+            </label>
+            <input
+              id="finish-elapsed-minutes"
+              type="number"
+              min="0"
+              step="0.1"
+              required
+              class="tabular-figures w-full bg-cardAlt border border-borderSubtle focus:border-blueMain rounded-xl px-3 py-2 text-sm text-[#f9fafb] outline-none min-h-[42px]"
+            />
+          </div>
+        </div>
+
+        <p id="finish-calc-line" class="tabular-figures text-xs text-[#cbd5e1] bg-cardAlt border border-borderSubtle rounded-xl px-3 py-2">
+          Páginas avançadas: 0 pág.
+        </p>
+
+        <div>
+          <label for="finish-stopping-passage" class="block text-xs font-medium text-[#cbd5e1] mb-1">
+            Texto / trecho específico onde parei
+          </label>
+          <textarea
+            id="finish-stopping-passage"
+            rows="3"
+            placeholder="Escreva ou cole o trecho exato do texto onde você parou..."
+            class="w-full bg-cardAlt border border-borderSubtle focus:border-blueMain rounded-xl px-3 py-2 text-sm text-[#f9fafb] placeholder-[#64748b] outline-none editorial-text"
+          ></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="finish-material-input" class="block text-xs font-medium text-[#cbd5e1] mb-1">
+              Material / leitura
+            </label>
+            <input
+              id="finish-material-input"
+              type="text"
+              placeholder="Ex.: Capítulo, texto, caso..."
+              class="w-full bg-cardAlt border border-borderSubtle focus:border-blueMain rounded-xl px-3 py-2 text-xs text-[#f9fafb] placeholder-[#64748b] outline-none min-h-[40px]"
+            />
+          </div>
+
+          <div>
+            <label for="finish-activity-input" class="block text-xs font-medium text-[#cbd5e1] mb-1">
+              Atividade
+            </label>
+            <input
+              id="finish-activity-input"
+              type="text"
+              placeholder="Ex.: leitura, fichamento, estudo..."
+              class="w-full bg-cardAlt border border-borderSubtle focus:border-blueMain rounded-xl px-3 py-2 text-xs text-[#f9fafb] placeholder-[#64748b] outline-none min-h-[40px]"
+            />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-borderSubtle">
+          <button
+            id="cancel-finish-modal-btn"
+            type="button"
+            class="px-4 py-2 rounded-xl text-xs font-medium bg-cardAlt border border-borderSubtle text-[#cbd5e1] hover:text-white min-h-[42px]"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-xl text-xs font-semibold bg-blueMain hover:bg-blueLight text-white transition min-h-[42px]"
+          >
+            Salvar Sessão
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Barra inferior compacta por ícones com tooltips apenas em telas pequenas -->
+  <div class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-card/95 backdrop-blur-md border-t border-borderSubtle px-2 py-1.5 flex items-center justify-around">
+    <button
+      type="button"
+      data-tab="grade"
+      aria-label="Grade"
+      class="mobile-tab-btn nav-icon-btn min-w-[44px] min-h-[40px] text-blueLight bg-blueMain/15"
+    >
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <rect x="3" y="4" width="18" height="18" rx="2" />
+        <line x1="3" y1="10" x2="21" y2="10" />
+      </svg>
+    </button>
+    <button
+      type="button"
+      data-tab="avulsas"
+      aria-label="Avulsas"
+      class="mobile-tab-btn nav-icon-btn min-w-[44px] min-h-[40px] text-[#cbd5e1]"
+    >
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+    </button>
+    <button
+      type="button"
+      data-tab="fichamento"
+      aria-label="Fichamento"
+      class="mobile-tab-btn nav-icon-btn min-w-[44px] min-h-[40px] text-[#cbd5e1]"
+    >
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+      </svg>
+    </button>
+    <button
+      type="button"
+      data-tab="concluidos"
+      aria-label="Concluídos"
+      class="mobile-tab-btn nav-icon-btn min-w-[44px] min-h-[40px] text-[#cbd5e1]"
+    >
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <polyline points="20 6 9 17 4 12" />
+      </svg>
+    </button>
+    <button
+      type="button"
+      data-tab="ajustes"
+      aria-label="Sincronização"
+      class="mobile-tab-btn nav-icon-btn min-w-[44px] min-h-[40px] text-[#cbd5e1]"
+    >
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="17 8 12 3 7 8" />
+        <line x1="12" y1="3" x2="12" y2="15" />
+      </svg>
+    </button>
+  </div>
+
+  <script>
+    /**
+     * Registro de Service Worker inline para suporte Offline real (PWA).
+     */
+    (function registerOfflineServiceWorker() {
+      if (!('serviceWorker' in navigator)) return;
+      const swCode = `
+        const CACHE_NAME = 'diario-psicanalitico-offline-v1';
+        self.addEventListener('install', (event) => {
+          self.skipWaiting();
+          event.waitUntil(
+            caches.open(CACHE_NAME).then((cache) => cache.addAll(['./']).catch(() => {}))
+          );
+        });
+        self.addEventListener('activate', (event) => {
+          event.waitUntil(self.clients.claim());
+        });
+        self.addEventListener('fetch', (event) => {
+          const req = event.request;
+          if (req.method !== 'GET') return;
+          if (req.url.includes('supabase.co')) return;
+          event.respondWith(
+            caches.match(req).then((cached) => {
+              const networkFetch = fetch(req)
+                .then((res) => {
+                  if (res && res.status === 200) {
+                    const clone = res.clone();
+                    caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
+                  }
+                  return res;
+                })
+                .catch(() => cached);
+              return cached || networkFetch;
+            })
+          );
+        });
+      `;
+      try {
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      } catch (_err) {
+        // Ignora silenciosamente em ambientes sandboxed
+      }
+    })();
+
+    /**
+     * Credenciais pré-configuradas do projeto Supabase do usuário.
+     */
+    const DEFAULT_SUPABASE_URL = 'https://ntmmptorujihlbutyplx.supabase.co';
+    const DEFAULT_SUPABASE_KEY = 'sb_publishable_jzVLMun86HOcBMi25ZVNBA_OZYv0qm2';
+    const DEFAULT_SUPABASE_TABLE = 'reading_diaries';
+    const DEFAULT_SUPABASE_USER = 'idpaulovitor';
+
+    /**
+     * Grade semanal exata de Segunda a Domingo.
+     */
+    const INITIAL_READINGS = [
+      {
+        id: 'seg-interpretacao-sonhos',
+        dayKey: 'MON',
+        dayLabel: 'Segunda-feira',
+        shortDay: 'Seg',
+        title: 'A Interpretação dos Sonhos',
+        author: 'S. Freud',
+        publisher: 'Companhia das Letras',
+        totalPages: 736,
+        currentPage: 0,
+        note: '',
+      },
+      {
+        id: 'ter-introducao-lacaniana',
+        dayKey: 'TUE',
+        dayLabel: 'Terça-feira',
+        shortDay: 'Ter',
+        title: 'Introdução Clínica à Psicanálise Lacaniana',
+        author: 'Bruce Fink',
+        publisher: 'Zahar',
+        totalPages: 328,
+        currentPage: 0,
+        note: '',
+      },
+      {
+        id: 'qua-neurose-psicose-perversao',
+        dayKey: 'WED',
+        dayLabel: 'Quarta-feira',
+        shortDay: 'Qua',
+        title: 'Neurose, Psicose e Perversão',
+        author: 'S. Freud',
+        publisher: 'Autêntica',
+        totalPages: 225,
+        currentPage: 0,
+        note: '',
+      },
+      {
+        id: 'qua-alem-principio-prazer',
+        dayKey: 'WED',
+        dayLabel: 'Quarta-feira',
+        shortDay: 'Qua',
+        title: 'Além do Princípio do Prazer',
+        author: 'S. Freud',
+        publisher: 'Autêntica',
+        totalPages: 512,
+        currentPage: 0,
+        note: '',
+      },
+      {
+        id: 'qui-neurose-nao-neurose',
+        dayKey: 'THU',
+        dayLabel: 'Quinta-feira',
+        shortDay: 'Qui',
+        title: 'Neurose e Não Neurose',
+        author: 'Marion Minerbo',
+        publisher: 'Blucher',
+        totalPages: 320,
+        currentPage: 0,
+        note: '',
+      },
+      {
+        id: 'sex-tres-ensaios-sexualidade',
+        dayKey: 'FRI',
+        dayLabel: 'Sexta-feira',
+        shortDay: 'Sex',
+        title: 'Três Ensaios sobre a Teoria da Sexualidade',
+        author: 'S. Freud',
+        publisher: 'Companhia das Letras',
+        totalPages: 408,
+        currentPage: 0,
+        note: '',
+      },
+      {
+        id: 'sab-corpo-guarda-marcas',
+        dayKey: 'SAT',
+        dayLabel: 'Sábado',
+        shortDay: 'Sáb',
+        title: 'O Corpo Guarda as Marcas',
+        author: 'Bessel van der Kolk',
+        publisher: 'Sextante',
+        totalPages: 480,
+        currentPage: 0,
+        note: '',
+      },
+      {
+        id: 'dom-historias-clinicas',
+        dayKey: 'SUN',
+        dayLabel: 'Domingo',
+        shortDay: 'Dom',
+        title: 'Histórias Clínicas',
+        author: 'S. Freud',
+        publisher: 'Autêntica',
+        totalPages: 784,
+        currentPage: 0,
+        note: '',
+      },
+    ];
+
+    /**
+     * Rotinas diárias presentes todos os dias da semana (Segunda a Domingo).
+     */
+    const DAILY_ROUTINES = [
+      { key: 'ibrapsi', title: 'Estudo IBRAPSI', tag: 'Estudo IBRAPSI' },
+      { key: 'abrafp', title: 'Estudo ABRAFP', tag: 'Estudo ABRAFP' },
+      { key: 'pco', title: 'Estudo PCO', tag: 'Estudo PCO' },
+    ];
+
+    const DAYS = [
+      { key: 'MON', label: 'Segunda-feira', short: 'Seg' },
+      { key: 'TUE', label: 'Terça-feira', short: 'Ter' },
+      { key: 'WED', label: 'Quarta-feira', short: 'Qua' },
+      { key: 'THU', label: 'Quinta-feira', short: 'Qui' },
+      { key: 'FRI', label: 'Sexta-feira', short: 'Sex' },
+      { key: 'SAT', label: 'Sábado', short: 'Sáb' },
+      { key: 'SUN', label: 'Domingo', short: 'Dom' },
+    ];
+
+    const STORAGE_KEY = 'diario_psicanalitico_v3_state';
+    const SB_CONFIG_KEY = 'diario_psicanalitico_v3_sb';
+
+    let memoryFallbackState = null;
+    let memoryFallbackSb = null;
+
+    function safeGetItem(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch (_err) {
+        if (key === STORAGE_KEY) return memoryFallbackState;
+        if (key === SB_CONFIG_KEY) return memoryFallbackSb;
+        return null;
+      }
+    }
+
+    function safeSetItem(key, value) {
+      try {
+        window.localStorage.setItem(key, value);
+      } catch (_err) {
+        if (key === STORAGE_KEY) memoryFallbackState = value;
+        if (key === SB_CONFIG_KEY) memoryFallbackSb = value;
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getDayMeta(dayKey) {
+      return DAYS.find((d) => d.key === dayKey) || DAYS[0];
+    }
+
+    function getTodayDateISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDatePtBR(isoDate) {
+      if (!isoDate || typeof isoDate !== 'string') return formatDatePtBR(getTodayDateISO());
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function getCurrentDayKey() {
+      const idx = new Date().getDay();
+      const map = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+      return map[idx] || 'MON';
+    }
+
+    function createDefaultState() {
+      return {
+        activeTab: 'grade',
+        selectedDay: getCurrentDayKey(),
+        viewMode: 'DAY',
+        routineDate: getTodayDateISO(),
+        completedFilter: 'ALL',
+        notesSourceFilter: 'ALL',
+        notesSearchQuery: '',
+        updatedAt: new Date().toISOString(),
+        readings: INITIAL_READINGS.map((item) => ({ ...item })),
+        completedBooks: [],
+        adhocRoutines: [],
+        completedAdhocRoutines: [],
+        routinePages: {
+          ibrapsi: 0,
+          abrafp: 0,
+          pco: 0,
+        },
+        routineChecks: {},
+        activeTimers: {},
+        sessions: [],
+        liveInsights: [],
+      };
+    }
+
+    function normalizeState(raw) {
+      const base = createDefaultState();
+      if (!raw || typeof raw !== 'object') return base;
+
+      const validTabs = new Set(['grade', 'avulsas', 'fichamento', 'concluidos', 'ajustes']);
+      const activeTab = validTabs.has(raw.activeTab) ? raw.activeTab : 'grade';
+
+      const validDayKeys = new Set(DAYS.map((d) => d.key));
+      const selectedDay = validDayKeys.has(raw.selectedDay) ? raw.selectedDay : base.selectedDay;
+      const viewMode = raw.viewMode === 'WEEK' ? 'WEEK' : 'DAY';
+      const routineDate =
+        typeof raw.routineDate === 'string' && raw.routineDate.trim()
+          ? raw.routineDate.trim()
+          : getTodayDateISO();
+
+      const completedFilter = [
+        'ALL',
+        'BOOK_COMPLETED',
+        'ADHOC_COMPLETED',
+        'SESSION_READING',
+        'SESSION_ROUTINE',
+      ].includes(raw.completedFilter)
+        ? raw.completedFilter
+        : 'ALL';
+
+      const notesSourceFilter = ['ALL', 'reading', 'ibrapsi', 'abrafp', 'pco', 'adhoc'].includes(
+        raw.notesSourceFilter
+      )
+        ? raw.notesSourceFilter
+        : 'ALL';
+
+      const notesSearchQuery =
+        typeof raw.notesSearchQuery === 'string' ? raw.notesSearchQuery : '';
+
+      const readings = Array.isArray(raw.readings)
+        ? raw.readings
+            .filter((r) => r && typeof r === 'object' && r.title)
+            .map((r) => {
+              const dKey = validDayKeys.has(r.dayKey) ? r.dayKey : 'MON';
+              const dMeta = getDayMeta(dKey);
+              const total = Math.max(1, Math.round(Number(r.totalPages) || 100));
+              const cur = Math.max(0, Math.min(total, Math.round(Number(r.currentPage) || 0)));
+              return {
+                id: String(r.id || `book_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`),
+                dayKey: dKey,
+                dayLabel: dMeta.label,
+                shortDay: dMeta.short,
+                title: String(r.title).trim(),
+                author: String(r.author || 'Autor não informado').trim(),
+                publisher: String(r.publisher || '').trim(),
+                totalPages: total,
+                currentPage: cur,
+                note: typeof r.note === 'string' ? r.note : '',
+              };
+            })
+        : base.readings;
+
+      const completedBooks = Array.isArray(raw.completedBooks)
+        ? raw.completedBooks.filter((b) => b && typeof b === 'object').slice(0, 200)
+        : [];
+
+      const adhocRoutines = Array.isArray(raw.adhocRoutines)
+        ? raw.adhocRoutines
+            .filter((a) => a && typeof a === 'object' && a.title)
+            .map((a) => ({
+              id: String(a.id || `adhoc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`),
+              title: String(a.title).trim(),
+              type: ['Livro', 'Artigo', 'Outro'].includes(a.type) ? a.type : 'Outro',
+              dayKey: a.dayKey === 'ANY' || validDayKeys.has(a.dayKey) ? a.dayKey : 'ANY',
+              targetPages: Math.max(0, Math.round(Number(a.targetPages) || 0)),
+              currentPage: Math.max(0, Math.round(Number(a.currentPage) || 0)),
+              note: typeof a.note === 'string' ? a.note : '',
+            }))
+        : [];
+
+      const completedAdhocRoutines = Array.isArray(raw.completedAdhocRoutines)
+        ? raw.completedAdhocRoutines.filter((a) => a && typeof a === 'object').slice(0, 200)
+        : [];
+
+      const routinePages = {
+        ibrapsi: Math.max(0, Math.round(Number(raw.routinePages?.ibrapsi) || 0)),
+        abrafp: Math.max(0, Math.round(Number(raw.routinePages?.abrafp) || 0)),
+        pco: Math.max(0, Math.round(Number(raw.routinePages?.pco) || 0)),
+      };
+
+      const routineChecks =
+        raw.routineChecks && typeof raw.routineChecks === 'object' ? { ...raw.routineChecks } : {};
+
+      const activeTimers = {};
+      if (raw.activeTimers && typeof raw.activeTimers === 'object') {
+        Object.entries(raw.activeTimers).forEach(([k, t]) => {
+          if (t && typeof t === 'object' && (Number(t.startedAtMs) > 0 || Boolean(t.paused))) {
+            const kind = ['reading', 'routine', 'adhoc'].includes(t.kind) ? t.kind : 'reading';
+            activeTimers[k] = {
+              kind,
+              targetId: String(t.targetId || ''),
+              dayKey: validDayKeys.has(t.dayKey) ? t.dayKey : selectedDay,
+              dateISO: typeof t.dateISO === 'string' && t.dateISO ? t.dateISO : getTodayDateISO(),
+              startPage: Math.max(0, Math.round(Number(t.startPage) || 0)),
+              material: typeof t.material === 'string' ? t.material : '',
+              activity: typeof t.activity === 'string' ? t.activity : '',
+              startedAtMs: Number(t.startedAtMs) || 0,
+              accumulatedMs: Math.max(0, Number(t.accumulatedMs) || 0),
+              paused: Boolean(t.paused),
+            };
+          }
+        });
+      }
+
+      const sessions = Array.isArray(raw.sessions)
+        ? raw.sessions.filter((s) => s && typeof s === 'object').slice(0, 400)
+        : [];
+
+      const liveInsights = Array.isArray(raw.liveInsights)
+        ? raw.liveInsights.filter((n) => n && typeof n === 'object').slice(0, 300)
+        : [];
+
+      return {
+        activeTab,
+        selectedDay,
+        viewMode,
+        routineDate,
+        completedFilter,
+        notesSourceFilter,
+        notesSearchQuery,
+        updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : new Date().toISOString(),
+        readings,
+        completedBooks,
+        adhocRoutines,
+        completedAdhocRoutines,
+        routinePages,
+        routineChecks,
+        activeTimers,
+        sessions,
+        liveInsights,
+      };
+    }
+
+    function loadState() {
+      try {
+        const rawStr = safeGetItem(STORAGE_KEY);
+        if (!rawStr) return createDefaultState();
+        return normalizeState(JSON.parse(rawStr));
+      } catch (_err) {
+        return createDefaultState();
+      }
+    }
+
+    function createDefaultSbConfig() {
+      return {
+        url: DEFAULT_SUPABASE_URL,
+        anonKey: DEFAULT_SUPABASE_KEY,
+        table: DEFAULT_SUPABASE_TABLE,
+        userId: DEFAULT_SUPABASE_USER,
+        lastSyncedAt: '',
+        dirty: false,
+        pendingPushCount: 0,
+      };
+    }
+
+    function loadSbConfig() {
+      try {
+        const rawStr = safeGetItem(SB_CONFIG_KEY);
+        if (!rawStr) return createDefaultSbConfig();
+        const parsed = JSON.parse(rawStr);
+        return {
+          url:
+            typeof parsed?.url === 'string' && parsed.url.trim()
+              ? parsed.url.trim().replace(/\/+$/, '')
+              : DEFAULT_SUPABASE_URL,
+          anonKey:
+            typeof parsed?.anonKey === 'string' && parsed.anonKey.trim()
+              ? parsed.anonKey.trim()
+              : DEFAULT_SUPABASE_KEY,
+          table:
+            typeof parsed?.table === 'string' && parsed.table.trim()
+              ? parsed.table.trim()
+              : DEFAULT_SUPABASE_TABLE,
+          userId:
+            typeof parsed?.userId === 'string' && parsed.userId.trim()
+              ? parsed.userId.trim()
+              : DEFAULT_SUPABASE_USER,
+          lastSyncedAt: typeof parsed?.lastSyncedAt === 'string' ? parsed.lastSyncedAt : '',
+          dirty: Boolean(parsed?.dirty),
+          pendingPushCount: Math.max(0, Number(parsed?.pendingPushCount) || 0),
+        };
+      } catch (_err) {
+        return createDefaultSbConfig();
+      }
+    }
+
+    let appState = loadState();
+    let sbConfig = loadSbConfig();
+    let pendingFinishTimerKey = null;
+    let debouncedPushTimer = null;
+    let supabaseClientInstance = null;
+    let realtimeChannel = null;
+    let pollingIntervalId = null;
+    let isApplyingRemoteUpdate = false;
+
+    function isSandboxedCanvasEnvironment() {
+      try {
+        if (window.location.protocol === 'blob:' || window.location.protocol === 'data:' || window.location.protocol === 'srcdoc:') {
+          return true;
+        }
+        if (window.self !== window.top) {
+          // Verifica se o iframe possui restrições de origem/sandbox
+          try {
+            const _topHost = window.top.location.hostname;
+            if (_topHost && _topHost !== window.location.hostname) return true;
+          } catch (_crossOriginErr) {
+            return true;
+          }
+        }
+      } catch (_err) {
+        return true;
+      }
+      return false;
+    }
+
+    function saveSbConfig() {
+      safeSetItem(SB_CONFIG_KEY, JSON.stringify(sbConfig));
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-region');
+      if (!container) return;
+
+      const borderMap = {
+        success: 'border-blueMain text-[#f9fafb]',
+        error: 'border-red-500/70 text-red-200',
+        info: 'border-borderSubtle text-[#e5e7eb]',
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `bg-card border ${
+        borderMap[type] || borderMap.info
+      } rounded-xl px-3.5 py-2.5 text-xs font-medium shadow-lg transition-opacity duration-200`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 220);
+      }, 3200);
+    }
+
+    /**
+     * Segunda Confirmação Global (Pop-up / Card) para ações críticas.
+     */
+    let activeConfirmCallback = null;
+
+    function requestSecondConfirmation({ title, message, badge = 'Segunda Confirmação', danger = false, onConfirm }) {
+      const modal = document.getElementById('confirm-action-modal');
+      const badgeEl = document.getElementById('confirm-modal-badge');
+      const titleEl = document.getElementById('confirm-modal-title');
+      const msgEl = document.getElementById('confirm-modal-message');
+      const acceptBtn = document.getElementById('confirm-modal-accept-btn');
+
+      if (!modal || !onConfirm) return;
+
+      badgeEl.textContent = badge;
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+
+      if (danger) {
+        acceptBtn.className =
+          'px-4 py-2.5 rounded-xl text-xs font-semibold bg-red-600 hover:bg-red-500 text-white transition min-h-[42px]';
+      } else {
+        acceptBtn.className =
+          'px-4 py-2.5 rounded-xl text-xs font-semibold bg-blueMain hover:bg-blueLight text-white transition min-h-[42px]';
+      }
+
+      activeConfirmCallback = onConfirm;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      acceptBtn.focus();
+    }
+
+    function closeSecondConfirmation() {
+      const modal = document.getElementById('confirm-action-modal');
+      activeConfirmCallback = null;
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function getSupabaseClient() {
+      if (!sbConfig.url || !sbConfig.anonKey || !sbConfig.userId) return null;
+      if (!window.supabase || typeof window.supabase.createClient !== 'function') return null;
+      if (!supabaseClientInstance) {
+        supabaseClientInstance = window.supabase.createClient(sbConfig.url, sbConfig.anonKey, {
+          realtime: {
+            params: {
+              eventsPerSecond: 2,
+            },
+          },
+        });
+      }
+      return supabaseClientInstance;
+    }
+
+    function resetSupabaseClient() {
+      if (pollingIntervalId) {
+        clearInterval(pollingIntervalId);
+        pollingIntervalId = null;
+      }
+      if (realtimeChannel && supabaseClientInstance) {
+        try {
+          supabaseClientInstance.removeChannel(realtimeChannel);
+        } catch (_e) {}
+      }
+      realtimeChannel = null;
+      supabaseClientInstance = null;
+    }
+
+    function isSupabaseReady() {
+      return Boolean(getSupabaseClient());
+    }
+
+    function setSyncBadge(mode, detailText = '') {
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-label');
+      const queuePill = document.getElementById('queue-pill');
+      const detailEl = document.getElementById('supabase-status-detail');
+
+      const offlineNow = typeof navigator !== 'undefined' && navigator.onLine === false;
+
+      if (dot && label) {
+        if (offlineNow) {
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+          label.textContent = 'Offline (Local)';
+        } else if (mode === 'SYNCED') {
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-blueLight';
+          label.textContent = 'Sincronizado';
+        } else if (mode === 'SYNCING') {
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-blueMain animate-pulse';
+          label.textContent = 'Sincronizando';
+        } else if (mode === 'PENDING') {
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+          label.textContent = 'Fila Offline';
+        } else if (mode === 'ERROR') {
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-red-400';
+          label.textContent = 'Pendente';
+        } else {
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-400';
+          label.textContent = 'Local';
+        }
+      }
+
+      if (queuePill) {
+        if (sbConfig.pendingPushCount > 0) {
+          queuePill.textContent = `Fila: ${sbConfig.pendingPushCount}`;
+          queuePill.classList.remove('hidden');
+        } else {
+          queuePill.classList.add('hidden');
+        }
+      }
+
+      if (detailEl) {
+        const netLabel = offlineNow ? 'Sem internet (salvando offline)' : 'Online · Tempo real ativo';
+        const lastSync = sbConfig.lastSyncedAt
+          ? `Última sincronização: ${new Date(sbConfig.lastSyncedAt).toLocaleString('pt-BR')}`
+          : 'Aguardando primeira sincronização.';
+        const queueInfo =
+          sbConfig.pendingPushCount > 0
+            ? ` · ${sbConfig.pendingPushCount} alteração(ões) na fila para envio`
+            : '';
+        detailEl.textContent = `${netLabel}${detailText ? ` · ${detailText}` : ''} · ${lastSync}${queueInfo}`;
+      }
+    }
+
+    function scheduleAutoPush() {
+      clearTimeout(debouncedPushTimer);
+      debouncedPushTimer = setTimeout(() => {
+        if (isSupabaseReady() && navigator.onLine !== false && (sbConfig.dirty || sbConfig.pendingPushCount > 0)) {
+          pushCloudData({ silent: true });
+        }
+      }, 1200);
+    }
+
+    function persistState({ touchTimestamp = true, queueCloud = true } = {}) {
+      if (isApplyingRemoteUpdate) return;
+      if (touchTimestamp) {
+        appState.updatedAt = new Date().toISOString();
+      }
+      safeSetItem(STORAGE_KEY, JSON.stringify(appState));
+
+      if (queueCloud) {
+        sbConfig.dirty = true;
+        sbConfig.pendingPushCount = (Number(sbConfig.pendingPushCount) || 0) + 1;
+        saveSbConfig();
+        setSyncBadge('PENDING');
+        scheduleAutoPush();
+      }
+    }
+
+    async function pushCloudData({ silent = false } = {}) {
+      const client = getSupabaseClient();
+      if (!client) {
+        if (!silent) showToast('Configure URL, chave e usuário do Supabase.', 'info');
+        return false;
+      }
+
+      if (navigator.onLine === false) {
+        setSyncBadge('PENDING', 'Aguardando conexão com a internet');
+        if (!silent) showToast('Sem internet agora. O backup será enviado automaticamente ao reconectar.', 'info');
+        return false;
+      }
+
+      setSyncBadge('SYNCING');
+      try {
+        const { error } = await client.from(sbConfig.table).upsert(
+          {
+            user_id: sbConfig.userId,
+            payload: appState,
+            updated_at: appState.updatedAt || new Date().toISOString(),
+          },
+          { onConflict: 'user_id' }
+        );
+
+        if (error) throw error;
+
+        sbConfig.dirty = false;
+        sbConfig.pendingPushCount = 0;
+        sbConfig.lastSyncedAt = new Date().toISOString();
+        saveSbConfig();
+        setSyncBadge('SYNCED');
+        if (!silent) showToast('Backup sincronizado com o Supabase.', 'success');
+        return true;
+      } catch (err) {
+        console.error('Erro ao enviar para o Supabase:', err);
+        setSyncBadge('ERROR', 'Mantido localmente na fila automática');
+        if (!silent) showToast('Não foi possível conectar ao Supabase agora. Seus dados continuam salvos localmente.', 'error');
+        return false;
+      }
+    }
+
+    async function pullCloudData({ silent = false, forceOverwrite = false } = {}) {
+      const client = getSupabaseClient();
+      if (!client) {
+        if (!silent) showToast('Configure URL, chave e usuário do Supabase.', 'info');
+        return false;
+      }
+
+      if (navigator.onLine === false) {
+        setSyncBadge('PENDING');
+        if (!silent) showToast('Você está offline no momento.', 'info');
+        return false;
+      }
+
+      setSyncBadge('SYNCING');
+      try {
+        const { data, error } = await client
+          .from(sbConfig.table)
+          .select('payload, updated_at')
+          .eq('user_id', sbConfig.userId)
+          .maybeSingle();
+
+        if (error) throw error;
+
+        if (!data || !data.payload) {
+          sbConfig.lastSyncedAt = new Date().toISOString();
+          saveSbConfig();
+          // Se ainda não existe backup na nuvem, envia o estado inicial automaticamente
+          await pushCloudData({ silent: true });
+          if (!silent) showToast('Backup inicial enviado para o Supabase.', 'success');
+          return true;
+        }
+
+        const remoteTime = new Date(data.updated_at || data.payload.updatedAt || 0).getTime();
+        const localTime = new Date(appState.updatedAt || 0).getTime();
+
+        if (forceOverwrite || (!sbConfig.dirty && remoteTime > localTime)) {
+          isApplyingRemoteUpdate = true;
+          try {
+            appState = normalizeState(data.payload);
+            safeSetItem(STORAGE_KEY, JSON.stringify(appState));
+            renderTabs();
+            renderAll();
+          } finally {
+            isApplyingRemoteUpdate = false;
+          }
+          if (!silent) showToast('Dados atualizados da nuvem.', 'success');
+        } else if (sbConfig.dirty || localTime > remoteTime) {
+          await pushCloudData({ silent: true });
+        }
+
+        sbConfig.lastSyncedAt = new Date().toISOString();
+        saveSbConfig();
+        setSyncBadge(sbConfig.dirty ? 'PENDING' : 'SYNCED');
+        return true;
+      } catch (err) {
+        console.error('Erro ao baixar do Supabase:', err);
+        setSyncBadge('ERROR', 'Usando cache local offline');
+        if (!silent) showToast('Falha ao consultar o Supabase. Dados locais preservados.', 'error');
+        return false;
+      }
+    }
+
+    function initSupabaseRealtime() {
+      const client = getSupabaseClient();
+      if (!client) return;
+
+      // Inicia sincronização periódica via HTTPS (funciona em qualquer ambiente, inclusive Canvas e PWA)
+      if (!pollingIntervalId) {
+        pollingIntervalId = setInterval(() => {
+          if (document.visibilityState === 'visible' && isSupabaseReady() && navigator.onLine !== false) {
+            if (sbConfig.dirty || sbConfig.pendingPushCount > 0) {
+              pushCloudData({ silent: true });
+            } else {
+              pullCloudData({ silent: true });
+            }
+          }
+        }, 12000);
+      }
+
+      // Evita abrir WebSocket quando executado dentro do iframe restrito do Canvas
+      if (isSandboxedCanvasEnvironment() || realtimeChannel) return;
+
+      try {
+        realtimeChannel = client
+          .channel(`reading_diaries_${sbConfig.userId}`)
+          .on(
+            'postgres_changes',
+            {
+              event: '*',
+              schema: 'public',
+              table: sbConfig.table,
+              filter: `user_id=eq.${sbConfig.userId}`,
+            },
+            (payloadEvent) => {
+              const row = payloadEvent?.new;
+              if (!row || !row.payload) return;
+              const remoteTime = new Date(row.updated_at || row.payload.updatedAt || 0).getTime();
+              const localTime = new Date(appState.updatedAt || 0).getTime();
+              if (!sbConfig.dirty && remoteTime > localTime) {
+                isApplyingRemoteUpdate = true;
+                try {
+                  appState = normalizeState(row.payload);
+                  safeSetItem(STORAGE_KEY, JSON.stringify(appState));
+                  renderTabs();
+                  renderAll();
+                } finally {
+                  isApplyingRemoteUpdate = false;
+                }
+                sbConfig.lastSyncedAt = new Date().toISOString();
+                saveSbConfig();
+                setSyncBadge('SYNCED');
+              }
+            }
+          )
+          .subscribe((status) => {
+            if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+              try {
+                client.removeChannel(realtimeChannel);
+              } catch (_e) {}
+              realtimeChannel = null;
+            }
+          });
+      } catch (_err) {
+        realtimeChannel = null;
+      }
+    }
+
+    function makeReadingTimerKey(bookId, dayKey) {
+      return `reading:${dayKey}:${bookId}`;
+    }
+
+    function makeRoutineTimerKey(routineKey, dayKey, dateISO) {
+      return `routine:${dateISO}:${dayKey}:${routineKey}`;
+    }
+
+    function makeAdhocTimerKey(adhocId, dayKey) {
+      return `adhoc:${dayKey}:${adhocId}`;
+    }
+
+    function getTimerElapsedMs(timer) {
+      if (!timer) return 0;
+      const baseMs = Math.max(0, Number(timer.accumulatedMs) || 0);
+      if (timer.paused || !Number(timer.startedAtMs)) return baseMs;
+      return baseMs + Math.max(0, Date.now() - Number(timer.startedAtMs));
+    }
+
+    function getTimerElapsedSeconds(timer) {
+      return Math.floor(getTimerElapsedMs(timer) / 1000);
+    }
+
+    function formatClock(totalSeconds) {
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = totalSeconds % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function getPrimaryActiveTimerEntry() {
+      const entries = Object.entries(appState.activeTimers || {});
+      return entries.length ? entries[0] : null;
+    }
+
+    function togglePauseTimer(timerKey) {
+      const timer = appState.activeTimers[timerKey];
+      if (!timer) return;
+
+      if (!timer.paused) {
+        timer.accumulatedMs = getTimerElapsedMs(timer);
+        timer.startedAtMs = 0;
+        timer.paused = true;
+        persistState({ touchTimestamp: false, queueCloud: false });
+        renderAll();
+        showToast('Cronômetro pausado.', 'info');
+      } else {
+        timer.startedAtMs = Date.now();
+        timer.paused = false;
+        persistState({ touchTimestamp: false, queueCloud: false });
+        renderAll();
+        showToast('Cronômetro retomado.', 'info');
+      }
+    }
+
+    function startReadingTimer(bookId, dayKey, startPageVal, materialVal = '', activityVal = '') {
+      const book = appState.readings.find((r) => r.id === bookId);
+      if (!book) return;
+
+      const safeStart = Math.max(
+        0,
+        Math.min(book.totalPages, Math.round(Number(startPageVal) || 0))
+      );
+
+      requestSecondConfirmation({
+        badge: 'Iniciar Cronômetro',
+        title: `Iniciar leitura de “${book.title}”?`,
+        message: `O cronômetro começará a contar a partir da página ${safeStart}.`,
+        onConfirm: () => {
+          const tKey = makeReadingTimerKey(book.id, dayKey);
+          appState.activeTimers[tKey] = {
+            kind: 'reading',
+            targetId: book.id,
+            dayKey,
+            dateISO: getTodayDateISO(),
+            startPage: safeStart,
+            material: String(materialVal || '').trim(),
+            activity: String(activityVal || '').trim(),
+            startedAtMs: Date.now(),
+            accumulatedMs: 0,
+            paused: false,
+          };
+          persistState({ touchTimestamp: false, queueCloud: false });
+          renderAll();
+          showToast(`Iniciado em “${book.title}” (pág. ${safeStart}).`, 'info');
+        },
+      });
+    }
+
+    function startRoutineTimer(routineKey, dayKey, dateISO, startPageVal, materialVal = '', activityVal = '') {
+      const routine = DAILY_ROUTINES.find((r) => r.key === routineKey);
+      if (!routine) return;
+
+      const safeStart = Math.max(0, Math.round(Number(startPageVal) || 0));
+      const cleanDate = dateISO || getTodayDateISO();
+
+      requestSecondConfirmation({
+        badge: 'Iniciar Estudo',
+        title: `Iniciar ${routine.title}?`,
+        message: `O cronômetro será iniciado na página ${safeStart}${
+          materialVal ? ` (${materialVal})` : ''
+        }.`,
+        onConfirm: () => {
+          const tKey = makeRoutineTimerKey(routine.key, dayKey, cleanDate);
+          appState.activeTimers[tKey] = {
+            kind: 'routine',
+            targetId: routine.key,
+            dayKey,
+            dateISO: cleanDate,
+            startPage: safeStart,
+            material: String(materialVal || '').trim(),
+            activity: String(activityVal || '').trim(),
+            startedAtMs: Date.now(),
+            accumulatedMs: 0,
+            paused: false,
+          };
+          persistState({ touchTimestamp: false, queueCloud: false });
+          renderAll();
+          showToast(`Iniciado em ${routine.title} (pág. ${safeStart}).`, 'info');
+        },
+      });
+    }
+
+    function startAdhocTimer(adhocId, startPageVal, materialVal = '', activityVal = '') {
+      const item = appState.adhocRoutines.find((a) => a.id === adhocId);
+      if (!item) return;
+
+      const dayKey = item.dayKey && item.dayKey !== 'ANY' ? item.dayKey : appState.selectedDay;
+      const safeStart = Math.max(0, Math.round(Number(startPageVal) || 0));
+
+      requestSecondConfirmation({
+        badge: 'Iniciar Rotina Avulsa',
+        title: `Iniciar “${item.title}”?`,
+        message: `O cronômetro começará a contar a partir da página ${safeStart}.`,
+        onConfirm: () => {
+          const tKey = makeAdhocTimerKey(item.id, dayKey);
+          appState.activeTimers[tKey] = {
+            kind: 'adhoc',
+            targetId: item.id,
+            dayKey,
+            dateISO: getTodayDateISO(),
+            startPage: safeStart,
+            material: String(materialVal || '').trim(),
+            activity: String(activityVal || '').trim(),
+            startedAtMs: Date.now(),
+            accumulatedMs: 0,
+            paused: false,
+          };
+          persistState({ touchTimestamp: false, queueCloud: false });
+          renderAll();
+          showToast(`Iniciado em “${item.title}” (pág. ${safeStart}).`, 'info');
+        },
+      });
+    }
+
+    function toggleRoutineDailyCheck(routineKey, dateISO) {
+      const routine = DAILY_ROUTINES.find((r) => r.key === routineKey);
+      if (!routine) return;
+      const checkKey = `${dateISO}:${routineKey}`;
+      const currentlyDone = Boolean(appState.routineChecks[checkKey]);
+
+      requestSecondConfirmation({
+        badge: 'Rotina Diária',
+        title: currentlyDone
+          ? `Desmarcar conclusão de ${routine.title}?`
+          : `Marcar ${routine.title} como concluído hoje?`,
+        message: `Data selecionada: ${formatDatePtBR(dateISO)}.`,
+        onConfirm: () => {
+          if (currentlyDone) {
+            delete appState.routineChecks[checkKey];
+            showToast(`${routine.title} desmarcado.`, 'info');
+          } else {
+            appState.routineChecks[checkKey] = true;
+            showToast(`${routine.title} marcado como concluído.`, 'success');
+          }
+          persistState();
+          renderAll();
+        },
+      });
+    }
+
+    function getLastStoppingInfo(kind, targetId) {
+      const matched = appState.sessions.find((s) => {
+        if (kind === 'reading') return s.kind === 'reading' && s.bookId === targetId;
+        if (kind === 'routine') return s.kind === 'routine' && s.routineKey === targetId;
+        if (kind === 'adhoc') return s.kind === 'adhoc' && s.adhocId === targetId;
+        return false;
+      });
+      if (!matched) return null;
+      return {
+        endPage: Number(matched.endPage || 0),
+        stoppingPassage: matched.stoppingPassage || '',
+        date: matched.date || '',
+      };
+    }
+
+    function estimateCompletionText(book) {
+      if (book.currentPage >= book.totalPages) {
+        return 'Obra concluída — você pode arquivar e adicionar outro livro';
+      }
+      const remaining = Math.max(0, book.totalPages - book.currentPage);
+      const bookSessions = appState.sessions.filter(
+        (s) => s.kind === 'reading' && s.bookId === book.id && Number(s.pagesRead) > 0
+      );
+      if (!bookSessions.length) {
+        return `Faltam ${remaining} pág. · Sem histórico de ritmo ainda`;
+      }
+      const totalReadInSessions = bookSessions.reduce((acc, s) => acc + Number(s.pagesRead), 0);
+      const avgPagesPerSession = totalReadInSessions / bookSessions.length;
+      if (avgPagesPerSession <= 0) {
+        return `Faltam ${remaining} pág.`;
+      }
+      const estSessions = Math.ceil(remaining / avgPagesPerSession);
+      return `Ritmo: ${avgPagesPerSession.toFixed(1).replace('.', ',')} pág./sessão · ~${estSessions} ${
+        estSessions === 1 ? 'sessão' : 'sessões'
+      } para concluir`;
+    }
+
+    // CRUD de Livros
+    function openBookCrudModal(bookId = null, defaultDayKey = null) {
+      const modal = document.getElementById('book-crud-modal');
+      const titleEl = document.getElementById('book-crud-modal-title');
+      const editIdEl = document.getElementById('book-edit-id');
+      const titleInput = document.getElementById('book-title-input');
+      const authorInput = document.getElementById('book-author-input');
+      const publisherInput = document.getElementById('book-publisher-input');
+      const daySelect = document.getElementById('book-day-select');
+      const totalInput = document.getElementById('book-total-pages-input');
+      const curInput = document.getElementById('book-current-page-input');
+
+      if (!modal) return;
+
+      if (bookId) {
+        const book = appState.readings.find((r) => r.id === bookId);
+        if (!book) return;
+        titleEl.textContent = 'Editar Livro';
+        editIdEl.value = book.id;
+        titleInput.value = book.title;
+        authorInput.value = book.author;
+        publisherInput.value = book.publisher || '';
+        daySelect.value = book.dayKey;
+        totalInput.value = String(book.totalPages);
+        curInput.value = String(book.currentPage);
+      } else {
+        titleEl.textContent = 'Adicionar Livro na Grade';
+        editIdEl.value = '';
+        titleInput.value = '';
+        authorInput.value = '';
+        publisherInput.value = '';
+        daySelect.value = defaultDayKey || appState.selectedDay || 'MON';
+        totalInput.value = '240';
+        curInput.value = '0';
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      titleInput.focus();
+    }
+
+    function closeBookCrudModal() {
+      const modal = document.getElementById('book-crud-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function deleteBook(bookId) {
+      const book = appState.readings.find((r) => r.id === bookId);
+      if (!book) return;
+
+      requestSecondConfirmation({
+        badge: 'Excluir Livro',
+        title: `Excluir “${book.title}”?`,
+        message: 'Esta obra será removida da grade semanal atual.',
+        danger: true,
+        onConfirm: () => {
+          appState.readings = appState.readings.filter((r) => r.id !== bookId);
+          Object.keys(appState.activeTimers).forEach((k) => {
+            if (appState.activeTimers[k]?.kind === 'reading' && appState.activeTimers[k]?.targetId === bookId) {
+              delete appState.activeTimers[k];
+            }
+          });
+          persistState();
+          renderAll();
+          showToast(`“${book.title}” excluído da grade.`, 'info');
+        },
+      });
+    }
+
+    function completeAndArchiveBook(bookId) {
+      const book = appState.readings.find((r) => r.id === bookId);
+      if (!book) return;
+
+      requestSecondConfirmation({
+        badge: 'Concluir Obra',
+        title: `Concluir e arquivar “${book.title}”?`,
+        message: 'O livro será guardado na aba Concluídos e liberará espaço para você cadastrar a próxima leitura.',
+        onConfirm: () => {
+          const bookSessions = appState.sessions.filter((s) => s.kind === 'reading' && s.bookId === book.id);
+          const totalMinutes = bookSessions.reduce((acc, s) => acc + (Number(s.minutes) || 0), 0);
+
+          appState.completedBooks.unshift({
+            id: `done_book_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            title: book.title,
+            author: book.author,
+            publisher: book.publisher,
+            dayKey: book.dayKey,
+            dayLabel: book.dayLabel,
+            totalPages: book.totalPages,
+            finalPage: Math.max(book.currentPage, book.totalPages),
+            totalMinutes,
+            completedDate: getTodayDateISO(),
+            note: book.note || '',
+          });
+
+          appState.readings = appState.readings.filter((r) => r.id !== bookId);
+          Object.keys(appState.activeTimers).forEach((k) => {
+            if (appState.activeTimers[k]?.kind === 'reading' && appState.activeTimers[k]?.targetId === bookId) {
+              delete appState.activeTimers[k];
+            }
+          });
+
+          persistState();
+          renderAll();
+          showToast(`“${book.title}” movido para Concluídos.`, 'success');
+        },
+      });
+    }
+
+    function reopenCompletedBook(completedId) {
+      const item = appState.completedBooks.find((b) => b.id === completedId);
+      if (!item) return;
+
+      requestSecondConfirmation({
+        badge: 'Reabrir Livro',
+        title: `Voltar “${item.title}” para a grade ativa?`,
+        message: 'O livro retornará ao dia programado para continuar a leitura.',
+        onConfirm: () => {
+          const dayMeta = getDayMeta(item.dayKey || 'MON');
+          appState.readings.push({
+            id: `book_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            dayKey: dayMeta.key,
+            dayLabel: dayMeta.label,
+            shortDay: dayMeta.short,
+            title: item.title,
+            author: item.author || 'Autor não informado',
+            publisher: item.publisher || '',
+            totalPages: Math.max(1, Number(item.totalPages) || 100),
+            currentPage: Math.min(Number(item.totalPages) || 100, Number(item.finalPage) || 0),
+            note: item.note || '',
+          });
+          appState.completedBooks = appState.completedBooks.filter((b) => b.id !== completedId);
+          persistState();
+          renderAll();
+          showToast(`“${item.title}” reaberto em ${dayMeta.label}.`, 'success');
+        },
+      });
+    }
+
+    // CRUD de Rotinas Avulsas
+    function completeAndArchiveAdhoc(adhocId) {
+      const item = appState.adhocRoutines.find((a) => a.id === adhocId);
+      if (!item) return;
+
+      requestSecondConfirmation({
+        badge: 'Concluir Rotina Avulsa',
+        title: `Concluir “${item.title}”?`,
+        message: 'Esta rotina avulsa será arquivada no histórico de Concluídos.',
+        onConfirm: () => {
+          const itemSessions = appState.sessions.filter((s) => s.kind === 'adhoc' && s.adhocId === item.id);
+          const totalMinutes = itemSessions.reduce((acc, s) => acc + (Number(s.minutes) || 0), 0);
+
+          appState.completedAdhocRoutines.unshift({
+            id: `done_adhoc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            title: item.title,
+            type: item.type,
+            dayKey: item.dayKey,
+            targetPages: item.targetPages,
+            finalPage: item.currentPage,
+            totalMinutes,
+            completedDate: getTodayDateISO(),
+            note: item.note || '',
+          });
+
+          appState.adhocRoutines = appState.adhocRoutines.filter((a) => a.id !== adhocId);
+          Object.keys(appState.activeTimers).forEach((k) => {
+            if (appState.activeTimers[k]?.kind === 'adhoc' && appState.activeTimers[k]?.targetId === adhocId) {
+              delete appState.activeTimers[k];
+            }
+          });
+
+          persistState();
+          renderAll();
+          showToast(`Rotina avulsa “${item.title}” concluída e arquivada.`, 'success');
+        },
+      });
+    }
+
+    function deleteAdhocRoutine(adhocId) {
+      const item = appState.adhocRoutines.find((a) => a.id === adhocId);
+      if (!item) return;
+
+      requestSecondConfirmation({
+        badge: 'Excluir Rotina Avulsa',
+        title: `Excluir “${item.title}”?`,
+        message: 'A rotina avulsa será removida da lista ativa.',
+        danger: true,
+        onConfirm: () => {
+          appState.adhocRoutines = appState.adhocRoutines.filter((a) => a.id !== adhocId);
+          Object.keys(appState.activeTimers).forEach((k) => {
+            if (appState.activeTimers[k]?.kind === 'adhoc' && appState.activeTimers[k]?.targetId === adhocId) {
+              delete appState.activeTimers[k];
+            }
+          });
+          persistState();
+          renderAll();
+          showToast(`Rotina avulsa “${item.title}” removida.`, 'info');
+        },
+      });
+    }
+
+    // Modal de Finalização de Cronômetro
+    function openFinishModal(timerKey) {
+      const timer = appState.activeTimers[timerKey];
+      if (!timer) {
+        showToast('Nenhum cronômetro ativo para este item.', 'info');
+        return;
+      }
+
+      pendingFinishTimerKey = timerKey;
+      const elapsedSec = getTimerElapsedSeconds(timer);
+      const elapsedMin = Number((elapsedSec / 60).toFixed(1));
+
+      const modal = document.getElementById('finish-modal');
+      const badgeEl = document.getElementById('finish-modal-badge');
+      const titleEl = document.getElementById('finish-modal-title');
+      const subtitleEl = document.getElementById('finish-modal-subtitle');
+      const startInput = document.getElementById('finish-start-page');
+      const endInput = document.getElementById('finish-end-page');
+      const minInput = document.getElementById('finish-elapsed-minutes');
+      const passageInput = document.getElementById('finish-stopping-passage');
+      const materialInput = document.getElementById('finish-material-input');
+      const activityInput = document.getElementById('finish-activity-input');
+
+      const dayObj = getDayMeta(timer.dayKey);
+
+      if (timer.kind === 'reading') {
+        const book = appState.readings.find((r) => r.id === timer.targetId);
+        badgeEl.textContent = `Leitura · ${dayObj.label}`;
+        titleEl.textContent = book ? `Finalizar: ${book.title}` : 'Finalizar Leitura';
+        subtitleEl.textContent = book
+          ? `Total: ${book.totalPages} páginas. Informe a página onde parou, os minutos e o trecho exato.`
+          : 'Informe a página onde parou, os minutos e o trecho exato.';
+        endInput.max = String(book ? book.totalPages : 9999);
+        endInput.value = String(Math.max(timer.startPage, book ? book.currentPage : timer.startPage));
+      } else if (timer.kind === 'adhoc') {
+        const adhoc = appState.adhocRoutines.find((a) => a.id === timer.targetId);
+        badgeEl.textContent = `Rotina Avulsa (${adhoc ? adhoc.type : 'Outro'}) · ${dayObj.label}`;
+        titleEl.textContent = adhoc ? `Finalizar: ${adhoc.title}` : 'Finalizar Rotina Avulsa';
+        subtitleEl.textContent =
+          'Informe a página onde parou, os minutos, o texto/trecho específico onde parou, o material e a atividade.';
+        endInput.removeAttribute('max');
+        endInput.value = String(Math.max(timer.startPage, adhoc ? adhoc.currentPage : timer.startPage));
+      } else {
+        const routine = DAILY_ROUTINES.find((r) => r.key === timer.targetId);
+        badgeEl.textContent = `${routine ? routine.tag : 'Rotina'} · ${dayObj.label}`;
+        titleEl.textContent = routine ? `Finalizar: ${routine.title}` : 'Finalizar Estudo';
+        subtitleEl.textContent =
+          'Informe a página onde parou, os minutos, o texto/trecho específico onde parou, o material e a atividade.';
+        endInput.removeAttribute('max');
+        endInput.value = String(
+          Math.max(timer.startPage, appState.routinePages[timer.targetId] || timer.startPage)
+        );
+      }
+
+      startInput.value = String(timer.startPage);
+      minInput.value = String(elapsedMin);
+      passageInput.value = '';
+      materialInput.value = timer.material || '';
+      activityInput.value = timer.activity || '';
+
+      updateFinishCalcPreview();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      endInput.focus();
+    }
+
+    function closeFinishModal() {
+      pendingFinishTimerKey = null;
+      const modal = document.getElementById('finish-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function updateFinishCalcPreview() {
+      const startVal = Math.max(0, Number(document.getElementById('finish-start-page')?.value) || 0);
+      const endVal = Math.max(0, Number(document.getElementById('finish-end-page')?.value) || 0);
+      const delta = Math.max(0, endVal - startVal);
+      const line = document.getElementById('finish-calc-line');
+      if (line) {
+        line.textContent = `Páginas avançadas: ${delta} pág. (pág. ${startVal} → pág. ${endVal})`;
+      }
+    }
+
+    function setBookPageDirect(bookId, nextPageRaw) {
+      const book = appState.readings.find((r) => r.id === bookId);
+      if (!book) return;
+      const clamped = Math.max(0, Math.min(book.totalPages, Math.round(Number(nextPageRaw) || 0)));
+      book.currentPage = clamped;
+      persistState();
+      renderAll();
+    }
+
+    function switchTab(tabName) {
+      const validTabs = ['grade', 'avulsas', 'fichamento', 'concluidos', 'ajustes'];
+      if (!validTabs.includes(tabName)) return;
+      appState.activeTab = tabName;
+      persistState({ touchTimestamp: false, queueCloud: false });
+      renderTabs();
+      renderAll();
+    }
+
+    function renderTabs() {
+      const tabNames = ['grade', 'avulsas', 'fichamento', 'concluidos', 'ajustes'];
+      tabNames.forEach((name) => {
+        const panel = document.getElementById(`tab-panel-${name}`);
+        if (panel) {
+          if (appState.activeTab === name) panel.classList.remove('hidden');
+          else panel.classList.add('hidden');
+        }
+      });
+
+      document.querySelectorAll('.main-tab-btn[data-tab]').forEach((btn) => {
+        const t = btn.getAttribute('data-tab');
+        if (t === appState.activeTab) {
+          btn.classList.add('bg-blueMain/20', 'border-blueMain', 'text-blueLight');
+          btn.classList.remove('bg-cardAlt', 'border-borderSubtle', 'text-[#cbd5e1]');
+        } else {
+          btn.classList.remove('bg-blueMain/20', 'border-blueMain', 'text-blueLight');
+          btn.classList.add('bg-cardAlt', 'border-borderSubtle', 'text-[#cbd5e1]');
+        }
+      });
+
+      document.querySelectorAll('.mobile-tab-btn[data-tab]').forEach((btn) => {
+        const t = btn.getAttribute('data-tab');
+        if (t === appState.activeTab) {
+          btn.classList.add('text-blueLight', 'bg-blueMain/15');
+          btn.classList.remove('text-[#cbd5e1]');
+        } else {
+          btn.classList.remove('text-blueLight', 'bg-blueMain/15');
+          btn.classList.add('text-[#cbd5e1]');
+        }
+      });
+    }
+
+    function renderZenFocusPanel() {
+      const panel = document.getElementById('zen-focus-panel');
+      if (!panel) return;
+
+      const activeEntry = getPrimaryActiveTimerEntry();
+      if (!activeEntry) {
+        panel.classList.add('hidden');
+        return;
+      }
+
+      const [tKey, timer] = activeEntry;
+      panel.classList.remove('hidden');
+
+      const dayObj = getDayMeta(timer.dayKey);
+      const elapsedSec = getTimerElapsedSeconds(timer);
+
+      let titleText = 'Sessão Ativa';
+      let metaText = `Dia: ${dayObj.label} · Página inicial: ${timer.startPage}`;
+
+      if (timer.kind === 'reading') {
+        const book = appState.readings.find((r) => r.id === timer.targetId);
+        if (book) {
+          titleText = book.title;
+          metaText = `${book.author} · ${dayObj.label} · Pág. inicial ${timer.startPage} de ${book.totalPages}${
+            timer.material ? ` · ${timer.material}` : ''
+          }`;
+        }
+      } else if (timer.kind === 'adhoc') {
+        const adhoc = appState.adhocRoutines.find((a) => a.id === timer.targetId);
+        titleText = adhoc ? adhoc.title : 'Rotina Avulsa';
+        metaText = `${adhoc ? adhoc.type : 'Avulsa'} · ${dayObj.label} · Pág. inicial ${timer.startPage}${
+          timer.material ? ` · ${timer.material}` : ''
+        }`;
+      } else {
+        const routine = DAILY_ROUTINES.find((r) => r.key === timer.targetId);
+        titleText = routine ? routine.title : timer.targetId.toUpperCase();
+        metaText = `${dayObj.label} (${formatDatePtBR(timer.dateISO)}) · Pág. inicial ${timer.startPage}${
+          timer.material ? ` · Material: ${timer.material}` : ''
+        }${timer.activity ? ` · Atividade: ${timer.activity}` : ''}`;
+      }
+
+      document.getElementById('zen-day-tag').textContent = dayObj.label;
+      document.getElementById('zen-state-tag').textContent = timer.paused ? 'Pausado' : 'Em andamento';
+      document.getElementById('zen-item-title').textContent = titleText;
+      document.getElementById('zen-meta-line').textContent = metaText;
+      document.getElementById('zen-clock-display').textContent = formatClock(elapsedSec);
+      document.getElementById('zen-toggle-pause-btn').textContent = timer.paused ? 'Retomar' : 'Pausar';
+      document.getElementById('zen-finish-btn').setAttribute('data-zen-finish-key', tKey);
+      document.getElementById('zen-toggle-pause-btn').setAttribute('data-zen-pause-key', tKey);
+      document.getElementById('zen-save-insight-btn').setAttribute('data-zen-insight-key', tKey);
+
+      const dot = document.getElementById('zen-pulse-dot');
+      if (dot) {
+        if (timer.paused) dot.classList.remove('animate-pulse');
+        else dot.classList.add('animate-pulse');
+      }
+    }
+
+    function renderDaySelector() {
+      const titleEl = document.getElementById('selected-day-title');
+      const gridEl = document.getElementById('day-selector-grid');
+      const dayBtn = document.getElementById('btn-mode-day');
+      const weekBtn = document.getElementById('btn-mode-week');
+      const todayKey = getCurrentDayKey();
+      const selectedDayObj = getDayMeta(appState.selectedDay);
+
+      if (titleEl) {
+        titleEl.textContent =
+          appState.viewMode === 'WEEK'
+            ? 'Semana Completa (Segunda a Domingo)'
+            : `${selectedDayObj.label}${selectedDayObj.key === todayKey ? ' · Hoje' : ''}`;
+      }
+
+      const activeClass = 'bg-blueMain text-white border-blueMain font-semibold';
+      const inactiveClass = 'bg-cardAlt text-[#cbd5e1] border-borderSubtle hover:border-blueMain/50';
+
+      if (dayBtn) {
+        dayBtn.className = `px-3 py-2 rounded-xl text-xs font-medium border transition min-h-[40px] ${
+          appState.viewMode === 'DAY' ? activeClass : inactiveClass
+        }`;
+      }
+      if (weekBtn) {
+        weekBtn.className = `px-3 py-2 rounded-xl text-xs font-medium border transition min-h-[40px] ${
+          appState.viewMode === 'WEEK' ? activeClass : inactiveClass
+        }`;
+      }
+
+      if (!gridEl) return;
+      gridEl.innerHTML = DAYS.map((day) => {
+        const count = appState.readings.filter((r) => r.dayKey === day.key).length;
+        const isSelected = appState.viewMode === 'DAY' && appState.selectedDay === day.key;
+        const isToday = day.key === todayKey;
+
+        return `
+          <button
+            type="button"
+            data-select-day="${day.key}"
+            class="flex items-center justify-between px-3 py-2.5 rounded-xl border text-left transition min-h-[44px] ${
+              isSelected
+                ? 'bg-blueMain/20 border-blueMain text-[#f9fafb]'
+                : 'bg-cardAlt border-borderSubtle text-[#cbd5e1] hover:border-blueMain/40'
+            }"
+          >
+            <span class="text-xs font-medium truncate">
+              ${day.short}${isToday ? ' <span class="text-blueLight font-semibold">•</span>' : ''}
+            </span>
+            <span class="tabular-figures text-[11px] px-1.5 py-0.5 rounded bg-canvas/85 text-[#94a3b8]">
+              ${count}
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      gridEl.querySelectorAll('[data-select-day]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appState.selectedDay = btn.getAttribute('data-select-day');
+          appState.viewMode = 'DAY';
+          persistState({ touchTimestamp: false, queueCloud: false });
+          renderAll();
+        });
+      });
+    }
+
+    function renderTopOfDayReading() {
+      const headingEl = document.getElementById('top-reading-heading');
+      const pillEl = document.getElementById('top-reading-summary-pill');
+      const listEl = document.getElementById('top-day-reading-list');
+      if (!headingEl || !pillEl || !listEl) return;
+
+      const dayObj = getDayMeta(appState.selectedDay);
+      const dayBooks = appState.readings.filter((r) => r.dayKey === dayObj.key);
+
+      headingEl.textContent = `${dayObj.label} — ${
+        dayBooks.length > 1
+          ? `${dayBooks.length} Leituras Programadas`
+          : dayBooks.length === 1
+          ? 'Leitura Programada'
+          : 'Sem Livro na Grade'
+      }`;
+
+      const sumRead = dayBooks.reduce((acc, b) => acc + b.currentPage, 0);
+      const sumTotal = dayBooks.reduce((acc, b) => acc + b.totalPages, 0);
+      pillEl.textContent = `${sumRead} / ${sumTotal} pág.`;
+
+      if (!dayBooks.length) {
+        listEl.innerHTML = `
+          <div class="bg-cardAlt/70 border border-borderSubtle rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p class="text-xs sm:text-sm text-[#cbd5e1] editorial-text">
+              Não há livro ativo em ${escapeHtml(dayObj.label)} no momento. Você pode adicionar um novo livro para este dia.
+            </p>
+            <button
+              type="button"
+              data-add-book-for-day="${escapeHtml(dayObj.key)}"
+              class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-blueMain hover:bg-blueLight text-white transition min-h-[40px] shrink-0"
+            >
+              + Adicionar Livro
+            </button>
+          </div>
+        `;
+        listEl.querySelector('[data-add-book-for-day]')?.addEventListener('click', (e) => {
+          openBookCrudModal(null, e.currentTarget.getAttribute('data-add-book-for-day'));
+        });
+        return;
+      }
+
+      const radius = 22;
+      const circumference = 2 * Math.PI * radius;
+
+      listEl.innerHTML = dayBooks
+        .map((book) => {
+          const pct = book.totalPages > 0 ? Math.min(100, (book.currentPage / book.totalPages) * 100) : 0;
+          const dashOffset = circumference - (pct / 100) * circumference;
+          const tKey = makeReadingTimerKey(book.id, book.dayKey);
+          const timer = appState.activeTimers[tKey];
+          const elapsedSec = timer ? getTimerElapsedSeconds(timer) : 0;
+          const lastStop = getLastStoppingInfo('reading', book.id);
+          const suggestedStart =
+            lastStop && lastStop.endPage > book.currentPage ? lastStop.endPage : book.currentPage;
+          const forecastText = estimateCompletionText(book);
+
+          return `
+            <article class="bg-cardAlt/85 border ${
+              timer ? 'border-blueLight' : 'border-borderSubtle'
+            } rounded-2xl p-4 sm:p-5 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div class="space-y-1.5 min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blueMain/20 text-blueLight">
+                      ${escapeHtml(dayObj.label)}
+                    </span>
+                    <span class="tabular-figures text-xs text-[#94a3b8]">${book.totalPages} páginas</span>
+                  </div>
+                  <h3 class="editorial-title text-xl sm:text-2xl font-semibold text-[#f9fafb] leading-snug">
+                    “${escapeHtml(book.title)}”
+                  </h3>
+                  <p class="text-xs sm:text-sm text-[#cbd5e1]">
+                    ${escapeHtml(book.author)}${book.publisher ? ` · <span class="text-[#94a3b8]">${escapeHtml(book.publisher)}</span>` : ''}
+                  </p>
+                  <p class="tabular-figures text-xs text-blueLight/90">
+                    ${escapeHtml(forecastText)}
+                  </p>
+                </div>
+
+                <!-- Anel SVG animado de progresso + página atual -->
+                <div class="flex items-center gap-3 bg-canvas/90 border border-borderSubtle rounded-xl px-3.5 py-2.5 shrink-0 self-start">
+                  <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true">
+                    <circle cx="28" cy="28" r="${radius}" fill="none" stroke="#1e2638" stroke-width="4.5" />
+                    <circle
+                      cx="28"
+                      cy="28"
+                      r="${radius}"
+                      fill="none"
+                      stroke="#3b82f6"
+                      stroke-width="4.5"
+                      stroke-linecap="round"
+                      stroke-dasharray="${circumference.toFixed(2)}"
+                      stroke-dashoffset="${dashOffset.toFixed(2)}"
+                      class="progress-ring-circle"
+                    />
+                    <text
+                      x="28"
+                      y="31"
+                      text-anchor="middle"
+                      fill="#60a5fa"
+                      font-size="11"
+                      font-weight="600"
+                      class="tabular-figures"
+                    >
+                      ${pct.toFixed(0)}%
+                    </text>
+                  </svg>
+                  <div>
+                    <span class="block text-[10px] uppercase tracking-wider text-[#94a3b8]">Página Atual</span>
+                    <span class="tabular-figures text-lg font-semibold text-[#f9fafb]">
+                      ${book.currentPage} <span class="text-xs font-normal text-[#94a3b8]">/ ${book.totalPages}</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              ${
+                lastStop && (lastStop.endPage > 0 || lastStop.stoppingPassage)
+                  ? `
+                    <div class="bg-canvas/85 border border-blueMain/30 rounded-xl p-3 space-y-1">
+                      <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-blueLight">
+                          Continuar de onde parei · Pág. ${lastStop.endPage}
+                        </span>
+                        <span class="tabular-figures text-[11px] text-[#94a3b8]">
+                          ${escapeHtml(formatDatePtBR(lastStop.date))}
+                        </span>
+                      </div>
+                      ${
+                        lastStop.stoppingPassage
+                          ? `<p class="editorial-title italic text-xs sm:text-sm text-[#e5e7eb] editorial-text">
+                              “${escapeHtml(lastStop.stoppingPassage)}”
+                            </p>`
+                          : ''
+                      }
+                    </div>
+                  `
+                  : ''
+              }
+
+              <div class="bg-card border border-borderSubtle rounded-xl p-3.5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-medium text-blueLight">
+                    Cronômetro da Leitura (${escapeHtml(dayObj.short)})
+                  </span>
+                  <span
+                    data-timer-clock="${escapeHtml(tKey)}"
+                    class="tabular-figures text-xs font-semibold ${timer ? 'text-blueLight' : 'text-[#94a3b8]'}"
+                  >
+                    ${timer ? formatClock(elapsedSec) : '00:00'}
+                  </span>
+                </div>
+
+                ${
+                  timer
+                    ? `
+                      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <p class="tabular-figures text-xs text-[#cbd5e1] editorial-text">
+                          Iniciado na pág. <strong class="text-white">${timer.startPage}</strong>${
+                            timer.paused ? ' · <span class="text-blueLight">Pausado</span>' : ''
+                          }${timer.material ? ` · ${escapeHtml(timer.material)}` : ''}
+                        </p>
+                        <div class="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            data-toggle-pause="${escapeHtml(tKey)}"
+                            class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-cardAlt hover:bg-[#1e2638] border border-borderSubtle text-[#f9fafb] transition min-h-[42px]"
+                          >
+                            ${timer.paused ? 'Retomar' : 'Pausar'}
+                          </button>
+                          <button
+                            type="button"
+                            data-open-finish="${escapeHtml(tKey)}"
+                            class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-blueMain hover:bg-blueLight text-white transition min-h-[42px]"
+                          >
+                            Finalizar
+                          </button>
+                        </div>
+                      </div>
+                    `
+                    : `
+                      <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end">
+                        <div>
+                          <label for="top-start-${escapeHtml(tKey)}" class="block text-[11px] text-[#94a3b8] mb-1">
+                            Página inicial
+                          </label>
+                          <input
+                            id="top-start-${escapeHtml(tKey)}"
+                            type="number"
+                            min="0"
+                            max="${book.totalPages}"
+                            value="${suggestedStart}"
+                            class="tabular-figures w-full bg-cardAlt border border-borderSubtle focus:border-blueMain rounded-xl px-2.5 py-2 text-xs text-[#f9fafb] outline-none min-h-[40px]"
+                          />
+                        </div>
+                        <div class="sm:col-span-2">
+                          <label for="top-mat-${escapeHtml(tKey)}" class="block text-[11px] text-[#94a3b8] mb-1">
+                            Material / leitura / atividade
+                          </label>
+                          <input
+                            id="top-mat-${escapeHtml(tKey)}"
+                            type="text"
+                            placeholder="Ex.: Capítulo III, comentário clínico..."
+                            class="w-full bg-cardAlt border border-borderSubtle focus:border-blueMain rounded-xl px-2.5 py-2 text-xs text-[#f9fafb] placeholder-[#64748b] outline-none min-h-[40px]"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          data-start-top-reading="${escapeHtml(book.id)}"
+                          data-day-key="${escapeHtml(book.dayKey)}"
+                          data-timer-key="${escapeHtml(tKey)}"
+                          class="w-full px-4 py-2.5 rounded-xl text-xs font-semibold bg-blueMain hover:bg-blueLight text-white transition min-h-[40px]"
+                        >
+                          Iniciar
+                        </button>
+                      </div>
+                    `
+                }
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      listEl.querySelectorAll('[data-start-top-reading]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const bookId = btn.getAttribute('data-start-top-reading');
+          const dKey = btn.getAttribute('data-day-key');
+          const tKey = btn.getAttribute('data-timer-key');
+          const startVal = document.getElementById(`top-start-${tKey}`)?.value ?? 0;
+          const matVal = document.getElementById(`top-mat-${tKey}`)?.value ?? '';
+          startReadingTimer(bookId, dKey, startVal, matVal, 'leitura');
+        });
+      });
+
+      listEl.querySelectorAll('[data-toggle-pause]').forEach((btn) => {
+        btn.addEventListener('click', () => togglePauseTimer(btn.getAttribute('data-toggle-pause')));
+      });
+
+      listEl.querySelectorAll('[data-open-finish]').forEach((btn) => {
+        btn.addEventListener('click', () => openFinishModal(btn.getAttribute('data-open-finish')));
+      });
+    }
+
+    function renderStats() {
+      const totalPages = appState.readings.reduce((acc, r) => acc + r.totalPages, 0);
+      const readPages = appState.readings.reduce((acc, r) => acc + r.currentPage, 0);
+      const pct = totalPages > 0 ? Math.min(100, (readPages / totalPages) * 100) : 0;
+
+      const totalPagesEl = document.getElementById('stat-total-pages');
+      const globalBarEl = document.getElementById('stat-global-bar');
+      const globalPctEl = document.getElementById('stat-global-pct');
+      const booksDoneEl = document.getElementById('stat-books-done');
+      const avgPagesEl = document.getElementById('stat-avg-pages');
+      const sessionsCountEl = document.getElementById('stat-sessions-count');
+
+      if (totalPagesEl) {
+        totalPagesEl.innerHTML = `${readPages.toLocaleString('pt-BR')} <span class="font-sans text-xs font-normal text-[#94a3b8]">/ ${totalPages.toLocaleString('pt-BR')} pág.</span>`;
+      }
+      if (globalBarEl) {
+        globalBarEl.style.width = `${pct.toFixed(1)}%`;
+      }
+      if (globalPctEl) {
+        globalPctEl.textContent = `${pct.toFixed(1).replace('.', ',')}%`;
+      }
+      if (booksDoneEl) {
+        booksDoneEl.textContent = `${appState.readings.length} ativos na grade · ${appState.completedBooks.length} concluídos`;
+      }
+
+      const validSessions = appState.sessions.filter((s) => Number(s.pagesRead) > 0);
+      if (avgPagesEl) {
+        if (validSessions.length > 0) {
+          const sumRead = validSessions.reduce((acc, s) => acc + Number(s.pagesRead), 0);
+          const avg = sumRead / validSessions.length;
+          avgPagesEl.innerHTML = `${avg.toFixed(1).replace('.', ',')} <span class="font-sans text-xs font-normal text-[#94a3b8]">pág./sessão</span>`;
+        } else {
+          avgPagesEl.innerHTML = `— <span class="font-sans text-xs font-normal text-[#94a3b8]">pág./sessão</span>`;
+        }
+      }
+      if (sessionsCountEl) {
+        sessionsCountEl.textContent = `${appState.sessions.length} ${
+          appState.sessions.length === 1 ? 'sessão registrada' : 'sessões registradas'
+        }`;
+      }
+    }
+
+    function renderReadingsSection() {
+      const sectionTitleEl = document.getElementById('schedule-section-title');
+      const sectionCountEl = document.getElementById('schedule-section-count');
+      const containerEl = document.getElementById('readings-cards-container');
+      if (!containerEl) return;
+
+      const items =
+        appState.viewMode === 'WEEK'
+          ? appState.readings
+          : appState.readings.filter((r) => r.dayKey === appState.selectedDay);
+
+      if (sectionTitleEl) {
+        sectionTitleEl.textContent =
+          appState.viewMode === 'WEEK' ? 'Grade Semanal Completa' : 'Livros do Dia & Ajuste Rápido';
+      }
+      if (sectionCountEl) {
+        sectionCountEl.textContent = `${items.length} ${items.length === 1 ? 'livro' : 'livros'}`;
+      }
+
+      if (!items.length) {
+        containerEl.innerHTML = `
+          <div class="bg-card border border-borderSubtle rounded-2xl p-5 text-xs sm:text-sm text-[#94a3b8] md:col-span-2">
+            Nenhum livro listado neste filtro. Use <strong>+ Adicionar Livro</strong> para cadastrar uma obra.
+          </div>
+        `;
+        return;
+      }
+
+      containerEl.innerHTML = items
+        .map((book) => {
+          const pct = book.totalPages > 0 ? Math.min(100, (book.currentPage / book.totalPages) * 100) : 0;
+          return `
+            <article class="bg-card border border-borderSubtle rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-xs font-medium text-blueLight">${escapeHtml(book.dayLabel)}</span>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-edit-book="${escapeHtml(book.id)}"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-cardAlt hover:bg-[#1e2638] border border-borderSubtle text-[#e5e7eb]"
+                  >
+                    Editar
+                  </button>
+                  <button
+                    type="button"
+                    data-complete-book="${escapeHtml(book.id)}"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-blueMain/20 hover:bg-blueMain/35 border border-blueMain/50 text-blueLight"
+                  >
+                    Concluir
+                  </button>
+                  <button
+                    type="button"
+                    data-delete-book="${escapeHtml(book.id)}"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-cardAlt hover:bg-red-950/50 border border-borderSubtle hover:border-red-800/60 text-[#cbd5e1] hover:text-red-300"
+                  >
+                    Excluir
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="editorial-title text-lg font-semibold text-[#f9fafb] leading-snug">
+                  ${escapeHtml(book.title)}
+                </h3>
+                <p class="text-xs text-[#94a3b8]">
+                  ${escapeHtml(book.author)}${book.publisher ? ` · ${escapeHtml(book.publisher)}` : ''} · <span class="tabular-figures">${book.currentPage} / ${book.totalPages} pág. (${pct.toFixed(0)}%)</span>
+                </p>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  data-step-book="${escapeHtml(book.id)}"
+                  data-step="-1"
+                  class="tabular-figures px-2.5 py-1.5 rounded-lg text-xs font-medium bg-cardAlt border border-borderSubtle text-[#e5e7eb] hover:border-blueMain min-h-[36px]"
+                >
+                  -1
+                </button>
+                <button
+                  type="button"
+                  data-step-book="${escapeHtml(book.id)}"
+                  data-step="1"
+                  class="tabular-figures px-2.5 py-1.5 rounded-lg text-xs font-medium bg-cardAlt border border-borderSubtle text-[#e5e7eb] hover:border-blueMain min-h-[36px]"
+                >
+                  +1
+                </button>
+                <button
+                  type="button"
+                  data-step-book="${escapeHtml(book.id)}"
+                  data-step="10"
+                  class="tabular-figures px-2.5 py-1.5 rounded-lg text-xs font-medium bg-cardAlt border border-borderSubtle text-[#e5e7eb] hover:border-blueMain min-h-[36px]"
+                >
+                  +10
+                </button>
+                <input
+                  type="number"
+                  min="0"
+                  max="${book.totalPages}"
+                  value="${book.currentPage}"
+                  aria-label="Página atual de ${escapeHtml(book.title)}"
+                  data-direct-book-page="${escapeHtml(book.id)}"
+                  class="tabular-figures ml-auto w-20 bg-cardAlt border border-borderSubtle focus:border-blueMain rounded-xl px-2.5 py-1.5 text-xs text-[#f9fafb] outline-none min-h-[36px]"
+                />
+              </div>
+
+              <input
+                type="range"
+                min="0"
+                max="${book.totalPages}"
+                value="${book.currentPage}"
+                aria-label="Progresso em páginas de ${escapeHtml(book.title)}"
+                data-slider-book-page="${escapeHtml(book.id)}"
+                class="blue-slider"
+              />
+
+              <div>
+                <label for="book-note-${escapeHtml(book.id)}" class="sr-only">Nota da leitura</label>
+                <input
+                  type="text"
+                  id="book-note-${escapeHtml(book.id)}"
+                  value="${escapeHtml(book.note || '')}"
+                  placeholder="Nota rápida ou referência..."
+                  data-book-note="${escapeHtml(book.id)}"
+                  class="w-full bg-cardAlt border border-borderSubtle focus:border-blueMain rounded-xl px-3 py-2 text-xs text-[#e5e7eb] placeholder-[#64748b] outline-none"
+                />
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      containerEl.querySelectorAll('[data-edit-book]').forEach((btn) => {
+        btn.addEventListener('click', () => openBookCrudModal(btn.getAttribute('data-edit-book')));
+      });
+
+      containerEl.querySelectorAll('[data-complete-book]').forEach((btn) => {
+        btn.addEventListener('click', () => completeAndArchiveBook(btn.getAttribute('data-complete-book')));
+      });
+
+      containerEl.querySelectorAll('[data-delete-book]').forEach((btn) => {
+        btn.addEventListener('click', () => deleteBook(btn.getAttribute('data-delete-book')));
+      });
+
+      containerEl.querySelectorAll('[data-step-book]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const bookId = btn.getAttribute('data-step-book');
+          const step = Number(btn.getAttribute('data-step')) || 0;
+          const book = appState.readings.find((r) => r.id === bookId);
+          if (book) setBookPageDirect(bookId, book.currentPage + step);
+        });
+      });
+
+      containerEl.querySelectorAll('[data-direct-book-page]').forEach((input) => {
+        const commit = () => setBookPageDirect(input.getAttribute('data-direct-book-page'), input.value);
+        input.addEventListener('change', commit);
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            commit();
+          }
+        });
+      });
+
+      containerEl.querySelectorAll('[data-slider-book-page]').forEach((slider) => {
+        slider.addEventListener('change', () => {
+          setBookPageDirect(slider.getAttribute('data-slider-book-page'), slider.value);
+        });
+      });
+
+      containerEl.querySelectorAll('[data-book-note]').forEach((input) => {
+        const commitNote = () => {
+          const bookId = input.getAttribute('data-book-note');
+          const book = appState.readings.find((r) => r.id === bookId);
+          if (!book) return;
+          book.note = input.value.trim();
+          persistState();
+        };
+        input.addEventListener('change', commitNote);
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            commitNote();
+            showToast('Nota salva.', 'success');
+          }
+        });
+      });
+    }
+
+    function renderDailyRoutines() {
+      const gridEl = document.getElementById('routines-grid');
+      const captionEl = document.getElementById('routines-day-caption');
+      const datePickerEl = document.getElementById('routine-date-picker');
+      if (!gridEl) return;
+
+      const dayObj = getDayMeta(appState.selectedDay);
+      const dateISO = appState.routineDate || getTodayDateISO();
+      if (datePickerEl) datePickerEl.value = dateISO;
+
+      if (captionEl) {
+        captionEl.textContent = `${dayObj.label} (${formatDatePtBR(
+          dateISO
+        )}) — marque como concluído ou inicie o cronômetro informando material, atividade, página inicial e trecho onde parou.`;
+      }
+
+      gridEl.innerHTML = DAILY_ROUTINES.map((routine) => {
+        const tKey = makeRoutineTimerKey(routine.key, dayObj.key, dateISO);
+        const timer = appState.activeTimers[tKey];
+        const currentRoutinePage = Number(appState.routinePages[routine.key] || 0);
+        const elapsedSec = timer ? getTimerElapsedSeconds(timer) : 0;
+        const lastStop = getLastStoppingInfo('routine', routine.key);
+        const suggestedStart =
+          lastStop && lastStop.endPage > currentRoutinePage ? lastStop.endPage : currentRoutinePage;
+        const isCheckedToday = Boolean(appState.routineChecks[`${dateISO}:${routine.key}`]);
+
+        const routineSessions = appState.sessions.filter(
+          (s) => s.kind === 'routine' && s.routineKey === routine.key
+        );
+        const totalMinutes = routineSessions.reduce((acc, s) => acc + (Number(s.minutes) || 0), 0);
+
+        return `
+          <article class="bg-cardAlt/85 border ${
+            timer ? 'border-blueLight' : isCheckedToday ? 'border-blueMain/60' : 'border-borderSubtle'
+          } rounded-2xl p-4 flex flex-col justify-between gap-3.5">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  data-check-routine="${escapeHtml(routine.key)}"
+                  class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full border transition ${
+                    isCheckedToday
+                      ? 'bg-blueMain/25 border-blueMain text-blueLight'
+                      : 'bg-card border-borderSubtle text-[#cbd5e1] hover:border-blueMain/50'
+                  }"
+                >
+                  <span>${isCheckedToday ? '✓ Concluído' : 'Marcar dia'}</span>
+                </button>
+                <span class="tabular-figures text-xs text-[#94a3b8]">
+                  ${totalMinutes.toFixed(0)} min
+                </span>
+              </div>
+
+              <h3 class="editorial-title text-lg font-semibold text-[#f9fafb]">
+                ${escapeHtml(routine.title)}
+              </h3>
+              <p class="tabular-figures text-xs text-[#94a3b8]">
+                Última página: <strong class="text-[#e5e7eb]">${currentRoutinePage}</strong>
+              </p>
+              ${
+                lastStop && lastStop.stoppingPassage
+                  ? `<p class="editorial-title italic text-xs text-[#cbd5e1] bg-card/70 border border-borderSubtle rounded-lg px-2.5 py-1.5 editorial-text">
+                      “${escapeHtml(lastStop.stoppingPassage)}”
+                    </p>`
+                  : ''
+              }
+            </div>
+
+            <div class="flex items-center justify-between bg-card border border-borderSubtle rounded-xl px-3 py-2">
+              <span class="text-[11px] uppercase tracking-wider text-[#94a3b8]">Cronômetro</span>
+              <span
+                data-timer-clock="${escapeHtml(tKey)}"
+                class="tabular-figures text-xs font-semibold ${timer ? 'text-blueLight' : 'text-[#cbd5e1]'}"
+              >
+                ${timer ? formatClock(elapsedSec) : '00:00'}
+              </span>
+            </div>
+
+            ${
+              timer
+                ? `
+                  <div class="space-y-2.5 bg-card border border-borderSubtle rounded-xl p-3">
+                    <p class="tabular-figures text-xs text-[#cbd5e1] editorial-text">
+                      Pág. inicial: <strong class="text-white">${timer.startPage}</strong>${
+                        timer.paused ? ' · <span class="text-blueLight">Pausado</span>' : ''
+                      }
+                    </p>
+                    ${
+                      timer.material
+                        ? `<p class="text-xs text-[#94a3b8] editorial-text"><strong>Material:</strong> ${escapeHtml(timer.material)}</p>`
+                        : ''
+                    }
+                    ${
+                      timer.activity
+                        ? `<p class="text-xs text-[#94a3b8] editorial-text"><strong>Atividade:</strong> ${escapeHtml(timer.activity)}</p>`
+                        : ''
+                    }
+                    <div class="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        data-toggle-pause="${escapeHtml(tKey)}"
+                        class="px-3 py-2 rounded-xl text-xs font-semibold bg-cardAlt hover:bg-[#1e2638] border border-borderSubtle text-[#f9fafb] transition min-h-[40px]"
+                      >
+                        ${timer.paused ? 'Retomar' : 'Pausar'}
+                      </button>
+                      <button
+                        type="button"
+                        data-open-finish="${escapeHtml(tKey)}"
+                        class="px-3 py-2 rounded-xl text-xs font-semibold bg-blueMain hover:bg-blueLight text-white transition min-h-[40px]"
+                      >
+                        Finalizar
+                      </button>
+                    </div>
+                  </div>
+                `
+                : `
+                  <div class="space-y-2.5">
+                    <div>
+                      <label for="routine-start-${escapeHtml(tKey)}" class="block text-xs text-[#cbd5e1] mb-1">
+                        Página inicial
+                      </label>
+                      <input
+                        id="routine-start-${escapeHtml(tKey)}"
+                        type="number"
+                        min="0"
+                        value="${suggestedStart}"
+                        class="tabular-figures w-full bg-card border border-borderSubtle focus:border-blueMain rounded-xl px-3 py-2 text-xs text-[#f9fafb] outline-none min-h-[40px]"
+                      />
+                    </div>
+
+                    <div>
+                      <label for="routine-mat-${escapeHtml(tKey)}" class="block text-xs text-[#cbd5e1] mb-1">
+                        O que estou lendo / material
+                      </label>
+                      <input
+                        id="routine-mat-${escapeHtml(tKey)}"
+                        type="text"
+                        placeholder="Ex.: Texto, artigo, apostila..."
+                        class="w-full bg-card border border-borderSubtle focus:border-blueMain rounded-xl px-3 py-2 text-xs text-[#f9fafb] placeholder-[#64748b] outline-none min-h-[40px]"
+                      />
+                    </div>
+
+                    <div>
+                      <label for="routine-act-${escapeHtml(tKey)}" class="block text-xs text-[#cbd5e1] mb-1">
+                        O que estou fazendo / atividade
+                      </label>
+                      <input
+                        id="routine-act-${escapeHtml(tKey)}"
+                        type="text"
+                        placeholder="Ex.: leitura, fichamento, estudo..."
+                        class="w-full bg-card border border-borderSubtle focus:border-blueMain rounded-xl px-3 py-2 text-xs text-[#f9fafb] placeholder-[#64748b] outline-none min-h-[40px]"
+                      />
+                    </div>
+
+                    <button
+                      type="button"
+                      data-start-routine="${escapeHtml(routine.key)}"
+                      data-timer-key="${escapeHtml(tKey)}"
+                      class="w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-blueMain hover:bg-blueLight text-white transition min-h-[42px]"
+                    >
+                      Iniciar
+                    </button>
+                  </div>
+                `
+            }
+          </article>
+        `;
+      }).join('');
+
+      gridEl.querySelectorAll('[data-check-routine]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          toggleRoutineDailyCheck(btn.getAttribute('data-check-routine'), dateISO);
+        });
+      });
+
+      gridEl.querySelectorAll('[data-start-routine]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const rKey = btn.getAttribute('data-start-routine');
+          const tKey = btn.getAttribute('data-timer-key');
+          const startVal = document.getElementById(`routine-start-${tKey}`)?.value ?? 0;
+          const matVal = document.getElementById(`routine-mat-${tKey}`)?.value ?? '';
+          const actVal = document.getElementById(`routine-act-${tKey}`)?.value ?? '';
+          startRoutineTimer(rKey, dayObj.key, dateISO, startVal, matVal, actVal);
+        });
+      });
+
+      gridEl.querySelectorAll('[data-toggle-pause]').forEach((btn) => {
+        btn.addEventListener('click', () => togglePauseTimer(btn.getAttribute('data-toggle-pause')));
+      });
+
+      gridEl.querySelectorAll('[data-open-finish]').forEach((btn) => {
+        btn.addEventListener('click', () => openFinishModal(btn.getAttribute('data-open-finish')));
+      });
+    }
+
+    function renderAdhocRoutines() {
+      const containerEl = document.getElementById('adhoc-cards-container');
+      const countEl = document.getElementById('adhoc-count-label');
+      if (!containerEl) return;
+
+      if (countEl) {
+        countEl.textContent = `${appState.adhocRoutines.length} ${
+          appState.adhocRoutines.length === 1 ? 'rotina' : 'rotinas'
+        }`;
+      }
+
+      if (!appState.adhocRoutines.length) {
+        containerEl.innerHTML = `
+          <div class="bg-card border border-borderSubtle rounded-2xl p-5 text-xs sm:text-sm text-[#94a3b8] md:col-span-2">
+            Nenhuma rotina avulsa cadastrada. Use o formulário acima para adicionar um <strong>Livro</strong>, <strong>Artigo</strong> ou <strong>Outro</strong>.
+          </div>
+        `;
+        return;
+      }
+
+      containerEl.innerHTML = appState.adhocRoutines
+        .map((item) => {
+          const dayKey = item.dayKey && item.dayKey !== 'ANY' ? item.dayKey : appState.selectedDay;
+          const dayLabel = item.dayKey && item.dayKey !== 'ANY' ? getDayMeta(item.dayKey).label : 'Qualquer dia';
+          const tKey = makeAdhocTimerKey(item.id, dayKey);
+          const timer = appState.activeTimers[tKey];
+          const elapsedSec = timer ? getTimerElapsedSeconds(timer) : 0;
+          const lastStop = getLastStoppingInfo('adhoc', item.id);
+          const suggestedStart =
+            lastStop && lastStop.endPage > item.currentPage ? lastStop.endPage : item.currentPage;
+
+          return `
+            <article class="bg-card border ${
+              timer ? 'border-blueLight' : 'border-borderSubtle'
+            } rounded-2xl p-4 space-y-3.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blueMain/20 text-blueLight">
+                      ${escapeHtml(item.type)}
+                    </span>
+                    <span class="text-xs text-[#94a3b8]">${escapeHtml(dayLabel)}</span>
+                    ${
+                      item.targetPages > 0
+                        ? `<span class="tabular-figures text-xs text-[#94a3b8]">· Pág. ${item.currentPage} / ${item.targetPages}</span>`
+                        : `<span class="tabular-figures text-xs text-[#94a3b8]">· Pág. ${item.currentPage}</span>`
+                    }
+                  </div>
+                  <h3 class="editorial-title text-lg font-semibold text-[#f9fafb]">
+                    ${escapeHtml(item.title)}
+                  </h3>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    data-complete-adhoc="${escapeHtml(item.id)}"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-blueMain/20 hover:bg-blueMain/35 border border-blueMain/50 text-blueLight"
+                  >
+                    Concluir
+                  </button>
+                  <button
+                    type="button"
+                    data-delete-adhoc="${escapeHtml(item.id)}"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-cardAlt hover:bg-red-950/50 border border-borderSubtle hover:border-red-800/60 text-[#cbd5e1] hover:text-red-300"
+                  >
+                    Excluir
+                  </button>
+                </div>
+              </div>
+
+              ${
+                lastStop && lastStop.stoppingPassage
+                  ? `<p class="editorial-title italic text-xs text-[#cbd5e1] bg-cardAlt/80 border border-borderSubtle rounded-lg px-3 py-2 editorial-text">
+                      “${escapeHtml(lastStop.stoppingPassage)}”
+                    </p>`
+                  : ''
+              }
+
+              <div class="bg-cardAlt/75 border border-borderSubtle rounded-xl p-3 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-medium text-blueLight">Cronômetro</span>
+                  <span
+                    data-timer-clock="${escapeHtml(tKey)}"
+                    class="tabular-figures text-xs font-semibold ${timer ? 'text-blueLight' : 'text-[#94a3b8]'}"
+                  >
+                    ${timer ? formatClock(elapsedSec) : '00:00'}
+                  </span>
+                </div>
+
+                ${
+                  timer
+                    ? `
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="tabular-figures text-xs text-[#cbd5e1]">Pág. inicial: <strong>${timer.startPage}</strong></span>
+                        <div class="flex items-center gap-2">
+                          <button
+                            type="button"
+                            data-toggle-pause="${escapeHtml(tKey)}"
+                            class="px-3 py-2 rounded-xl text-xs font-semibold bg-card border border-borderSubtle text-[#f9fafb]"
+                          >
+                            ${timer.paused ? 'Retomar' : 'Pausar'}
+                          </button>
+                          <button
+                            type="button"
+                            data-open-finish="${escapeHtml(tKey)}"
+                            class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blueMain hover:bg-blueLight text-white"
+                          >
+                            Finalizar
+                          </button>
+                        </div>
+                      </div>
+                    `
+                    : `
+                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-end">
+                        <div>
+                          <label for="adhoc-start-${escapeHtml(tKey)}" class="block text-[11px] text-[#94a3b8] mb-1">
+                            Pág. inicial
+                          </label>
+                          <input
+                            id="adhoc-start-${escapeHtml(tKey)}"
+                            type="number"
+                            min="0"
+                            value="${suggestedStart}"
+                            class="tabular-figures w-full bg-card border border-borderSubtle focus:border-blueMain rounded-xl px-2.5 py-2 text-xs text-[#f9fafb] outline-none min-h-[38px]"
+                          />
+                        </div>
+                        <div>
+                          <label for="adhoc-act-${escapeHtml(tKey)}" class="block text-[11px] text-[#94a3b8] mb-1">
+                            Atividade / foco
+                          </label>
+                          <input
+                            id="adhoc-act-${escapeHtml(tKey)}"
+                            type="text"
+                            placeholder="Ex.: leitura, notas..."
+                            class="w-full bg-card border border-borderSubtle focus:border-blueMain rounded-xl px-2.5 py-2 text-xs text-[#f9fafb] placeholder-[#64748b] outline-none min-h-[38px]"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          data-start-adhoc="${escapeHtml(item.id)}"
+                          data-timer-key="${escapeHtml(tKey)}"
+                          class="w-full px-3.5 py-2 rounded-xl text-xs font-semibold bg-blueMain hover:bg-blueLight text-white transition min-h-[38px]"
+                        >
+                          Iniciar
+                        </button>
+                      </div>
+                    `
+                }
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      containerEl.querySelectorAll('[data-complete-adhoc]').forEach((btn) => {
+        btn.addEventListener('click', () => completeAndArchiveAdhoc(btn.getAttribute('data-complete-adhoc')));
+      });
+
+      containerEl.querySelectorAll('[data-delete-adhoc]').forEach((btn) => {
+        btn.addEventListener('click', () => deleteAdhocRoutine(btn.getAttribute('data-delete-adhoc')));
+      });
+
+      containerEl.querySelectorAll('[data-start-adhoc]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const adhocId = btn.getAttribute('data-start-adhoc');
+          const tKey = btn.getAttribute('data-timer-key');
+          const startVal = document.getElementById(`adhoc-start-${tKey}`)?.value ?? 0;
+          const actVal = document.getElementById(`adhoc-act-${tKey}`)?.value ?? '';
+          startAdhocTimer(adhocId, startVal, '', actVal);
+        });
+      });
+
+      containerEl.querySelectorAll('[data-toggle-pause]').forEach((btn) => {
+        btn.addEventListener('click', () => togglePauseTimer(btn.getAttribute('data-toggle-pause')));
+      });
+
+      containerEl.querySelectorAll('[data-open-finish]').forEach((btn) => {
+        btn.addEventListener('click', () => openFinishModal(btn.getAttribute('data-open-finish')));
+      });
+    }
+
+    function renderRhythmAndBalance() {
+      const heatmapEl = document.getElementById('heatmap-container');
+      const balanceEl = document.getElementById('axis-balance-container');
+      if (!heatmapEl || !balanceEl) return;
+
+      const minsByDate = new Map();
+      appState.sessions.forEach((s) => {
+        if (!s.date) return;
+        minsByDate.set(s.date, (minsByDate.get(s.date) || 0) + (Number(s.minutes) || 0));
+      });
+
+      const cells = [];
+      const now = new Date();
+      for (let i = 69; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        const iso = `${y}-${m}-${day}`;
+        const mins = minsByDate.get(iso) || 0;
+
+        let levelClass = 'bg-[#161b28] border-borderSubtle';
+        if (mins >= 60) levelClass = 'bg-blueLight border-blueLight';
+        else if (mins >= 25) levelClass = 'bg-blueMain/80 border-blueMain';
+        else if (mins > 0) levelClass = 'bg-blueDark/65 border-blueMain/40';
+
+        cells.push(`
+          <div
+            title="${formatDatePtBR(iso)}: ${mins.toFixed(0)} min"
+            class="w-4 h-4 rounded-md border ${levelClass} transition"
+          ></div>
+        `);
+      }
+
+      heatmapEl.innerHTML = `
+        <div class="grid grid-flow-col grid-rows-7 gap-1.5 w-max">
+          ${cells.join('')}
+        </div>
+      `;
+
+      const sevenDaysAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7).getTime();
+      const axisTotals = { ibrapsi: 0, abrafp: 0, pco: 0 };
+
+      appState.sessions.forEach((s) => {
+        if (s.kind !== 'routine' || !axisTotals.hasOwnProperty(s.routineKey)) return;
+        const sTime = s.date ? new Date(`${s.date}T12:00:00`).getTime() : now.getTime();
+        if (sTime >= sevenDaysAgo) {
+          axisTotals[s.routineKey] += Number(s.minutes) || 0;
+        }
+      });
+
+      const grandTotal = axisTotals.ibrapsi + axisTotals.abrafp + axisTotals.pco;
+
+      balanceEl.innerHTML = DAILY_ROUTINES.map((routine) => {
+        const mins = axisTotals[routine.key] || 0;
+        const sharePct = grandTotal > 0 ? (mins / grandTotal) * 100 : 0;
+
+        return `
+          <div class="bg-cardAlt/75 border border-borderSubtle rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="editorial-title text-base font-semibold text-[#f9fafb]">
+                ${escapeHtml(routine.title)}
+              </span>
+              <span class="tabular-figures text-xs text-blueLight font-medium">
+                ${mins.toFixed(0)} min (${sharePct.toFixed(0)}%)
+              </span>
+            </div>
+            <div class="w-full h-2 bg-canvas rounded-full overflow-hidden">
+              <div class="h-full bg-blueMain rounded-full transition-all duration-300" style="width: ${sharePct.toFixed(
+                1
+              )}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderFichamentoSection() {
+      const listEl = document.getElementById('fichamento-list-container');
+      const searchInput = document.getElementById('notes-search-input');
+      const filterSelect = document.getElementById('notes-source-filter');
+      if (!listEl) return;
+
+      if (searchInput && searchInput.value !== appState.notesSearchQuery) {
+        searchInput.value = appState.notesSearchQuery;
+      }
+      if (filterSelect && filterSelect.value !== appState.notesSourceFilter) {
+        filterSelect.value = appState.notesSourceFilter;
+      }
+
+      const combined = [];
+
+      appState.sessions.forEach((s) => {
+        if (s.stoppingPassage && s.stoppingPassage.trim()) {
+          let sourceKind = 'reading';
+          if (s.kind === 'routine') sourceKind = s.routineKey || 'routine';
+          else if (s.kind === 'adhoc') sourceKind = 'adhoc';
+
+          combined.push({
+            id: `stop_${s.id}`,
+            typeLabel: 'Trecho onde parou',
+            sourceKind,
+            sourceTitle: s.label || 'Sessão',
+            pageRef: `Pág. ${Number(s.endPage || 0)}`,
+            date: s.date || getTodayDateISO(),
+            text: s.stoppingPassage.trim(),
+          });
+        }
+      });
+
+      appState.liveInsights.forEach((n) => {
+        combined.push({
+          id: n.id,
+          typeLabel: 'Insight ao vivo',
+          sourceKind: n.sourceKind || 'reading',
+          sourceTitle: n.sourceTitle || 'Leitura',
+          pageRef: n.pageRef || '',
+          date: n.date || getTodayDateISO(),
+          text: n.text || '',
+        });
+      });
+
+      const query = (appState.notesSearchQuery || '').trim().toLowerCase();
+      const sourceFilter = appState.notesSourceFilter || 'ALL';
+
+      const filtered = combined.filter((item) => {
+        const matchesSource = sourceFilter === 'ALL' || item.sourceKind === sourceFilter;
+        const matchesQuery =
+          !query ||
+          item.text.toLowerCase().includes(query) ||
+          item.sourceTitle.toLowerCase().includes(query) ||
+          item.pageRef.toLowerCase().includes(query);
+        return matchesSource && matchesQuery;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `
+          <div class="bg-cardAlt/60 border border-borderSubtle rounded-xl p-5 text-center text-xs sm:text-sm text-[#94a3b8]">
+            Nenhum trecho ou insight encontrado com os filtros atuais.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map(
+          (entry) => `
+            <article class="bg-cardAlt/80 border border-borderSubtle rounded-xl p-4 space-y-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blueMain/20 text-blueLight">
+                    ${escapeHtml(entry.typeLabel)}
+                  </span>
+                  <span class="text-xs font-medium text-[#f9fafb]">${escapeHtml(entry.sourceTitle)}</span>
+                </div>
+                <span class="tabular-figures text-xs text-[#94a3b8]">
+                  ${escapeHtml(entry.pageRef)}${entry.pageRef ? ' · ' : ''}${escapeHtml(formatDatePtBR(entry.date))}
+                </span>
+              </div>
+              <p class="editorial-title italic text-sm sm:text-base text-[#e5e7eb] editorial-text leading-relaxed">
+                “${escapeHtml(entry.text)}”
+              </p>
+            </article>
+          `
+        )
+        .join('');
+    }
+
+    function renderCompletedAndHistory() {
+      const containerEl = document.getElementById('completed-history-container');
+      const filterEl = document.getElementById('completed-filter-select');
+      if (!containerEl) return;
+
+      if (filterEl) filterEl.value = appState.completedFilter || 'ALL';
+
+      const entries = [];
+
+      appState.completedBooks.forEach((b) => {
+        entries.push({
+          category: 'BOOK_COMPLETED',
+          badge: 'Livro Concluído',
+          title: `“${b.title}” — ${b.author}`,
+          date: b.completedDate || getTodayDateISO(),
+          meta: `${b.finalPage || b.totalPages} / ${b.totalPages} pág. · ${Number(b.totalMinutes || 0).toFixed(0)} min`,
+          passage: b.note || '',
+          reopenBookId: b.id,
+          removable: false,
+        });
+      });
+
+      appState.completedAdhocRoutines.forEach((a) => {
+        entries.push({
+          category: 'ADHOC_COMPLETED',
+          badge: `Avulsa Concluída (${a.type})`,
+          title: a.title,
+          date: a.completedDate || getTodayDateISO(),
+          meta: `Pág. ${a.finalPage || 0}${a.targetPages ? ` / ${a.targetPages}` : ''} · ${Number(a.totalMinutes || 0).toFixed(0)} min`,
+          passage: a.note || '',
+          removable: false,
+        });
+      });
+
+      appState.sessions.forEach((s) => {
+        const isRoutine = s.kind === 'routine';
+        entries.push({
+          category: isRoutine ? 'SESSION_ROUTINE' : 'SESSION_READING',
+          badge: isRoutine ? 'Estudo Concluído' : 'Sessão de Leitura',
+          title: s.label || 'Sessão',
+          date: s.date || getTodayDateISO(),
+          meta: `Pág. ${Number(s.startPage || 0)} → ${Number(s.endPage || 0)} (${Number(s.pagesRead || 0)} pág.) · ${Number(s.minutes || 0).toFixed(1).replace('.', ',')} min`,
+          passage: s.stoppingPassage || '',
+          sessionId: s.id,
+          removable: true,
+        });
+      });
+
+      const filtered = entries.filter((e) => {
+        if (appState.completedFilter === 'ALL') return true;
+        return e.category === appState.completedFilter;
+      });
+
+      if (!filtered.length) {
+        containerEl.innerHTML = `
+          <div class="bg-cardAlt/60 border border-borderSubtle rounded-xl p-5 text-center text-xs sm:text-sm text-[#94a3b8]">
+            Nenhum item concluído ou sessão registrada neste filtro.
+          </div>
+        `;
+        return;
+      }
+
+      containerEl.innerHTML = filtered
+        .map(
+          (item) => `
+            <article class="bg-cardAlt/75 border border-borderSubtle rounded-xl p-3.5 sm:p-4 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blueMain/20 text-blueLight">
+                      ${escapeHtml(item.badge)}
+                    </span>
+                    <span class="tabular-figures text-xs text-[#94a3b8]">
+                      ${escapeHtml(formatDatePtBR(item.date))}
+                    </span>
+                  </div>
+                  <h3 class="editorial-title text-base sm:text-lg font-semibold text-[#f9fafb] mt-1">
+                    ${escapeHtml(item.title)}
+                  </h3>
+                  <p class="tabular-figures text-xs text-[#cbd5e1]">
+                    ${escapeHtml(item.meta)}
+                  </p>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${
+                    item.reopenBookId
+                      ? `<button
+                          type="button"
+                          data-reopen-book="${escapeHtml(item.reopenBookId)}"
+                          class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-card hover:bg-[#1e2638] border border-borderSubtle text-blueLight"
+                        >
+                          Reabrir
+                        </button>`
+                      : ''
+                  }
+                  ${
+                    item.removable
+                      ? `<button
+                          type="button"
+                          data-remove-session="${escapeHtml(item.sessionId)}"
+                          class="nav-icon-btn min-w-[36px] min-h-[36px] text-[#94a3b8] hover:text-red-300"
+                          aria-label="Excluir registro do histórico"
+                        >
+                          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <polyline points="3 6 5 6 21 6" />
+                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                          </svg>
+                        </button>`
+                      : ''
+                  }
+                </div>
+              </div>
+
+              ${
+                item.passage
+                  ? `<p class="editorial-title italic text-xs sm:text-sm text-[#e5e7eb] bg-card border border-borderSubtle rounded-lg px-3 py-2 editorial-text">
+                      “${escapeHtml(item.passage)}”
+                    </p>`
+                  : ''
+              }
+            </article>
+          `
+        )
+        .join('');
+
+      containerEl.querySelectorAll('[data-reopen-book]').forEach((btn) => {
+        btn.addEventListener('click', () => reopenCompletedBook(btn.getAttribute('data-reopen-book')));
+      });
+
+      containerEl.querySelectorAll('[data-remove-session]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-remove-session');
+          requestSecondConfirmation({
+            badge: 'Excluir Registro',
+            title: 'Excluir esta sessão do histórico?',
+            message: 'Este registro de sessão será apagado permanentemente.',
+            danger: true,
+            onConfirm: () => {
+              appState.sessions = appState.sessions.filter((item) => item.id !== id);
+              persistState();
+              renderAll();
+              showToast('Registro removido.', 'info');
+            },
+          });
+        });
+      });
+    }
+
+    function tickTimersClock() {
+      const entries = Object.entries(appState.activeTimers || {});
+      if (!entries.length) return;
+
+      entries.forEach(([tKey, timer]) => {
+        const sec = getTimerElapsedSeconds(timer);
+        document.querySelectorAll(`[data-timer-clock="${CSS.escape(tKey)}"]`).forEach((el) => {
+          el.textContent = formatClock(sec);
+        });
+      });
+
+      const primary = getPrimaryActiveTimerEntry();
+      if (primary) {
+        const [, timer] = primary;
+        const zenClock = document.getElementById('zen-clock-display');
+        if (zenClock) {
+          zenClock.textContent = formatClock(getTimerElapsedSeconds(timer));
+        }
+      }
+    }
+
+    function exportJsonBackup() {
+      try {
+        const payload = JSON.stringify(
+          {
+            app: 'Diário de Leituras Psicanalíticas',
+            exportedAt: new Date().toISOString(),
+            state: appState,
+          },
+          null,
+          2
+        );
+        const blob = new Blob([payload], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `diario-leituras-${getTodayDateISO()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Backup JSON exportado.', 'success');
+      } catch (_err) {
+        showToast('Não foi possível exportar o JSON.', 'error');
+      }
+    }
+
+    function importJsonBackup(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(String(ev.target?.result || ''));
+          const candidate = parsed && parsed.state ? parsed.state : parsed;
+          if (!candidate || !Array.isArray(candidate.readings)) {
+            showToast('Arquivo JSON inválido.', 'error');
+            return;
+          }
+          requestSecondConfirmation({
+            badge: 'Importar Backup',
+            title: 'Restaurar dados deste arquivo JSON?',
+            message: 'Os dados atuais serão substituídos pelo conteúdo do backup e sincronizados com o Supabase.',
+            onConfirm: () => {
+              appState = normalizeState(candidate);
+              persistState({ touchTimestamp: true, queueCloud: true });
+              renderTabs();
+              renderAll();
+              showToast('Backup JSON importado e enviado para sincronização.', 'success');
+            },
+          });
+        } catch (_err) {
+          showToast('Falha ao ler arquivo JSON.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderAll() {
+      renderZenFocusPanel();
+      renderDaySelector();
+      renderTopOfDayReading();
+      renderStats();
+      renderReadingsSection();
+      renderDailyRoutines();
+      renderAdhocRoutines();
+      renderRhythmAndBalance();
+      renderFichamentoSection();
+      renderCompletedAndHistory();
+      setSyncBadge(
+        isSupabaseReady()
+          ? sbConfig.dirty || sbConfig.pendingPushCount > 0
+            ? 'PENDING'
+            : 'SYNCED'
+          : 'IDLE'
+      );
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('sb-url-input').value = sbConfig.url || DEFAULT_SUPABASE_URL;
+      document.getElementById('sb-key-input').value = sbConfig.anonKey || DEFAULT_SUPABASE_KEY;
+      document.getElementById('sb-table-input').value = sbConfig.table || DEFAULT_SUPABASE_TABLE;
+      document.getElementById('sb-user-input').value = sbConfig.userId || DEFAULT_SUPABASE_USER;
+
+      // Eventos do modal de segunda confirmação
+      document.getElementById('confirm-modal-cancel-btn')?.addEventListener('click', closeSecondConfirmation);
+      document.getElementById('confirm-action-modal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'confirm-action-modal') closeSecondConfirmation();
+      });
+      document.getElementById('confirm-modal-accept-btn')?.addEventListener('click', () => {
+        const cb = activeConfirmCallback;
+        closeSecondConfirmation();
+        if (typeof cb === 'function') cb();
+      });
+
+      // Navegação por abas
+      document.querySelectorAll('[data-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+
+      // Modo Dia / Semana / Hoje
+      document.getElementById('btn-today-jump')?.addEventListener('click', () => {
+        appState.selectedDay = getCurrentDayKey();
+        appState.viewMode = 'DAY';
+        persistState({ touchTimestamp: false, queueCloud: false });
+        renderAll();
+      });
+      document.getElementById('btn-mode-day')?.addEventListener('click', () => {
+        appState.viewMode = 'DAY';
+        persistState({ touchTimestamp: false, queueCloud: false });
+        renderAll();
+      });
+      document.getElementById('btn-mode-week')?.addEventListener('click', () => {
+        appState.viewMode = 'WEEK';
+        persistState({ touchTimestamp: false, queueCloud: false });
+        renderAll();
+      });
+
+      // Botões de adicionar livro e rotina avulsa
+      document.getElementById('btn-open-new-book-modal')?.addEventListener('click', () => {
+        openBookCrudModal(null, appState.selectedDay);
+      });
+      document.getElementById('btn-quick-new-adhoc')?.addEventListener('click', () => {
+        switchTab('avulsas');
+        setTimeout(() => document.getElementById('adhoc-title-input')?.focus(), 50);
+      });
+
+      // Modal CRUD de Livros
+      document.getElementById('close-book-crud-btn')?.addEventListener('click', closeBookCrudModal);
+      document.getElementById('cancel-book-crud-btn')?.addEventListener('click', closeBookCrudModal);
+      document.getElementById('book-crud-modal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'book-crud-modal') closeBookCrudModal();
+      });
+
+      document.getElementById('book-crud-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('book-edit-id').value.trim();
+        const title = document.getElementById('book-title-input').value.trim();
+        const author = document.getElementById('book-author-input').value.trim();
+        const publisher = document.getElementById('book-publisher-input').value.trim();
+        const dayKey = document.getElementById('book-day-select').value;
+        const totalPages = Math.max(1, Math.round(Number(document.getElementById('book-total-pages-input').value) || 1));
+        const currentPage = Math.max(
+          0,
+          Math.min(totalPages, Math.round(Number(document.getElementById('book-current-page-input').value) || 0))
+        );
+
+        if (!title || !author) {
+          showToast('Preencha título e autor.', 'info');
+          return;
+        }
+
+        const dayMeta = getDayMeta(dayKey);
+
+        requestSecondConfirmation({
+          badge: editId ? 'Salvar Alterações' : 'Adicionar Livro',
+          title: editId ? `Salvar alterações em “${title}”?` : `Adicionar “${title}” em ${dayMeta.label}?`,
+          message: `Autor: ${author} · Total: ${totalPages} páginas.`,
+          onConfirm: () => {
+            if (editId) {
+              const existing = appState.readings.find((r) => r.id === editId);
+              if (existing) {
+                existing.title = title;
+                existing.author = author;
+                existing.publisher = publisher;
+                existing.dayKey = dayMeta.key;
+                existing.dayLabel = dayMeta.label;
+                existing.shortDay = dayMeta.short;
+                existing.totalPages = totalPages;
+                existing.currentPage = Math.min(totalPages, currentPage);
+              }
+              showToast(`“${title}” atualizado.`, 'success');
+            } else {
+              appState.readings.push({
+                id: `book_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                dayKey: dayMeta.key,
+                dayLabel: dayMeta.label,
+                shortDay: dayMeta.short,
+                title,
+                author,
+                publisher,
+                totalPages,
+                currentPage,
+                note: '',
+              });
+              appState.selectedDay = dayMeta.key;
+              showToast(`“${title}” adicionado em ${dayMeta.label}.`, 'success');
+            }
+
+            closeBookCrudModal();
+            persistState();
+            renderAll();
+          },
+        });
+      });
+
+      // Formulário de Rotinas Avulsas
+      document.getElementById('adhoc-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('adhoc-title-input').value.trim();
+        const type = document.getElementById('adhoc-type-select').value;
+        const dayKey = document.getElementById('adhoc-day-select').value;
+        const targetPages = Math.max(0, Math.round(Number(document.getElementById('adhoc-pages-input').value) || 0));
+
+        if (!title) {
+          showToast('Informe um título para a rotina avulsa.', 'info');
+          return;
+        }
+
+        requestSecondConfirmation({
+          badge: 'Nova Rotina Avulsa',
+          title: `Criar rotina avulsa “${title}”?`,
+          message: `Categoria: ${type}${targetPages > 0 ? ` · Meta: ${targetPages} páginas` : ''}.`,
+          onConfirm: () => {
+            appState.adhocRoutines.unshift({
+              id: `adhoc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+              title,
+              type,
+              dayKey,
+              targetPages,
+              currentPage: 0,
+              note: '',
+            });
+
+            document.getElementById('adhoc-title-input').value = '';
+            document.getElementById('adhoc-pages-input').value = '0';
+            persistState();
+            renderAll();
+            showToast(`Rotina avulsa “${title}” criada.`, 'success');
+          },
+        });
+      });
+
+      // Reiniciar grade com segunda confirmação
+      document.getElementById('btn-reset-app')?.addEventListener('click', () => {
+        requestSecondConfirmation({
+          badge: 'Reiniciar Grade',
+          title: 'Restaurar a grade inicial padrão?',
+          message: 'Todas as marcações atuais serão substituídas pelos livros originais zerados.',
+          danger: true,
+          onConfirm: () => {
+            appState = createDefaultState();
+            persistState({ touchTimestamp: true, queueCloud: true });
+            renderTabs();
+            renderAll();
+            showToast('Grade restaurada.', 'success');
+          },
+        });
+      });
+
+      // Modo Foco (Zen) ações
+      document.getElementById('zen-toggle-pause-btn')?.addEventListener('click', (e) => {
+        const key = e.currentTarget.getAttribute('data-zen-pause-key');
+        if (key) togglePauseTimer(key);
+      });
+
+      document.getElementById('zen-finish-btn')?.addEventListener('click', (e) => {
+        const key = e.currentTarget.getAttribute('data-zen-finish-key');
+        if (key) openFinishModal(key);
+      });
+
+      document.getElementById('zen-save-insight-btn')?.addEventListener('click', (e) => {
+        const input = document.getElementById('zen-insight-input');
+        const text = (input?.value || '').trim();
+        if (!text) {
+          showToast('Digite um insight ou citação antes de salvar.', 'info');
+          return;
+        }
+        const key = e.currentTarget.getAttribute('data-zen-insight-key');
+        const timer = key ? appState.activeTimers[key] : null;
+        let sourceKind = 'reading';
+        let sourceTitle = 'Leitura';
+        let pageRef = timer ? `Pág. ${timer.startPage}` : '';
+
+        if (timer) {
+          if (timer.kind === 'reading') {
+            const book = appState.readings.find((r) => r.id === timer.targetId);
+            if (book) sourceTitle = book.title;
+          } else if (timer.kind === 'adhoc') {
+            sourceKind = 'adhoc';
+            const adhoc = appState.adhocRoutines.find((a) => a.id === timer.targetId);
+            if (adhoc) sourceTitle = adhoc.title;
+          } else {
+            sourceKind = timer.targetId;
+            const routine = DAILY_ROUTINES.find((r) => r.key === timer.targetId);
+            sourceTitle = routine ? routine.title : timer.targetId.toUpperCase();
+          }
+        }
+
+        appState.liveInsights.unshift({
+          id: `ins_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          sourceKind,
+          sourceTitle,
+          pageRef,
+          date: getTodayDateISO(),
+          text,
+        });
+
+        input.value = '';
+        persistState({ touchTimestamp: true, queueCloud: true });
+        renderFichamentoSection();
+        showToast('Insight salvo no fichamento.', 'success');
+      });
+
+      // Atalhos de teclado: Enter no modal de confirmação, Espaço para pausar/retomar e Esc para fechar modais
+      document.addEventListener('keydown', (e) => {
+        const confirmModal = document.getElementById('confirm-action-modal');
+        if (confirmModal && !confirmModal.classList.contains('hidden')) {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            closeSecondConfirmation();
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            const cb = activeConfirmCallback;
+            closeSecondConfirmation();
+            if (typeof cb === 'function') cb();
+          }
+          return;
+        }
+
+        if (e.key === 'Escape') {
+          const finishModal = document.getElementById('finish-modal');
+          if (finishModal && !finishModal.classList.contains('hidden')) {
+            closeFinishModal();
+          }
+          const bookModal = document.getElementById('book-crud-modal');
+          if (bookModal && !bookModal.classList.contains('hidden')) {
+            closeBookCrudModal();
+          }
+          return;
+        }
+
+        const tag = (e.target && e.target.tagName ? e.target.tagName : '').toLowerCase();
+        const isTypingField =
+          tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable;
+
+        if (e.code === 'Space' && !isTypingField) {
+          const active = getPrimaryActiveTimerEntry();
+          if (active) {
+            e.preventDefault();
+            togglePauseTimer(active[0]);
+          }
+        }
+      });
+
+      // Data das rotinas diárias
+      document.getElementById('routine-date-picker')?.addEventListener('change', (e) => {
+        appState.routineDate = e.target.value || getTodayDateISO();
+        persistState({ touchTimestamp: false, queueCloud: false });
+        renderDailyRoutines();
+      });
+
+      // Filtros de fichamento e concluídos
+      document.getElementById('notes-search-input')?.addEventListener('input', (e) => {
+        appState.notesSearchQuery = e.target.value;
+        persistState({ touchTimestamp: false, queueCloud: false });
+        renderFichamentoSection();
+      });
+
+      document.getElementById('notes-source-filter')?.addEventListener('change', (e) => {
+        appState.notesSourceFilter = e.target.value;
+        persistState({ touchTimestamp: false, queueCloud: false });
+        renderFichamentoSection();
+      });
+
+      document.getElementById('completed-filter-select')?.addEventListener('change', (e) => {
+        appState.completedFilter = e.target.value;
+        persistState({ touchTimestamp: false, queueCloud: false });
+        renderCompletedAndHistory();
+      });
+
+      // Modal de finalização de sessão
+      document.getElementById('close-finish-modal-btn')?.addEventListener('click', closeFinishModal);
+      document.getElementById('cancel-finish-modal-btn')?.addEventListener('click', closeFinishModal);
+      document.getElementById('finish-modal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'finish-modal') closeFinishModal();
+      });
+      document.getElementById('finish-start-page')?.addEventListener('input', updateFinishCalcPreview);
+      document.getElementById('finish-end-page')?.addEventListener('input', updateFinishCalcPreview);
+
+      document.getElementById('finish-modal-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!pendingFinishTimerKey) return;
+        const timer = appState.activeTimers[pendingFinishTimerKey];
+        if (!timer) {
+          closeFinishModal();
+          return;
+        }
+
+        const startPage = Math.max(
+          0,
+          Math.round(Number(document.getElementById('finish-start-page').value) || 0)
+        );
+        const endPage = Math.max(
+          0,
+          Math.round(Number(document.getElementById('finish-end-page').value) || 0)
+        );
+        const minutes = Math.max(0, Number(document.getElementById('finish-elapsed-minutes').value) || 0);
+        const stoppingPassage = document.getElementById('finish-stopping-passage').value.trim();
+        const material = document.getElementById('finish-material-input').value.trim();
+        const activity = document.getElementById('finish-activity-input').value.trim();
+        const pagesRead = Math.max(0, endPage - startPage);
+
+        requestSecondConfirmation({
+          badge: 'Finalizar Sessão',
+          title: 'Confirmar salvamento desta sessão?',
+          message: `Pág. ${startPage} → ${endPage} (${pagesRead} pág.) · ${minutes.toFixed(1).replace('.', ',')} min.`,
+          onConfirm: () => {
+            let label = 'Sessão';
+            const sessionRecord = {
+              id: `sess_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+              kind: timer.kind,
+              label: 'Sessão',
+              dayKey: timer.dayKey,
+              date: timer.dateISO || getTodayDateISO(),
+              startPage,
+              endPage,
+              pagesRead,
+              minutes,
+              material,
+              activity,
+              stoppingPassage,
+            };
+
+            if (timer.kind === 'reading') {
+              const book = appState.readings.find((r) => r.id === timer.targetId);
+              if (book) {
+                label = book.title;
+                sessionRecord.bookId = book.id;
+                book.currentPage = Math.max(book.currentPage, Math.min(book.totalPages, endPage));
+                if (stoppingPassage) {
+                  const marker = `[Pág. ${endPage}] ${stoppingPassage}`;
+                  book.note = book.note ? `${book.note} | ${marker}` : marker;
+                }
+              }
+            } else if (timer.kind === 'adhoc') {
+              const adhoc = appState.adhocRoutines.find((a) => a.id === timer.targetId);
+              if (adhoc) {
+                label = `${adhoc.title} (${adhoc.type})`;
+                sessionRecord.adhocId = adhoc.id;
+                adhoc.currentPage = Math.max(adhoc.currentPage, endPage);
+                if (stoppingPassage) {
+                  const marker = `[Pág. ${endPage}] ${stoppingPassage}`;
+                  adhoc.note = adhoc.note ? `${adhoc.note} | ${marker}` : marker;
+                }
+              }
+            } else {
+              const routine = DAILY_ROUTINES.find((r) => r.key === timer.targetId);
+              label = routine ? routine.title : timer.targetId.toUpperCase();
+              sessionRecord.routineKey = timer.targetId;
+              appState.routinePages[timer.targetId] = Math.max(
+                Number(appState.routinePages[timer.targetId] || 0),
+                endPage
+              );
+              appState.routineChecks[`${sessionRecord.date}:${timer.targetId}`] = true;
+            }
+
+            sessionRecord.label = label;
+            appState.sessions.unshift(sessionRecord);
+
+            delete appState.activeTimers[pendingFinishTimerKey];
+            closeFinishModal();
+            persistState({ touchTimestamp: true, queueCloud: true });
+            renderAll();
+            showToast(
+              `Sessão salva (${minutes.toFixed(1).replace('.', ',')} min · pág. ${startPage} → ${endPage}).`,
+              'success'
+            );
+          },
+        });
+      });
+
+      // Backup JSON e Supabase
+      document.getElementById('btn-export-json')?.addEventListener('click', exportJsonBackup);
+      document.getElementById('file-import-json')?.addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        importJsonBackup(f);
+        e.target.value = '';
+      });
+
+      document.getElementById('supabase-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nextUrl = document.getElementById('sb-url-input').value.trim().replace(/\/+$/, '');
+        const nextKey = document.getElementById('sb-key-input').value.trim();
+        const nextTable = document.getElementById('sb-table-input').value.trim() || DEFAULT_SUPABASE_TABLE;
+        const nextUser = document.getElementById('sb-user-input').value.trim() || DEFAULT_SUPABASE_USER;
+
+        requestSecondConfirmation({
+          badge: 'Credenciais Supabase',
+          title: 'Salvar credenciais e conectar?',
+          message: `Projeto: ${nextUrl} · Chave de usuário: ${nextUser}.`,
+          onConfirm: () => {
+            sbConfig.url = nextUrl;
+            sbConfig.anonKey = nextKey;
+            sbConfig.table = nextTable;
+            sbConfig.userId = nextUser;
+            sbConfig.dirty = true;
+            saveSbConfig();
+            resetSupabaseClient();
+            initSupabaseRealtime();
+            setSyncBadge(isSupabaseReady() ? 'PENDING' : 'IDLE');
+            pushCloudData({ silent: false });
+          },
+        });
+      });
+
+      document.getElementById('btn-sb-push')?.addEventListener('click', () => pushCloudData({ silent: false }));
+      document.getElementById('btn-sb-pull')?.addEventListener('click', () => {
+        requestSecondConfirmation({
+          badge: 'Baixar da Nuvem',
+          title: 'Baixar backup mais recente do Supabase?',
+          message: 'Os dados locais serão atualizados com a versão salva na nuvem.',
+          onConfirm: () => pullCloudData({ silent: false, forceOverwrite: true }),
+        });
+      });
+
+      // Eventos automáticos de rede e visibilidade (Offline -> Online)
+      window.addEventListener('online', () => {
+        showToast('Conexão restabelecida. Sincronizando backup com o Supabase...', 'info');
+        if (isSupabaseReady()) {
+          initSupabaseRealtime();
+          if (sbConfig.dirty || sbConfig.pendingPushCount > 0) {
+            pushCloudData({ silent: true });
+          } else {
+            pullCloudData({ silent: true });
+          }
+        }
+      });
+
+      window.addEventListener('offline', () => {
+        setSyncBadge('PENDING');
+        showToast('Sem internet: modo offline ativo. Suas alterações serão enviadas ao reconectar.', 'info');
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && isSupabaseReady() && navigator.onLine !== false) {
+          if (sbConfig.dirty || sbConfig.pendingPushCount > 0) {
+            pushCloudData({ silent: true });
+          } else {
+            pullCloudData({ silent: true });
+          }
+        }
+      });
+
+      renderTabs();
+      renderAll();
+      setInterval(tickTimersClock, 1000);
+
+      // Sincronização inicial automática e assinatura Realtime
+      if (isSupabaseReady()) {
+        initSupabaseRealtime();
+        if (navigator.onLine !== false) {
+          if (sbConfig.dirty || sbConfig.pendingPushCount > 0) {
+            pushCloudData({ silent: true });
+          } else {
+            pullCloudData({ silent: true });
+          }
+        } else {
+          setSyncBadge('PENDING');
+        }
+      }
+    });
+  </script>
+</body>
+</html>
