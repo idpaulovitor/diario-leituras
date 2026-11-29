@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0a0c10" />
+  <meta name="theme-color" content="#090b0f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Diário Psicanálise" />
+  <meta name="apple-mobile-web-app-title" content="Diário Ψ" />
   <title>Diário de Leituras Psicanalíticas</title>
   <link id="pwa-manifest" rel="manifest" />
   <link id="pwa-icon" rel="icon" type="image/svg+xml" />
@@ -14,21 +14,25 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0a0c10;
-      --surface: #11151c;
-      --surface-2: #171c26;
-      --surface-3: #1e2532;
-      --border: #262f40;
-      --text: #e6ebf5;
-      --text-muted: #8b96ab;
-      --accent: #4f8cff;
-      --accent-soft: rgba(79, 140, 255, 0.14);
+      --bg: #090b0f;
+      --surface: #10141c;
+      --surface-2: #161c27;
+      --surface-3: #1d2534;
+      --border: #232c3d;
+      --border-strong: #313e57;
+      --text: #eaeff8;
+      --text-muted: #8a96ad;
+      --text-dim: #5e6a80;
+      --gold: #d4af6a;
+      --gold-soft: rgba(212, 175, 106, 0.13);
+      --gold-border: rgba(212, 175, 106, 0.36);
+      --accent: #5b9bd5;
+      --accent-soft: rgba(91, 155, 213, 0.14);
       --success: #34d399;
-      --success-soft: rgba(52, 211, 153, 0.14);
+      --success-soft: rgba(52, 211, 153, 0.13);
       --warning: #fbbf24;
-      --warning-soft: rgba(251, 191, 36, 0.14);
       --danger: #f87171;
-      --danger-soft: rgba(248, 113, 113, 0.14);
+      --danger-soft: rgba(248, 113, 113, 0.13);
       --radius: 14px;
       --radius-sm: 10px;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
@@ -37,29 +41,32 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
-    body {
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
       background: var(--bg);
       color: var(--text);
       font-family: var(--font-sans);
       line-height: 1.55;
       min-height: 100vh;
-      overflow-x: hidden;
-      padding-bottom: 92px;
     }
+
+    body { padding-bottom: 86px; }
 
     .container {
-      max-width: 820px;
+      max-width: 840px;
       margin: 0 auto;
-      padding: 18px 16px;
+      padding: 16px 14px;
     }
 
+    /* Header Editorial */
     header.topbar {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid var(--border);
+      gap: 8px;
+      margin-bottom: 16px;
       padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
     }
 
     .topbar-meta {
@@ -67,21 +74,20 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
-      font-size: 11px;
-      letter-spacing: 0.12em;
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: var(--text-muted);
+      color: var(--gold);
     }
 
     .sync-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 10px;
+      padding: 3px 10px;
       border-radius: 999px;
       font-size: 11px;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
       text-transform: none;
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -93,231 +99,326 @@
       height: 7px;
       border-radius: 50%;
       background: var(--text-muted);
+      flex-shrink: 0;
     }
 
-    .sync-badge.ok .sync-dot { background: var(--success); box-shadow: 0 0 8px var(--success); }
     .sync-badge.ok { color: var(--success); border-color: rgba(52, 211, 153, 0.3); }
+    .sync-badge.ok .sync-dot { background: var(--success); box-shadow: 0 0 8px var(--success); }
+    .sync-badge.pending { color: var(--warning); border-color: rgba(251, 191, 36, 0.3); }
     .sync-badge.pending .sync-dot { background: var(--warning); }
-    .sync-badge.pending { color: var(--warning); }
+    .sync-badge.offline { color: var(--danger); border-color: rgba(248, 113, 113, 0.3); }
     .sync-badge.offline .sync-dot { background: var(--danger); }
-    .sync-badge.offline { color: var(--danger); }
+
+    .header-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
 
     h1.app-title {
       font-family: var(--font-serif);
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 600;
       letter-spacing: -0.01em;
-      color: #f4f7fc;
+      color: #f6f8fc;
     }
 
+    /* Desktop Top Icon Nav */
+    .top-nav-desktop {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    @media (min-width: 680px) {
+      .top-nav-desktop { display: inline-flex; }
+      nav.bottom-nav { display: none !important; }
+      body { padding-bottom: 28px; }
+    }
+
+    .top-nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .top-nav-btn.active {
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    /* Cards & Layout */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 14px;
+      padding: 15px;
+      margin-bottom: 12px;
     }
 
     .card-label {
-      font-size: 11px;
-      letter-spacing: 0.12em;
+      font-size: 10.5px;
+      letter-spacing: 0.13em;
       text-transform: uppercase;
       color: var(--text-muted);
       margin-bottom: 4px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 0 8px;
     }
 
     .row-between {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     .btn-row {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
       margin-top: 12px;
     }
 
-    button, .btn {
+    /* Buttons */
+    button {
       appearance: none;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
       font-family: inherit;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 500;
-      padding: 9px 14px;
+      padding: 8px 12px;
       border-radius: var(--radius-sm);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       transition: background 0.15s, border-color 0.15s, transform 0.08s;
     }
 
     button:active { transform: scale(0.98); }
-    button:hover { background: var(--surface-3); border-color: #354159; }
+    button:hover { background: var(--surface-3); border-color: var(--border-strong); }
 
     button.primary {
       background: var(--accent-soft);
-      border-color: rgba(79, 140, 255, 0.45);
-      color: #8cb4ff;
+      border-color: rgba(91, 155, 213, 0.42);
+      color: #9ec8f0;
     }
-    button.primary:hover { background: rgba(79, 140, 255, 0.24); }
+
+    button.gold {
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+      color: var(--gold);
+    }
 
     button.solid {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #081120;
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #0c0e12;
       font-weight: 600;
     }
-    button.solid:hover { filter: brightness(1.08); }
+    button.solid:hover { filter: brightness(1.07); }
 
     button.success {
       background: var(--success-soft);
-      border-color: rgba(52, 211, 153, 0.4);
+      border-color: rgba(52, 211, 153, 0.38);
       color: var(--success);
     }
 
     button.danger {
       background: var(--danger-soft);
-      border-color: rgba(248, 113, 113, 0.4);
+      border-color: rgba(248, 113, 113, 0.38);
       color: var(--danger);
     }
 
     button.sm { padding: 6px 10px; font-size: 12px; }
+    button.xs { padding: 4px 8px; font-size: 11px; border-radius: 7px; }
 
-    .days-grid {
+    /* Compact 7-Day Single Row Strip */
+    .days-strip {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-top: 14px;
-    }
-
-    @media (min-width: 600px) {
-      .days-grid { grid-template-columns: repeat(7, 1fr); }
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin-top: 12px;
     }
 
     .day-pill {
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
+      justify-content: center;
+      gap: 3px;
+      padding: 7px 2px;
+      border-radius: 10px;
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text-muted);
-      font-size: 13px;
+      font-size: 11.5px;
       font-weight: 500;
+      min-width: 0;
     }
 
+    .day-pill.today-mark { border-bottom: 2px solid var(--gold); }
+
     .day-pill.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: #ffffff;
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      color: #fff8eb;
     }
 
     .day-count {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
       background: var(--surface-3);
       color: var(--text-muted);
-      font-size: 11px;
-      padding: 2px 7px;
-      border-radius: 6px;
     }
 
+    .day-pill.active .day-count {
+      background: rgba(212, 175, 106, 0.25);
+      color: var(--gold);
+    }
+
+    /* Spotlight Card */
     .spotlight {
-      border-color: rgba(79, 140, 255, 0.35);
-      background: linear-gradient(180deg, rgba(79, 140, 255, 0.08) 0%, var(--surface) 100%);
+      border-color: var(--gold-border);
+      background: linear-gradient(165deg, rgba(212, 175, 106, 0.08) 0%, var(--surface) 58%);
     }
 
     .spotlight-body {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
       margin-top: 10px;
     }
 
     .ring-wrap {
       position: relative;
-      width: 68px;
-      height: 68px;
+      width: 66px;
+      height: 66px;
       flex-shrink: 0;
     }
 
-    .ring-wrap svg { transform: rotate(-90deg); width: 68px; height: 68px; }
-    .ring-bg { fill: none; stroke: var(--surface-3); stroke-width: 6; }
-    .ring-fg { fill: none; stroke: var(--accent); stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 0.4s ease; }
+    .ring-wrap svg { transform: rotate(-90deg); width: 66px; height: 66px; }
+    .ring-bg { fill: none; stroke: var(--surface-3); stroke-width: 5.5; }
+    .ring-fg { fill: none; stroke: var(--gold); stroke-width: 5.5; stroke-linecap: round; transition: stroke-dashoffset 0.45s ease; }
     .ring-text {
       position: absolute;
       inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
-      color: var(--text);
+      color: #f6f8fc;
     }
 
     .book-title {
       font-family: var(--font-serif);
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 600;
-      color: #f4f7fc;
-      margin-bottom: 2px;
+      color: #f6f8fc;
+      line-height: 1.3;
     }
 
-    .book-author { font-size: 13px; color: var(--text-muted); }
+    .book-author { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+
+    .bookmark-callout {
+      margin-top: 11px;
+      padding: 9px 11px;
+      background: var(--surface-2);
+      border-left: 2.5px solid var(--gold);
+      border-radius: 0 8px 8px 0;
+      font-size: 12px;
+      color: #cbd5e1;
+      text-align: justify;
+      hyphens: auto;
+    }
 
     .badge {
       display: inline-block;
-      font-size: 11px;
-      padding: 3px 8px;
+      font-size: 10.5px;
+      padding: 2px 8px;
       border-radius: 6px;
       background: var(--surface-3);
       color: var(--text-muted);
       border: 1px solid var(--border);
     }
 
+    .badge.gold {
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+      color: var(--gold);
+    }
+
     .progress-bar {
       width: 100%;
-      height: 7px;
+      height: 6px;
       background: var(--surface-3);
       border-radius: 999px;
       overflow: hidden;
-      margin: 10px 0 6px;
+      margin: 9px 0 4px;
     }
 
     .progress-fill {
       height: 100%;
-      background: var(--accent);
+      background: var(--gold);
       border-radius: 999px;
       transition: width 0.3s ease;
     }
 
+    .progress-fill.blue { background: var(--accent); }
+    .progress-fill.green { background: var(--success); }
+
+    /* Routines */
     .routine-card {
       border-left: 3px solid var(--accent);
     }
 
-    .timer-display {
-      font-variant-numeric: tabular-nums;
-      font-size: 20px;
-      font-weight: 700;
-      color: #f4f7fc;
-      letter-spacing: 0.04em;
+    .routine-card.done-today {
+      border-left-color: var(--success);
     }
 
+    .timer-display {
+      font-variant-numeric: tabular-nums;
+      font-size: 18px;
+      font-weight: 700;
+      color: #f6f8fc;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    /* Bottom Mobile Nav */
     nav.bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(17, 21, 28, 0.96);
-      backdrop-filter: blur(10px);
+      background: rgba(13, 17, 24, 0.96);
+      backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -332,20 +433,25 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
-      font-size: 11px;
-      padding: 6px 2px;
+      gap: 2px;
+      font-size: 10.5px;
+      padding: 5px 2px;
       border-radius: 8px;
     }
 
-    .nav-item.active { color: var(--accent); background: var(--accent-soft); }
-    .nav-icon { font-size: 16px; line-height: 1; }
+    .nav-item.active {
+      color: var(--gold);
+      background: var(--gold-soft);
+    }
 
+    .nav-icon { font-size: 15px; line-height: 1.1; }
+
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 7, 11, 0.8);
-      backdrop-filter: blur(4px);
+      background: rgba(4, 6, 10, 0.82);
+      backdrop-filter: blur(5px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -357,19 +463,20 @@
 
     .modal-box {
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       border-radius: var(--radius);
       width: 100%;
-      max-width: 480px;
-      max-height: 90vh;
+      max-width: 470px;
+      max-height: 88vh;
       overflow-y: auto;
       padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
     }
 
     .field { margin-bottom: 12px; }
     .field label {
       display: block;
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-muted);
       margin-bottom: 4px;
     }
@@ -386,31 +493,34 @@
       outline: none;
     }
 
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-    textarea { min-height: 84px; resize: vertical; text-align: justify; hyphens: auto; }
+    input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+    textarea { min-height: 86px; resize: vertical; text-align: justify; hyphens: auto; }
 
+    /* Zen Mode */
     .zen-overlay {
       position: fixed;
       inset: 0;
-      background: #07090d;
+      background: radial-gradient(circle at top, #121722 0%, #07090d 75%);
       z-index: 90;
       display: none;
       flex-direction: column;
       justify-content: space-between;
-      padding: 24px 20px;
+      padding: 24px 18px;
     }
 
     .zen-overlay.open { display: flex; }
 
     .zen-clock {
-      font-size: 52px;
+      font-size: 54px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       text-align: center;
-      color: #f4f7fc;
-      margin: 18px 0;
+      color: var(--gold);
+      letter-spacing: 0.03em;
+      margin: 16px 0;
     }
 
+    /* Analytics & Heatmap */
     .heatmap {
       display: grid;
       grid-template-columns: repeat(14, 1fr);
@@ -423,37 +533,50 @@
       border-radius: 4px;
       background: var(--surface-3);
     }
-    .heat-1 { background: rgba(79, 140, 255, 0.28); }
-    .heat-2 { background: rgba(79, 140, 255, 0.55); }
-    .heat-3 { background: rgba(79, 140, 255, 0.9); }
+    .heat-1 { background: rgba(212, 175, 106, 0.28); }
+    .heat-2 { background: rgba(212, 175, 106, 0.58); }
+    .heat-3 { background: rgba(212, 175, 106, 0.92); }
 
+    .axis-row {
+      margin-bottom: 10px;
+    }
+    .axis-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    /* Install Banner & Toast */
     .install-banner {
       display: none;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: var(--accent-soft);
-      border: 1px solid rgba(79, 140, 255, 0.4);
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
       border-radius: var(--radius);
-      padding: 12px 14px;
-      margin-bottom: 14px;
+      padding: 11px 14px;
+      margin-bottom: 12px;
     }
     .install-banner.show { display: flex; }
 
     .toast {
       position: fixed;
-      top: 16px;
+      top: 14px;
       left: 50%;
       transform: translateX(-50%);
       background: var(--surface-3);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 9px 14px;
+      border: 1px solid var(--gold-border);
+      color: #f8fafc;
+      padding: 8px 15px;
       border-radius: 999px;
       font-size: 12px;
       z-index: 120;
       display: none;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
     }
     .toast.show { display: block; }
   </style>
@@ -464,19 +587,25 @@
   <div class="container">
     <header class="topbar">
       <div class="topbar-meta">
-        <span>PSICANÁLISE · AGENDA &amp; ESTUDO</span>
+        <span>Ψ · CLÍNICA &amp; FORMAÇÃO</span>
         <span id="sync-status" class="sync-badge"><span class="sync-dot"></span><span id="sync-label">Conectando...</span></span>
       </div>
-      <div class="row-between">
+      <div class="header-main">
         <h1 class="app-title">Diário de Leituras Psicanalíticas</h1>
-        <button id="btn-install-header" class="sm primary" style="display:none" onclick="triggerInstall()">Instalar App</button>
+        <div class="top-nav-desktop" role="navigation" aria-label="Menu superior">
+          <button class="top-nav-btn active" data-tab="hoje" title="Agenda do Dia" onclick="switchTab('hoje')">◫ Hoje</button>
+          <button class="top-nav-btn" data-tab="acervo" title="Acervo de Livros" onclick="switchTab('acervo')">▤ Acervo</button>
+          <button class="top-nav-btn" data-tab="fichamento" title="Fichamento Teórico" onclick="switchTab('fichamento')">✎ Fichas</button>
+          <button class="top-nav-btn" data-tab="historico" title="Estatísticas e Concluídos" onclick="switchTab('historico')">✓ Concluídos</button>
+          <button class="top-nav-btn" data-tab="ajustes" title="Sincronização e Backup" onclick="switchTab('ajustes')">⚙ Ajustes</button>
+        </div>
       </div>
     </header>
 
     <div id="install-banner" class="install-banner">
       <div>
-        <div style="font-size:13px;font-weight:600;color:#dbeafe;">Instalar como aplicativo</div>
-        <div style="font-size:12px;color:var(--text-muted);">Acesso rápido em tela cheia e funcionamento offline.</div>
+        <div style="font-size:13px;font-weight:600;color:var(--gold);">Instalar Diário Ψ no dispositivo</div>
+        <div style="font-size:11.5px;color:var(--text-muted);">Acesso direto em tela cheia e leitura 100% offline.</div>
       </div>
       <button class="solid sm" onclick="triggerInstall()">Instalar</button>
     </div>
@@ -507,10 +636,10 @@
     <div class="modal-box" id="modal-main-body"></div>
   </div>
 
-  <!-- Modal Confirmação -->
+  <!-- Modal Segunda Confirmação -->
   <div id="modal-confirm" class="modal-backdrop">
     <div class="modal-box" style="max-width:390px">
-      <div class="card-label">Confirmação</div>
+      <div class="card-label" style="color:var(--gold);">Confirmação</div>
       <h3 id="confirm-title" style="font-size:16px;margin-bottom:6px;">Confirmar ação?</h3>
       <p id="confirm-desc" style="font-size:13px;color:var(--text-muted);margin-bottom:14px;"></p>
       <div class="btn-row" style="justify-content:flex-end">
@@ -524,7 +653,7 @@
   <div id="zen-overlay" class="zen-overlay">
     <div class="row-between">
       <div>
-        <div class="card-label">Modo Foco · Leitura Profunda</div>
+        <div class="card-label" style="color:var(--gold);">Modo Foco · Escuta &amp; Leitura</div>
         <div id="zen-title" class="book-title"></div>
       </div>
       <button class="sm" onclick="closeZen()">Sair (Esc)</button>
@@ -533,14 +662,14 @@
     <div>
       <div id="zen-clock" class="zen-clock">00:00</div>
       <div class="btn-row" style="justify-content:center">
-        <button id="zen-toggle-btn" class="solid" onclick="toggleZenTimer()">Pausar (Espaço)</button>
-        <button class="success" onclick="finishZenSession()">Concluir Sessão</button>
+        <button id="zen-toggle-btn" class="gold" onclick="toggleZenTimer()">Pausar (Espaço)</button>
+        <button class="solid" onclick="finishZenSession()">Concluir Sessão</button>
       </div>
     </div>
 
     <div class="field" style="max-width:620px;width:100%;margin:0 auto;">
-      <label for="zen-note">Insight ou trecho marcante desta sessão</label>
-      <textarea id="zen-note" placeholder="Anote aqui uma formulação teórica, página ou associação clínica..."></textarea>
+      <label for="zen-note">Insight, citação ou articulação clínica desta sessão</label>
+      <textarea id="zen-note" placeholder="Registre aqui um conceito, página ou associação teórica..."></textarea>
     </div>
   </div>
 
@@ -550,9 +679,9 @@
     // =========================================================================
     (function setupPWA() {
       const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-        <rect width="512" height="512" rx="112" fill="#0a0c10"/>
-        <rect x="36" y="36" width="440" height="440" rx="88" fill="#11151c" stroke="#4f8cff" stroke-width="14"/>
-        <text x="256" y="315" text-anchor="middle" font-family="Georgia, serif" font-size="230" font-weight="bold" fill="#4f8cff">Ψ</text>
+        <rect width="512" height="512" rx="112" fill="#090b0f"/>
+        <rect x="36" y="36" width="440" height="440" rx="88" fill="#10141c" stroke="#d4af6a" stroke-width="14"/>
+        <text x="256" y="320" text-anchor="middle" font-family="Georgia, serif" font-size="240" font-weight="bold" fill="#d4af6a">Ψ</text>
       </svg>`;
       const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
       document.getElementById("pwa-icon").href = iconUrl;
@@ -563,12 +692,12 @@
       const manifestObj = {
         name: "Diário de Leituras Psicanalíticas",
         short_name: "Diário Ψ",
-        description: "Agenda de leituras psicanalíticas, rotinas IBRAPSI, ABRAFP e PCO com sincronização offline/online.",
+        description: "Agenda de leituras psicanalíticas e rotinas IBRAPSI, ABRAFP e PCO com sincronização offline e em tempo real.",
         start_url: startUrl,
         scope: scopeUrl,
         display: "standalone",
-        background_color: "#0a0c10",
-        theme_color: "#0a0c10",
+        background_color: "#090b0f",
+        theme_color: "#090b0f",
         orientation: "portrait",
         icons: [
           { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
@@ -580,7 +709,7 @@
 
       if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
         const swCode = `
-          const CACHE_NAME = 'diario-psicanalise-v3';
+          const CACHE_NAME = 'diario-psicanalise-v4';
           self.addEventListener('install', (e) => {
             self.skipWaiting();
             e.waitUntil(
@@ -615,14 +744,12 @@
       e.preventDefault();
       deferredPrompt = e;
       document.getElementById("install-banner").classList.add("show");
-      document.getElementById("btn-install-header").style.display = "inline-flex";
     });
 
     window.addEventListener("appinstalled", () => {
       deferredPrompt = null;
       document.getElementById("install-banner").classList.remove("show");
-      document.getElementById("btn-install-header").style.display = "none";
-      showToast("Aplicativo instalado com sucesso!");
+      showToast("Diário Ψ instalado com sucesso!");
     });
 
     async function triggerInstall() {
@@ -632,7 +759,7 @@
         deferredPrompt = null;
         document.getElementById("install-banner").classList.remove("show");
       } else {
-        showToast("Use o menu do navegador > Instalar app ou Adicionar à tela inicial.");
+        showToast("Abra o menu do navegador (⋮) e toque em 'Instalar aplicativo' ou 'Criar atalho'.");
       }
     }
 
@@ -658,6 +785,7 @@
       updatedAt: new Date().toISOString(),
       supabaseUrl: DEFAULT_SUPABASE_URL,
       supabaseKey: DEFAULT_SUPABASE_KEY,
+      confirmAllButtons: false,
       books: [
         {
           id: "bk-1",
@@ -757,10 +885,11 @@
     let state = loadState();
     let currentTab = "hoje";
     let selectedDay = new Date().getDay();
-    let viewMode = "dia"; // 'dia' | 'semana'
-    let timers = {}; // { id: { elapsed: sec, running: bool, interval: id } }
+    let viewMode = "dia";
+    let timers = {};
     let zenContext = null;
     let supabaseClient = null;
+    let realtimeChannel = null;
     let syncTimeout = null;
     let pendingSync = false;
 
@@ -787,7 +916,7 @@
         pendingSync = true;
         updateSyncBadge("pending", "Sincronizando...");
         clearTimeout(syncTimeout);
-        syncTimeout = setTimeout(() => pushToSupabase(), 1200);
+        syncTimeout = setTimeout(() => pushToSupabase(), 1100);
       }
     }
 
@@ -808,18 +937,49 @@
         supabaseClient = window.supabase.createClient(state.supabaseUrl, state.supabaseKey);
         if (navigator.onLine) {
           pullFromSupabase();
+          setupRealtime();
         } else {
-          updateSyncBadge("offline", "Offline (Salvo local)");
+          updateSyncBadge("offline", "Offline · Salvo local");
         }
       } catch (e) {
-        updateSyncBadge("offline", "Erro Supabase");
+        updateSyncBadge("offline", "Modo Local");
+      }
+    }
+
+    function setupRealtime() {
+      const isSandboxed = window.self !== window.top;
+      if (isSandboxed || !supabaseClient || !navigator.onLine) return;
+      try {
+        if (realtimeChannel) supabaseClient.removeChannel(realtimeChannel);
+        realtimeChannel = supabaseClient
+          .channel("reading-diaries-sync")
+          .on("postgres_changes", {
+            event: "*",
+            schema: "public",
+            table: "reading_diaries",
+            filter: `user_id=eq.${USER_RECORD_ID}`
+          }, (payload) => {
+            const remote = payload.new;
+            if (!remote || !remote.payload) return;
+            const remoteTime = new Date(remote.updated_at || remote.payload.updatedAt || 0).getTime();
+            const localTime = new Date(state.updatedAt || 0).getTime();
+            if (remoteTime > localTime + 800 && !pendingSync) {
+              state = { ...structuredClone(DEFAULT_STATE), ...remote.payload };
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              render();
+              updateSyncBadge("ok", "Sincronizado");
+            }
+          })
+          .subscribe();
+      } catch (e) {
+        // Fallback silencioso para HTTPS polling
       }
     }
 
     async function pushToSupabase() {
       if (!navigator.onLine) {
         pendingSync = true;
-        updateSyncBadge("offline", "Offline · Aguardando rede");
+        updateSyncBadge("offline", "Offline · Na fila");
         return;
       }
       if (!supabaseClient) return;
@@ -833,7 +993,7 @@
           }, { onConflict: "user_id" });
 
         if (error) {
-          updateSyncBadge("offline", "Erro sync: " + (error.code || "verifique SQL"));
+          updateSyncBadge("offline", "Erro sync (" + (error.code || "DB") + ")");
         } else {
           pendingSync = false;
           updateSyncBadge("ok", "Sincronizado");
@@ -876,8 +1036,9 @@
     }
 
     window.addEventListener("online", () => {
-      showToast("Conexão restaurada! Sincronizando backup...");
+      showToast("Internet restaurada! Sincronizando backup...");
       pushToSupabase();
+      setupRealtime();
     });
 
     window.addEventListener("offline", () => {
@@ -892,8 +1053,17 @@
     });
 
     // =========================================================================
-    // 3. CONFIRMAÇÃO E UTILITÁRIOS
+    // 3. UTILITÁRIOS, SEGURANÇA HTML E CONFIRMAÇÃO
     // =========================================================================
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
     let confirmResolver = null;
     function askConfirm(title, desc, isDanger = false) {
       return new Promise((resolve) => {
@@ -904,6 +1074,11 @@
         okBtn.className = isDanger ? "danger" : "solid";
         document.getElementById("modal-confirm").classList.add("open");
       });
+    }
+
+    async function maybeConfirm(title, desc, isDanger = false) {
+      if (!isDanger && !state.confirmAllButtons) return true;
+      return await askConfirm(title, desc, isDanger);
     }
 
     function resolveConfirm(val) {
@@ -932,9 +1107,15 @@
       return `${m}:${s}`;
     }
 
-    function toggleTimer(id) {
+    async function toggleTimer(id) {
       if (!timers[id]) timers[id] = { elapsed: 0, running: false, interval: null };
       const t = timers[id];
+      const ok = await maybeConfirm(
+        t.running ? "Pausar cronômetro?" : "Iniciar cronômetro?",
+        "Controle de tempo da sessão atual."
+      );
+      if (!ok) return;
+
       if (t.running) {
         clearInterval(t.interval);
         t.running = false;
@@ -952,26 +1133,47 @@
       render();
     }
 
-    function openZen(id, title) {
+    function openZen(id) {
+      const book = state.books.find((b) => b.id === id);
+      const routine = state.routines.find((r) => r.id === id);
+      const title = book ? book.title : (routine ? routine.name : "Sessão de Leitura");
       if (!timers[id]) timers[id] = { elapsed: 0, running: false, interval: null };
       zenContext = { id, title };
       document.getElementById("zen-title").textContent = title;
       document.getElementById("zen-clock").textContent = formatTime(timers[id].elapsed);
       document.getElementById("zen-note").value = "";
       document.getElementById("zen-overlay").classList.add("open");
-      if (!timers[id].running) toggleTimer(id);
+      if (!timers[id].running) {
+        timers[id].running = true;
+        timers[id].interval = setInterval(() => {
+          timers[id].elapsed++;
+          document.getElementById("zen-clock").textContent = formatTime(timers[id].elapsed);
+        }, 1000);
+      }
+      document.getElementById("zen-toggle-btn").textContent = "Pausar (Espaço)";
     }
 
     function toggleZenTimer() {
       if (!zenContext) return;
-      toggleTimer(zenContext.id);
-      const running = timers[zenContext.id]?.running;
-      document.getElementById("zen-toggle-btn").textContent = running ? "Pausar (Espaço)" : "Retomar (Espaço)";
+      const t = timers[zenContext.id];
+      if (!t) return;
+      if (t.running) {
+        clearInterval(t.interval);
+        t.running = false;
+      } else {
+        t.running = true;
+        t.interval = setInterval(() => {
+          t.elapsed++;
+          document.getElementById("zen-clock").textContent = formatTime(t.elapsed);
+        }, 1000);
+      }
+      document.getElementById("zen-toggle-btn").textContent = t.running ? "Pausar (Espaço)" : "Retomar (Espaço)";
     }
 
     function closeZen() {
       document.getElementById("zen-overlay").classList.remove("open");
       zenContext = null;
+      render();
     }
 
     function finishZenSession() {
@@ -998,10 +1200,28 @@
     // =========================================================================
     function switchTab(tab) {
       currentTab = tab;
-      document.querySelectorAll(".nav-item").forEach((b) => {
+      document.querySelectorAll(".nav-item, .top-nav-btn").forEach((b) => {
         b.classList.toggle("active", b.dataset.tab === tab);
       });
       render();
+    }
+
+    function selectDay(dayKey) {
+      selectedDay = dayKey;
+      viewMode = "dia";
+      render();
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      render();
+    }
+
+    function getRoutineMinutesToday(routineId) {
+      const todayPrefix = new Date().toISOString().slice(0, 10);
+      return state.sessions
+        .filter((s) => s.routineId === routineId && (s.date || "").startsWith(todayPrefix))
+        .reduce((acc, s) => acc + (Number(s.minutes) || 0), 0);
     }
 
     function render() {
@@ -1028,8 +1248,8 @@
         const isSel = d.key === selectedDay && viewMode === "dia";
         const isToday = d.key === todayIdx;
         return `
-          <button class="day-pill ${isSel ? "active" : ""}" onclick="selectedDay=${d.key};viewMode='dia';render()">
-            <span>${d.short}${isToday ? " ·" : ""}</span>
+          <button class="day-pill ${isSel ? "active" : ""} ${isToday ? "today-mark" : ""}" onclick="selectDay(${d.key})">
+            <span>${d.short}</span>
             <span class="day-count">${count}</span>
           </button>
         `;
@@ -1038,7 +1258,7 @@
       let spotlightHtml = "";
       if (spotlightBook) {
         const pct = Math.min(100, Math.round((spotlightBook.currentPage / Math.max(1, spotlightBook.totalPages)) * 100));
-        const circ = 2 * Math.PI * 28;
+        const circ = 2 * Math.PI * 27;
         const offset = circ - (pct / 100) * circ;
         const remPages = Math.max(0, spotlightBook.totalPages - spotlightBook.currentPage);
         const remSessions = Math.ceil(remPages / Math.max(1, spotlightBook.dailyGoal || 10));
@@ -1047,48 +1267,57 @@
         spotlightHtml = `
           <section class="card spotlight">
             <div class="row-between">
-              <span class="card-label">Leitura do Dia · ${dayObj.name}</span>
-              <span class="badge">${spotlightBook.axis || "Psicanálise"}</span>
+              <span class="card-label" style="color:var(--gold);">Leitura do Dia · ${dayObj.name}</span>
+              <span class="badge gold">${esc(spotlightBook.axis || "Psicanálise")}</span>
             </div>
             <div class="spotlight-body">
               <div class="ring-wrap">
-                <svg viewBox="0 0 68 68">
-                  <circle class="ring-bg" cx="34" cy="34" r="28"></circle>
-                  <circle class="ring-fg" cx="34" cy="34" r="28" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"></circle>
+                <svg viewBox="0 0 66 66">
+                  <circle class="ring-bg" cx="33" cy="33" r="27"></circle>
+                  <circle class="ring-fg" cx="33" cy="33" r="27" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"></circle>
                 </svg>
                 <div class="ring-text">${pct}%</div>
               </div>
               <div style="flex:1;min-width:0;">
-                <div class="book-title">${spotlightBook.title}</div>
-                <div class="book-author">${spotlightBook.author} · Pág. ${spotlightBook.currentPage} de ${spotlightBook.totalPages}</div>
-                <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">
-                  Meta: ${spotlightBook.dailyGoal} págs/dia · ~${remSessions} sessões restantes
+                <div class="book-title">${esc(spotlightBook.title)}</div>
+                <div class="book-author">${esc(spotlightBook.author)} · Pág. ${spotlightBook.currentPage} de ${spotlightBook.totalPages}</div>
+                <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">
+                  Meta diária: ${spotlightBook.dailyGoal} págs · ~${remSessions} sessões restantes
                 </div>
               </div>
             </div>
-            ${spotlightBook.lastNote ? `<div style="margin-top:10px;padding:8px 10px;background:var(--surface-2);border-radius:8px;font-size:12px;color:var(--text-muted);"><strong>Onde parei:</strong> ${spotlightBook.lastNote}</div>` : ""}
+            ${spotlightBook.lastNote ? `<div class="bookmark-callout"><strong style="color:var(--gold);">Continuar de onde parei:</strong> ${esc(spotlightBook.lastNote)}</div>` : ""}
             <div class="btn-row">
-              <button class="primary" onclick="toggleTimer('${spotlightBook.id}')">
+              <button class="gold" onclick="toggleTimer('${spotlightBook.id}')">
                 ${t.running ? "Pausar" : "Iniciar"} (<span id="timer-${spotlightBook.id}">${formatTime(t.elapsed)}</span>)
               </button>
-              <button onclick="openZen('${spotlightBook.id}', '${spotlightBook.title.replace(/'/g, "\\'")}')">Modo Foco</button>
+              <button onclick="openZen('${spotlightBook.id}')">Modo Foco</button>
+              <button class="xs" title="Avançar +1 página" onclick="quickIncrementPage('${spotlightBook.id}', 1)">+1 pág</button>
               <button class="solid" onclick="openLogBookModal('${spotlightBook.id}')">Registrar Páginas</button>
             </div>
           </section>
         `;
+      } else {
+        spotlightHtml = `
+          <section class="card">
+            <div class="card-label">${dayObj.name}</div>
+            <p class="book-author">Nenhuma obra vinculada a este dia. Adicione um livro ou alterne para a visão Semanal.</p>
+          </section>
+        `;
       }
 
-      const otherBooksHtml = (viewMode === "semana" ? dayBooks : dayBooks.slice(1)).map((b) => {
+      const secondaryBooks = viewMode === "semana" ? dayBooks.slice(1) : dayBooks.slice(1);
+      const otherBooksHtml = secondaryBooks.map((b) => {
         const pct = Math.min(100, Math.round((b.currentPage / Math.max(1, b.totalPages)) * 100));
         const dName = DAYS.find((d) => d.key === Number(b.day))?.short || "";
         return `
           <div class="card">
             <div class="row-between">
-              <div>
-                <div class="book-title" style="font-size:15px;">${b.title}</div>
-                <div class="book-author">${b.author} · ${dName} · Pág. ${b.currentPage}/${b.totalPages} (${pct}%)</div>
+              <div style="min-width:0;flex:1;">
+                <div class="book-title" style="font-size:15px;">${esc(b.title)}</div>
+                <div class="book-author">${esc(b.author)} · ${dName} · Pág. ${b.currentPage}/${b.totalPages} (${pct}%)</div>
               </div>
-              <button class="sm primary" onclick="openLogBookModal('${b.id}')">+ Páginas</button>
+              <button class="sm gold" onclick="openLogBookModal('${b.id}')">+ Páginas</button>
             </div>
             <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
           </div>
@@ -1097,19 +1326,23 @@
 
       const routinesHtml = state.routines.map((r) => {
         const t = timers[r.id] || { elapsed: 0, running: false };
+        const studiedToday = getRoutineMinutesToday(r.id);
+        const pctToday = Math.min(100, Math.round((studiedToday / Math.max(1, r.targetMin)) * 100));
+        const isDone = studiedToday >= r.targetMin;
         return `
-          <div class="card routine-card">
+          <div class="card routine-card ${isDone ? "done-today" : ""}">
             <div class="row-between">
-              <div>
-                <div class="card-label">Rotina Diária · Meta ${r.targetMin} min</div>
-                <div class="book-title" style="font-size:15px;">${r.name}</div>
-                <div class="book-author">${r.lastMaterial || "Material de formação"} ${r.lastLocation ? `(${r.lastLocation})` : ""}</div>
+              <div style="flex:1;min-width:0;">
+                <div class="card-label">Formação · Hoje: ${studiedToday}/${r.targetMin} min ${isDone ? "✓" : ""}</div>
+                <div class="book-title" style="font-size:15px;">${esc(r.name)}</div>
+                <div class="book-author">${esc(r.lastMaterial || "Material de estudo")} ${r.lastLocation ? `(${esc(r.lastLocation)})` : ""}</div>
               </div>
               <div class="timer-display" id="timer-${r.id}">${formatTime(t.elapsed)}</div>
             </div>
+            <div class="progress-bar"><div class="progress-fill ${isDone ? "green" : "blue"}" style="width:${pctToday}%"></div></div>
             <div class="btn-row">
               <button class="primary sm" onclick="toggleTimer('${r.id}')">${t.running ? "Pausar" : "Cronometrar"}</button>
-              <button class="sm" onclick="openZen('${r.id}', '${r.name.replace(/'/g, "\\'")}')">Modo Foco</button>
+              <button class="sm" onclick="openZen('${r.id}')">Modo Foco</button>
               <button class="success sm" onclick="openLogRoutineModal('${r.id}')">Registrar Estudo</button>
             </div>
           </div>
@@ -1119,39 +1352,47 @@
       const adhocHtml = state.adhoc.map((a) => `
         <div class="card">
           <div class="row-between">
-            <div>
-              <span class="badge">${a.type}</span>
-              <div class="book-title" style="font-size:15px;margin-top:4px;">${a.title}</div>
-              <div class="book-author">${a.note || "Leitura avulsa"}</div>
+            <div style="flex:1;min-width:0;">
+              <span class="badge">${esc(a.type)}</span>
+              <div class="book-title" style="font-size:15px;margin-top:4px;">${esc(a.title)}</div>
+              <div class="book-author">${esc(a.note || "Leitura avulsa")}</div>
             </div>
-            <button class="sm danger" onclick="deleteAdhoc('${a.id}')">Concluir</button>
+            <button class="sm success" onclick="completeAdhoc('${a.id}')">Concluir</button>
           </div>
         </div>
       `).join("");
 
       return `
         <section class="card">
-          <div class="card-label">Dia Selecionado</div>
           <div class="row-between">
-            <h2 style="font-family:var(--font-serif);font-size:19px;">${dayObj.name}${selectedDay === todayIdx ? " · Hoje" : ""}</h2>
+            <div>
+              <div class="card-label">Dia Selecionado</div>
+              <h2 style="font-family:var(--font-serif);font-size:18px;">${dayObj.name}${selectedDay === todayIdx ? " · Hoje" : ""}</h2>
+            </div>
+            <div style="display:flex;gap:5px;">
+              <button class="xs ${selectedDay === todayIdx && viewMode === "dia" ? "gold" : ""}" onclick="selectDay(${todayIdx})">Hoje</button>
+              <button class="xs ${viewMode === "dia" ? "gold" : ""}" onclick="setViewMode('dia')">Dia</button>
+              <button class="xs ${viewMode === "semana" ? "gold" : ""}" onclick="setViewMode('semana')">Semana</button>
+            </div>
           </div>
+
+          <div class="days-strip">${daysBar}</div>
+
           <div class="btn-row">
-            <button class="sm ${selectedDay === todayIdx && viewMode === "dia" ? "primary" : ""}" onclick="selectedDay=${todayIdx};viewMode='dia';render()">Hoje</button>
-            <button class="sm ${viewMode === "dia" ? "primary" : ""}" onclick="viewMode='dia';render()">Dia</button>
-            <button class="sm ${viewMode === "semana" ? "primary" : ""}" onclick="viewMode='semana';render()">Semana</button>
-            <button class="sm primary" onclick="openBookForm()">+ Adicionar Livro</button>
+            <button class="sm gold" onclick="openBookForm()">+ Adicionar Livro</button>
             <button class="sm" onclick="openAdhocForm()">+ Rotina Avulsa</button>
           </div>
-          <div class="days-grid">${daysBar}</div>
         </section>
 
         ${spotlightHtml}
         ${otherBooksHtml}
 
-        <div class="card-label" style="margin:16px 0 8px;">Formação Continuada (Diária)</div>
+        <div class="section-header">
+          <span class="card-label" style="margin:0;">Formação Continuada (2h/dia)</span>
+        </div>
         ${routinesHtml}
 
-        ${state.adhoc.length ? `<div class="card-label" style="margin:16px 0 8px;">Rotinas Avulsas</div>${adhocHtml}` : ""}
+        ${state.adhoc.length ? `<div class="section-header"><span class="card-label" style="margin:0;">Rotinas Avulsas</span></div>${adhocHtml}` : ""}
       `;
     }
 
@@ -1161,7 +1402,7 @@
         <div class="row-between" style="margin-bottom:12px;">
           <div>
             <div class="card-label">Biblioteca Ativa</div>
-            <h2 style="font-family:var(--font-serif);font-size:18px;">Livros em Andamento (${books.length})</h2>
+            <h2 style="font-family:var(--font-serif);font-size:18px;">Obras em Andamento (${books.length})</h2>
           </div>
           <button class="solid sm" onclick="openBookForm()">+ Novo Livro</button>
         </div>
@@ -1172,27 +1413,27 @@
             <div class="card">
               <div class="row-between">
                 <span class="badge">${dName}</span>
-                <span class="badge">${b.axis || "Psicanálise"}</span>
+                <span class="badge gold">${esc(b.axis || "Psicanálise")}</span>
               </div>
-              <div class="book-title" style="margin-top:8px;">${b.title}</div>
-              <div class="book-author">${b.author} · Pág. ${b.currentPage} de ${b.totalPages} (${pct}%)</div>
+              <div class="book-title" style="margin-top:8px;">${esc(b.title)}</div>
+              <div class="book-author">${esc(b.author)} · Pág. ${b.currentPage} de ${b.totalPages} (${pct}%)</div>
               <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
               <div class="btn-row">
-                <button class="sm primary" onclick="openLogBookModal('${b.id}')">+ Páginas</button>
+                <button class="sm gold" onclick="openLogBookModal('${b.id}')">+ Páginas</button>
                 <button class="sm" onclick="openBookForm('${b.id}')">Editar</button>
                 <button class="sm success" onclick="completeBook('${b.id}')">Concluir</button>
                 <button class="sm danger" onclick="deleteBook('${b.id}')">Excluir</button>
               </div>
             </div>
           `;
-        }).join("") || `<div class="card"><p class="book-author">Nenhum livro ativo no momento.</p></div>`}
+        }).join("") || `<div class="card"><p class="book-author">Nenhum livro ativo no acervo.</p></div>`}
       `;
     }
 
     function renderFichamento() {
       const q = (window._fichaQuery || "").toLowerCase();
       const filtered = state.notes.filter((n) =>
-        n.title.toLowerCase().includes(q) || n.content.toLowerCase().includes(q)
+        (n.title || "").toLowerCase().includes(q) || (n.content || "").toLowerCase().includes(q)
       );
       return `
         <div class="row-between" style="margin-bottom:12px;">
@@ -1203,20 +1444,21 @@
           <button class="solid sm" onclick="openNoteForm()">+ Nova Ficha</button>
         </div>
         <div class="field">
-          <input type="search" placeholder="Buscar por conceito, autor ou livro..." value="${window._fichaQuery || ""}" oninput="window._fichaQuery=this.value;render()" />
+          <input type="search" placeholder="Pesquisar por autor, conceito ou obra..." value="${esc(window._fichaQuery || "")}" oninput="window._fichaQuery=this.value;render()" />
         </div>
         ${filtered.map((n) => `
           <div class="card">
             <div class="row-between">
-              <strong style="font-size:14px;color:#dbeafe;">${n.title}</strong>
-              <span class="badge">${n.page ? "Pág. " + n.page : n.date}</span>
+              <strong style="font-family:var(--font-serif);font-size:14.5px;color:var(--gold);">${esc(n.title)}</strong>
+              <span class="badge">${n.page ? "Pág. " + esc(n.page) : esc(n.date)}</span>
             </div>
-            <p style="font-size:13px;margin-top:8px;text-align:justify;hyphens:auto;">${n.content}</p>
+            <p style="font-size:13px;margin-top:8px;text-align:justify;hyphens:auto;color:#dbe4f3;">${esc(n.content)}</p>
             <div class="btn-row">
-              <button class="sm danger" onclick="deleteNote('${n.id}')">Excluir</button>
+              <button class="xs" onclick="copyNoteText('${n.id}')">Copiar citação</button>
+              <button class="xs danger" onclick="deleteNote('${n.id}')">Excluir</button>
             </div>
           </div>
-        `).join("") || `<div class="card"><p class="book-author">Nenhuma ficha encontrada. Registre citações e elaborações durante suas sessões.</p></div>`}
+        `).join("") || `<div class="card"><p class="book-author">Nenhuma ficha registrada ainda. Suas anotações de leitura aparecem aqui automaticamente.</p></div>`}
       `;
     }
 
@@ -1231,39 +1473,68 @@
         return `<div class="heat-cell ${cls}" title="${key}: ${count} sessões"></div>`;
       }).join("");
 
+      // Equilíbrio por Eixo Teórico
+      const axisMap = {};
+      let totalPagesRead = 0;
+      state.books.forEach((b) => {
+        const ax = b.axis || "Geral";
+        const pages = Number(b.currentPage) || 0;
+        axisMap[ax] = (axisMap[ax] || 0) + pages;
+        totalPagesRead += pages;
+      });
+      const axisEntries = Object.entries(axisMap).sort((a, b) => b[1] - a[1]);
+
+      const axisHtml = axisEntries.map(([ax, pages]) => {
+        const pct = totalPagesRead > 0 ? Math.round((pages / totalPagesRead) * 100) : 0;
+        return `
+          <div class="axis-row">
+            <div class="axis-meta">
+              <span>${esc(ax)}</span>
+              <span style="color:var(--text-muted);">${pages} págs (${pct}%)</span>
+            </div>
+            <div class="progress-bar" style="margin:0;"><div class="progress-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join("");
+
       return `
         <div class="card">
           <div class="card-label">Constância · Últimos 28 dias</div>
           <div class="row-between">
             <strong style="font-size:15px;">${state.sessions.length} sessões registradas</strong>
-            <span class="badge">${completed.length} livros concluídos</span>
+            <span class="badge gold">${completed.length} obras concluídas</span>
           </div>
           <div class="heatmap">${last28}</div>
         </div>
 
-        <div class="card-label" style="margin:14px 0 8px;">Obras Concluídas</div>
+        <div class="card">
+          <div class="card-label">Equilíbrio por Eixo Teórico</div>
+          <div style="margin-top:10px;">${axisHtml || '<p class="book-author">Sem páginas contabilizadas ainda.</p>'}</div>
+        </div>
+
+        <div class="section-header"><span class="card-label" style="margin:0;">Obras Concluídas</span></div>
         ${completed.map((b) => `
           <div class="card">
             <div class="row-between">
               <div>
-                <div class="book-title" style="font-size:15px;">${b.title}</div>
-                <div class="book-author">${b.author} · ${b.totalPages} páginas</div>
+                <div class="book-title" style="font-size:15px;">${esc(b.title)}</div>
+                <div class="book-author">${esc(b.author)} · ${b.totalPages} páginas</div>
               </div>
               <button class="sm" onclick="reopenBook('${b.id}')">Reabrir</button>
             </div>
           </div>
         `).join("") || `<div class="card"><p class="book-author">Nenhuma obra concluída ainda.</p></div>`}
 
-        <div class="card-label" style="margin:14px 0 8px;">Últimas Sessões</div>
+        <div class="section-header"><span class="card-label" style="margin:0;">Histórico Recente</span></div>
         ${state.sessions.slice().reverse().slice(0, 15).map((s) => `
           <div class="card">
             <div class="row-between">
-              <strong style="font-size:13px;">${s.title}</strong>
-              <span class="badge">${s.detail}</span>
+              <strong style="font-size:13px;">${esc(s.title)}</strong>
+              <span class="badge">${esc(s.detail)}</span>
             </div>
-            <div class="book-author" style="margin-top:4px;">${new Date(s.date).toLocaleString("pt-BR")} ${s.note ? "· " + s.note : ""}</div>
+            <div class="book-author" style="margin-top:4px;">${new Date(s.date).toLocaleString("pt-BR")} ${s.note ? "· " + esc(s.note) : ""}</div>
           </div>
-        `).join("")}
+        `).join("") || `<div class="card"><p class="book-author">Nenhuma sessão registrada ainda.</p></div>`}
       `;
     }
 
@@ -1271,30 +1542,43 @@
       return `
         <div class="card">
           <div class="card-label">Nuvem &amp; Backup Automático</div>
-          <h3 style="font-size:16px;margin-bottom:8px;">Sincronização Supabase (Tempo Real + Offline)</h3>
-          <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">
-            Todas as alterações são salvas instantaneamente no aparelho e enviadas automaticamente para o Supabase sempre que houver internet.
+          <h3 style="font-family:var(--font-serif);font-size:16px;margin-bottom:6px;">Supabase Tempo Real + Offline-First</h3>
+          <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;">
+            Seus registros são gravados instantaneamente no dispositivo mesmo sem internet e sincronizados automaticamente assim que a conexão volta.
           </p>
           <div class="field">
             <label>Project URL</label>
-            <input id="cfg-url" value="${state.supabaseUrl}" />
+            <input id="cfg-url" value="${esc(state.supabaseUrl)}" />
           </div>
           <div class="field">
             <label>Publishable / Anon Key</label>
-            <input id="cfg-key" value="${state.supabaseKey}" />
+            <input id="cfg-key" value="${esc(state.supabaseKey)}" />
           </div>
           <div class="btn-row">
             <button class="solid" onclick="saveSupabaseConfig()">Salvar &amp; Sincronizar</button>
-            <button class="primary" onclick="pushToSupabase()">Enviar Backup Agora</button>
+            <button class="gold" onclick="pushToSupabase()">Enviar Backup Agora</button>
             <button onclick="pullFromSupabase()">Baixar da Nuvem</button>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-label">Aplicativo &amp; Dados Locais</div>
+          <div class="card-label">Preferências de Uso &amp; Segurança</div>
+          <div class="row-between" style="margin-top:6px;">
+            <div>
+              <div style="font-size:13.5px;font-weight:500;">Segunda confirmação em todos os botões</div>
+              <div style="font-size:12px;color:var(--text-muted);">Atualmente: ${state.confirmAllButtons ? "Ativada para todos os cliques" : "Somente para ações críticas (excluir/concluir)"}</div>
+            </div>
+            <button class="sm ${state.confirmAllButtons ? "gold" : ""}" onclick="toggleConfirmMode()">
+              ${state.confirmAllButtons ? "Ativada" : "Desativada"}
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-label">Aplicativo &amp; Portabilidade</div>
           <div class="btn-row">
-            <button class="primary" onclick="triggerInstall()">Instalar no Celular / PC</button>
-            <button onclick="exportJson()">Exportar JSON</button>
+            <button class="gold" onclick="triggerInstall()">Instalar App (PWA)</button>
+            <button onclick="exportJson()">Exportar Backup JSON</button>
             <button class="danger" onclick="resetAllData()">Restaurar Padrão</button>
           </div>
         </div>
@@ -1304,20 +1588,39 @@
     // =========================================================================
     // 5. AÇÕES CRUD E MODAIS
     // =========================================================================
+    async function quickIncrementPage(bookId, delta) {
+      const b = state.books.find((x) => x.id === bookId);
+      if (!b) return;
+      const ok = await maybeConfirm("Avançar página?", `Registrar +${delta} página em "${b.title}"?`);
+      if (!ok) return;
+      b.currentPage = Math.min(b.totalPages, Math.max(0, b.currentPage + delta));
+      if (b.currentPage >= b.totalPages) b.completed = true;
+      state.sessions.push({
+        id: "ses-" + Date.now(),
+        title: b.title,
+        detail: `+${delta} pág (Pág. ${b.currentPage})`,
+        note: "",
+        date: new Date().toISOString()
+      });
+      saveState();
+      render();
+      showToast(`Pág. ${b.currentPage}/${b.totalPages} salva!`);
+    }
+
     function openLogBookModal(bookId, presetNote = "") {
       const b = state.books.find((x) => x.id === bookId);
       if (!b) return;
       const suggested = Math.min(b.totalPages, b.currentPage + (b.dailyGoal || 10));
       document.getElementById("modal-main-body").innerHTML = `
-        <div class="card-label">Registrar Leitura</div>
-        <h3 class="book-title" style="margin-bottom:10px;">${b.title}</h3>
+        <div class="card-label" style="color:var(--gold);">Registrar Leitura</div>
+        <h3 class="book-title" style="margin-bottom:10px;">${esc(b.title)}</h3>
         <div class="field">
-          <label>Página atual (Total: ${b.totalPages})</label>
+          <label>Página atual (Total: ${b.totalPages} págs)</label>
           <input id="log-page" type="number" min="0" max="${b.totalPages}" value="${suggested}" />
         </div>
         <div class="field">
           <label>Onde parei / Insight da sessão</label>
-          <textarea id="log-note" placeholder="Ex.: Capítulo 3, discussão sobre transferência...">${presetNote || b.lastNote || ""}</textarea>
+          <textarea id="log-note" placeholder="Ex.: Capítulo 3, discussão sobre transferência...">${esc(presetNote || b.lastNote || "")}</textarea>
         </div>
         <div class="btn-row" style="justify-content:flex-end;">
           <button onclick="closeModal('modal-main')">Cancelar</button>
@@ -1355,7 +1658,7 @@
         state.notes.unshift({
           id: "nt-" + Date.now(),
           title: b.title,
-          page: b.currentPage,
+          page: String(b.currentPage),
           content: note,
           date: new Date().toLocaleDateString("pt-BR")
         });
@@ -1370,20 +1673,25 @@
     function openLogRoutineModal(routineId, presetNote = "") {
       const r = state.routines.find((x) => x.id === routineId);
       if (!r) return;
+      const elapsedMin = Math.max(1, Math.round((timers[routineId]?.elapsed || r.targetMin * 60) / 60));
       document.getElementById("modal-main-body").innerHTML = `
-        <div class="card-label">Registrar Formação</div>
-        <h3 class="book-title" style="margin-bottom:10px;">${r.name}</h3>
+        <div class="card-label" style="color:var(--gold);">Registrar Formação</div>
+        <h3 class="book-title" style="margin-bottom:10px;">${esc(r.name)}</h3>
+        <div class="field">
+          <label>Tempo estudado (minutos)</label>
+          <input id="rt-min" type="number" min="1" value="${elapsedMin}" />
+        </div>
         <div class="field">
           <label>Material / Aula estudada</label>
-          <input id="rt-mat" value="${r.lastMaterial || ""}" />
+          <input id="rt-mat" value="${esc(r.lastMaterial || "")}" />
         </div>
         <div class="field">
           <label>Ponto onde parou (aula, minuto ou página)</label>
-          <input id="rt-loc" value="${r.lastLocation || ""}" />
+          <input id="rt-loc" value="${esc(r.lastLocation || "")}" />
         </div>
         <div class="field">
           <label>Anotação clínica / teórica</label>
-          <textarea id="rt-note">${presetNote}</textarea>
+          <textarea id="rt-note">${esc(presetNote)}</textarea>
         </div>
         <div class="btn-row" style="justify-content:flex-end;">
           <button onclick="closeModal('modal-main')">Cancelar</button>
@@ -1396,18 +1704,20 @@
     function submitLogRoutine(routineId) {
       const r = state.routines.find((x) => x.id === routineId);
       if (!r) return;
+      const mins = Math.max(1, Number(document.getElementById("rt-min").value || r.targetMin));
       r.lastMaterial = document.getElementById("rt-mat").value.trim();
       r.lastLocation = document.getElementById("rt-loc").value.trim();
       const note = document.getElementById("rt-note").value.trim();
-      const elapsed = timers[routineId]?.elapsed || r.targetMin * 60;
       if (timers[routineId]) {
         clearInterval(timers[routineId].interval);
         timers[routineId] = { elapsed: 0, running: false, interval: null };
       }
       state.sessions.push({
         id: "ses-" + Date.now(),
+        routineId: r.id,
+        minutes: mins,
         title: r.name,
-        detail: `${formatTime(elapsed)} · ${r.lastLocation || "Concluído"}`,
+        detail: `${mins} min · ${r.lastLocation || "Concluído"}`,
         note: note || r.lastMaterial,
         date: new Date().toISOString()
       });
@@ -1429,20 +1739,20 @@
     function openBookForm(bookId = null) {
       const b = bookId ? state.books.find((x) => x.id === bookId) : null;
       document.getElementById("modal-main-body").innerHTML = `
-        <div class="card-label">${b ? "Editar Livro" : "Adicionar Livro"}</div>
-        <div class="field"><label>Título da Obra</label><input id="bk-title" value="${b ? b.title : ""}" /></div>
-        <div class="field"><label>Autor(a)</label><input id="bk-author" value="${b ? b.author : ""}" /></div>
-        <div class="field"><label>Eixo Teórico</label><input id="bk-axis" value="${b ? b.axis : "Psicanálise"}" /></div>
+        <div class="card-label" style="color:var(--gold);">${b ? "Editar Obra" : "Nova Obra"}</div>
+        <div class="field"><label>Título da Obra</label><input id="bk-title" value="${b ? esc(b.title) : ""}" /></div>
+        <div class="field"><label>Autor(a)</label><input id="bk-author" value="${b ? esc(b.author) : ""}" /></div>
+        <div class="field"><label>Eixo Teórico</label><input id="bk-axis" value="${b ? esc(b.axis) : "Psicanálise"}" /></div>
         <div class="field">
           <label>Dia da Semana</label>
           <select id="bk-day">
             ${DAYS.map((d) => `<option value="${d.key}" ${(b ? Number(b.day) === d.key : selectedDay === d.key) ? "selected" : ""}>${d.name}</option>`).join("")}
           </select>
         </div>
-        <div class="row-between">
-          <div class="field" style="flex:1"><label>Total Páginas</label><input id="bk-total" type="number" value="${b ? b.totalPages : 200}" /></div>
-          <div class="field" style="flex:1"><label>Página Atual</label><input id="bk-curr" type="number" value="${b ? b.currentPage : 0}" /></div>
-          <div class="field" style="flex:1"><label>Meta/Dia</label><input id="bk-goal" type="number" value="${b ? b.dailyGoal : 10}" /></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+          <div class="field"><label>Total Págs</label><input id="bk-total" type="number" value="${b ? b.totalPages : 200}" /></div>
+          <div class="field"><label>Pág. Atual</label><input id="bk-curr" type="number" value="${b ? b.currentPage : 0}" /></div>
+          <div class="field"><label>Meta/Dia</label><input id="bk-goal" type="number" value="${b ? b.dailyGoal : 10}" /></div>
         </div>
         <div class="btn-row" style="justify-content:flex-end;">
           <button onclick="closeModal('modal-main')">Cancelar</button>
@@ -1454,7 +1764,7 @@
 
     function saveBook(bookId) {
       const title = document.getElementById("bk-title").value.trim();
-      if (!title) return showToast("Informe o título do livro.");
+      if (!title) return showToast("Informe o título da obra.");
       const payload = {
         title,
         author: document.getElementById("bk-author").value.trim() || "Autor",
@@ -1473,11 +1783,11 @@
       saveState();
       closeModal("modal-main");
       render();
-      showToast("Livro salvo!");
+      showToast("Obra salva no acervo!");
     }
 
     async function completeBook(bookId) {
-      const ok = await askConfirm("Concluir obra?", "O livro será movido para a aba Concluídos.");
+      const ok = await askConfirm("Concluir obra?", "O livro será arquivado na aba Concluídos.");
       if (!ok) return;
       const b = state.books.find((x) => x.id === bookId);
       if (b) {
@@ -1485,36 +1795,39 @@
         b.currentPage = b.totalPages;
         saveState();
         render();
+        showToast("Obra concluída!");
       }
     }
 
     async function reopenBook(bookId) {
-      const ok = await askConfirm("Reabrir leitura?", "O livro voltará para o seu acervo ativo.");
+      const ok = await askConfirm("Reabrir leitura?", "A obra retornará para o seu acervo ativo.");
       if (!ok) return;
       const b = state.books.find((x) => x.id === bookId);
       if (b) {
         b.completed = false;
         saveState();
         render();
+        showToast("Obra reaberta!");
       }
     }
 
     async function deleteBook(bookId) {
-      const ok = await askConfirm("Excluir livro?", "Esta ação removerá o livro do seu acervo.", true);
+      const ok = await askConfirm("Excluir obra?", "Esta ação removerá o livro permanentemente.", true);
       if (!ok) return;
       state.books = state.books.filter((x) => x.id !== bookId);
       saveState();
       render();
+      showToast("Livro removido.");
     }
 
     function openAdhocForm() {
       document.getElementById("modal-main-body").innerHTML = `
-        <div class="card-label">Nova Rotina Avulsa</div>
+        <div class="card-label" style="color:var(--gold);">Nova Rotina Avulsa</div>
         <div class="field">
-          <label>Tipo</label>
+          <label>Tipo de Leitura</label>
           <select id="ad-type"><option>Artigo</option><option>Livro</option><option>Seminário / Outro</option></select>
         </div>
-        <div class="field"><label>Título</label><input id="ad-title" placeholder="Ex.: Artigo SciELO sobre transferência" /></div>
+        <div class="field"><label>Título</label><input id="ad-title" placeholder="Ex.: Artigo PePSIC sobre transferência" /></div>
         <div class="field"><label>Observação</label><input id="ad-note" placeholder="Referência ou objetivo" /></div>
         <div class="btn-row" style="justify-content:flex-end;">
           <button onclick="closeModal('modal-main')">Cancelar</button>
@@ -1526,7 +1839,7 @@
 
     function saveAdhoc() {
       const title = document.getElementById("ad-title").value.trim();
-      if (!title) return;
+      if (!title) return showToast("Informe o título.");
       state.adhoc.push({
         id: "ad-" + Date.now(),
         type: document.getElementById("ad-type").value,
@@ -1538,8 +1851,8 @@
       render();
     }
 
-    async function deleteAdhoc(id) {
-      const ok = await askConfirm("Concluir rotina avulsa?", "Deseja marcar esta leitura avulsa como concluída?");
+    async function completeAdhoc(id) {
+      const ok = await askConfirm("Concluir rotina avulsa?", "Registrar conclusão no histórico?");
       if (!ok) return;
       const item = state.adhoc.find((x) => x.id === id);
       if (item) {
@@ -1554,11 +1867,12 @@
       state.adhoc = state.adhoc.filter((x) => x.id !== id);
       saveState();
       render();
+      showToast("Concluído!");
     }
 
     function openNoteForm() {
       document.getElementById("modal-main-body").innerHTML = `
-        <div class="card-label">Novo Fichamento</div>
+        <div class="card-label" style="color:var(--gold);">Novo Fichamento</div>
         <div class="field"><label>Obra / Conceito</label><input id="nt-title" /></div>
         <div class="field"><label>Página ou Referência</label><input id="nt-page" /></div>
         <div class="field"><label>Texto / Citação</label><textarea id="nt-content"></textarea></div>
@@ -1573,7 +1887,7 @@
     function saveNote() {
       const title = document.getElementById("nt-title").value.trim();
       const content = document.getElementById("nt-content").value.trim();
-      if (!title || !content) return;
+      if (!title || !content) return showToast("Preencha o título e o conteúdo.");
       state.notes.unshift({
         id: "nt-" + Date.now(),
         title,
@@ -1584,14 +1898,29 @@
       saveState();
       closeModal("modal-main");
       render();
+      showToast("Ficha salva!");
+    }
+
+    function copyNoteText(id) {
+      const n = state.notes.find((x) => x.id === id);
+      if (!n) return;
+      const text = `"${n.content}" — ${n.title}${n.page ? ` (p. ${n.page})` : ""}`;
+      navigator.clipboard?.writeText(text).then(() => showToast("Citação copiada!"));
     }
 
     async function deleteNote(id) {
-      const ok = await askConfirm("Excluir ficha?", "Remover esta anotação do fichamento?", true);
+      const ok = await askConfirm("Excluir ficha?", "Remover esta anotação permanentemente?", true);
       if (!ok) return;
       state.notes = state.notes.filter((x) => x.id !== id);
       saveState();
       render();
+    }
+
+    function toggleConfirmMode() {
+      state.confirmAllButtons = !state.confirmAllButtons;
+      saveState();
+      render();
+      showToast(state.confirmAllButtons ? "Confirmação ativada em todos os botões." : "Confirmação apenas em ações críticas.");
     }
 
     function saveSupabaseConfig() {
@@ -1599,7 +1928,7 @@
       state.supabaseKey = document.getElementById("cfg-key").value.trim();
       saveState();
       initSupabase();
-      showToast("Configurações salvas!");
+      showToast("Configurações salvas e sincronizadas!");
     }
 
     function exportJson() {
@@ -1611,11 +1940,12 @@
     }
 
     async function resetAllData() {
-      const ok = await askConfirm("Restaurar dados padrão?", "Isso substituirá seus dados locais pelos livros iniciais.", true);
+      const ok = await askConfirm("Restaurar dados padrão?", "Isso substituirá seus dados atuais pelos livros iniciais.", true);
       if (!ok) return;
       state = structuredClone(DEFAULT_STATE);
       saveState();
       render();
+      showToast("Dados restaurados.");
     }
 
     render();
