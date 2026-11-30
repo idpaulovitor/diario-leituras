@@ -149,21 +149,33 @@
   </div>
 
   <script>
-    const APP_VERSION = "v5.0";
-    const STORAGE_KEY = "diario_psicanalise_state_v2";
-    const USER_ID = "idpaulovitor_main";
-    const CATALOG_VER = 5;
-    const SB_URL = "https://ntmmptorujihlbutyplx.supabase.co";
-    const SB_KEY = "sb_publishable_jzVLMun86HOcBMi25ZVNBA_OZYv0qm2";
+    window.addEventListener("error", function (e) {
+      var v = document.getElementById("app-view");
+      if (v && !v.innerHTML.trim()) {
+        v.innerHTML = '<div class="card" style="border-color:#f87171"><div class="card-label" style="color:#f87171">Diagnóstico</div><p style="font-size:13px">' + (e.message || "Falha ao carregar") + ' (Linha ' + (e.lineno || "?") + ')</p></div>';
+      }
+    });
+  </script>
 
-    const DAYS = [
-      { key:1, short:"Seg", name:"Segunda-feira" }, { key:2, short:"Ter", name:"Terça-feira" },
-      { key:3, short:"Qua", name:"Quarta-feira" }, { key:4, short:"Qui", name:"Quinta-feira" },
-      { key:5, short:"Sex", name:"Sexta-feira" }, { key:6, short:"Sáb", name:"Sábado" },
+  <script>
+    var APP_VERSION = "v6.0";
+    var STORAGE_KEY = "diario_psicanalise_state_v2";
+    var USER_ID = "idpaulovitor_main";
+    var CATALOG_VER = 6;
+    var SB_URL = "https://ntmmptorujihlbutyplx.supabase.co";
+    var SB_KEY = "sb_publishable_jzVLMun86HOcBMi25ZVNBA_OZYv0qm2";
+
+    var DAYS = [
+      { key:1, short:"Seg", name:"Segunda-feira" },
+      { key:2, short:"Ter", name:"Terça-feira" },
+      { key:3, short:"Qua", name:"Quarta-feira" },
+      { key:4, short:"Qui", name:"Quinta-feira" },
+      { key:5, short:"Sex", name:"Sexta-feira" },
+      { key:6, short:"Sáb", name:"Sábado" },
       { key:0, short:"Dom", name:"Domingo" }
     ];
 
-    const OFFICIAL_BOOKS = [
+    var OFFICIAL_BOOKS = [
       { id:"bk-seg-sonhos", title:"A Interpretação dos Sonhos", author:"S. Freud", publisher:"Companhia das Letras", axis:"Freud · Fundamentos", day:1, totalPages:736, currentPage:0, dailyGoal:14, lastNote:"", completed:false },
       { id:"bk-ter-fink", title:"Introdução Clínica à Psicanálise Lacaniana", author:"Bruce Fink", publisher:"Zahar", axis:"Lacan · Clínica", day:2, totalPages:328, currentPage:0, dailyGoal:12, lastNote:"", completed:false },
       { id:"bk-qua-neurose", title:"Neurose, Psicose e Perversão", author:"S. Freud", publisher:"Autêntica", axis:"Freud · Estruturas Clínicas", day:3, totalPages:225, currentPage:0, dailyGoal:10, lastNote:"", completed:false },
@@ -174,97 +186,192 @@
       { id:"bk-dom-historias", title:"Histórias Clínicas", author:"S. Freud", publisher:"Autêntica", axis:"Freud · Casos Clínicos", day:0, totalPages:784, currentPage:0, dailyGoal:15, lastNote:"", completed:false }
     ];
 
-    const DEFAULT_ROUTINES = [
+    var DEFAULT_ROUTINES = [
       { id:"rt-pco", name:"Estudo PCO", targetMin:60, lastMaterial:"Psicanálise Clínica · AVA PCO", lastLocation:"" },
       { id:"rt-ibrapsi", name:"Estudo IBRAPSI", targetMin:30, lastMaterial:"Formação Contínua · Módulo Clínico", lastLocation:"" },
       { id:"rt-abrafp", name:"Estudo ABRAFP", targetMin:30, lastMaterial:"Seminário Teórico · Formação", lastLocation:"" }
     ];
 
-    const clone = o => JSON.parse(JSON.stringify(o));
-    const esc = s => String(s ?? "").replace(/&/g,"&").replace(/</g,"<").replace(/>/g,">").replace(/"/g,""");
-    const fmtTime = sec => `${String(Math.floor(sec/60)).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`;
+    function clone(o) {
+      return JSON.parse(JSON.stringify(o));
+    }
+
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """);
+    }
+
+    function fmtTime(sec) {
+      var m = String(Math.floor(sec / 60));
+      var s = String(sec % 60);
+      return (m.length < 2 ? "0" + m : m) + ":" + (s.length < 2 ? "0" + s : s);
+    }
 
     function sanitize(raw) {
-      const p = (raw && typeof raw === "object" && !Array.isArray(raw)) ? raw : {};
-      const resetCatalog = !p.catalogVersion || Number(p.catalogVersion) < CATALOG_VER;
-      const books = (!resetCatalog && Array.isArray(p.books) && p.books.length) ? p.books.map((b,i) => ({
-        id: String(b.id || "bk-"+i), title: String(b.title || "Obra"), author: String(b.author || "Autor"),
-        publisher: String(b.publisher || ""), axis: String(b.axis || "Psicanálise"),
-        day: Number.isFinite(Number(b.day)) ? Number(b.day) : 1,
-        totalPages: Math.max(1, Number(b.totalPages)||100), currentPage: Math.max(0, Number(b.currentPage)||0),
-        dailyGoal: Math.max(1, Number(b.dailyGoal)||10), lastNote: String(b.lastNote || ""), completed: Boolean(b.completed)
-      })) : clone(OFFICIAL_BOOKS);
-      const routines = (Array.isArray(p.routines) && p.routines.length) ? p.routines : clone(DEFAULT_ROUTINES);
+      var p = (raw && typeof raw === "object" && !Array.isArray(raw)) ? raw : {};
+      var resetCatalog = !p.catalogVersion || Number(p.catalogVersion) < CATALOG_VER;
+      var books = (!resetCatalog && Array.isArray(p.books) && p.books.length)
+        ? p.books.map(function (b, i) {
+            return {
+              id: String(b.id || "bk-" + i),
+              title: String(b.title || "Obra"),
+              author: String(b.author || "Autor"),
+              publisher: String(b.publisher || ""),
+              axis: String(b.axis || "Psicanálise"),
+              day: isFinite(Number(b.day)) ? Number(b.day) : 1,
+              totalPages: Math.max(1, Number(b.totalPages) || 100),
+              currentPage: Math.max(0, Number(b.currentPage) || 0),
+              dailyGoal: Math.max(1, Number(b.dailyGoal) || 10),
+              lastNote: String(b.lastNote || ""),
+              completed: Boolean(b.completed)
+            };
+          })
+        : clone(OFFICIAL_BOOKS);
+      var routines = (Array.isArray(p.routines) && p.routines.length) ? p.routines : clone(DEFAULT_ROUTINES);
       return {
-        catalogVersion: CATALOG_VER, updatedAt: p.updatedAt || new Date().toISOString(),
-        supabaseUrl: p.supabaseUrl || SB_URL, supabaseKey: p.supabaseKey || SB_KEY,
-        confirmAllButtons: Boolean(p.confirmAllButtons), books, routines,
-        adhoc: Array.isArray(p.adhoc) ? p.adhoc : [], notes: Array.isArray(p.notes) ? p.notes : [],
+        catalogVersion: CATALOG_VER,
+        updatedAt: p.updatedAt || new Date().toISOString(),
+        supabaseUrl: p.supabaseUrl || SB_URL,
+        supabaseKey: p.supabaseKey || SB_KEY,
+        confirmAllButtons: Boolean(p.confirmAllButtons),
+        books: books,
+        routines: routines,
+        adhoc: Array.isArray(p.adhoc) ? p.adhoc : [],
+        notes: Array.isArray(p.notes) ? p.notes : [],
         sessions: Array.isArray(p.sessions) ? p.sessions : []
       };
     }
 
-    let state = (() => { try { return sanitize(JSON.parse(localStorage.getItem(STORAGE_KEY))); } catch { return sanitize(null); } })();
-    let currentTab = "hoje", prevTab = "hoje", selectedDay = new Date().getDay(), viewMode = "dia";
-    let timers = {}, zenCtx = null, sb = null, syncTimer = null, pendingSync = false, confirmCb = null, deferredPrompt = null;
+    var state = (function () {
+      try {
+        return sanitize(JSON.parse(localStorage.getItem(STORAGE_KEY)));
+      } catch (e) {
+        return sanitize(null);
+      }
+    })();
+
+    var currentTab = "hoje";
+    var prevTab = "hoje";
+    var selectedDay = new Date().getDay();
+    var viewMode = "dia";
+    var timers = {};
+    var zenCtx = null;
+    var sb = null;
+    var syncTimer = null;
+    var pendingSync = false;
+    var confirmCb = null;
+    var deferredPrompt = null;
 
     function saveState(skipCloud) {
       state.updatedAt = new Date().toISOString();
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       if (!skipCloud) {
-        pendingSync = true; setBadge("pending", "Sincronizando...");
-        clearTimeout(syncTimer); syncTimer = setTimeout(pushCloud, 1000);
+        pendingSync = true;
+        setBadge("pending", "Sincronizando...");
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(pushCloud, 1000);
       }
     }
 
     function setBadge(cls, txt) {
-      const el = document.getElementById("sync-status"), lb = document.getElementById("sync-label");
-      if (el && lb) { el.className = "sync-badge " + cls; lb.textContent = txt; }
+      var el = document.getElementById("sync-status");
+      var lb = document.getElementById("sync-label");
+      if (el && lb) {
+        el.className = "sync-badge " + cls;
+        lb.textContent = txt;
+      }
     }
 
     function initSupabase() {
-      if (!window.supabase || !state.supabaseUrl || !state.supabaseKey) return setBadge("offline", "Modo Local");
+      if (!window.supabase || !state.supabaseUrl || !state.supabaseKey) {
+        setBadge("offline", "Modo Local");
+        return;
+      }
       try {
         sb = window.supabase.createClient(state.supabaseUrl, state.supabaseKey);
-        navigator.onLine ? pullCloud() : setBadge("offline", "Offline · Salvo local");
-      } catch { setBadge("offline", "Modo Local"); }
+        if (navigator.onLine) pullCloud();
+        else setBadge("offline", "Offline · Salvo local");
+      } catch (e) {
+        setBadge("offline", "Modo Local");
+      }
     }
 
-    async function pushCloud() {
-      if (!navigator.onLine) return setBadge("offline", "Offline · Na fila");
+    function pushCloud() {
+      if (!navigator.onLine) {
+        setBadge("offline", "Offline · Na fila");
+        return;
+      }
       if (!sb) return;
-      try {
-        const { error } = await sb.from("reading_diaries").upsert({ user_id: USER_ID, payload: state, updated_at: state.updatedAt }, { onConflict: "user_id" });
-        if (error) setBadge("offline", "Erro sync"); else { pendingSync = false; setBadge("ok", "Sincronizado"); }
-      } catch { setBadge("offline", "Offline · Pendente"); }
+      sb.from("reading_diaries")
+        .upsert({ user_id: USER_ID, payload: state, updated_at: state.updatedAt }, { onConflict: "user_id" })
+        .then(function (res) {
+          if (res.error) setBadge("offline", "Erro sync");
+          else {
+            pendingSync = false;
+            setBadge("ok", "Sincronizado");
+          }
+        })
+        .catch(function () {
+          setBadge("offline", "Offline · Pendente");
+        });
     }
 
-    async function pullCloud() {
+    function pullCloud() {
       if (!navigator.onLine || !sb) return;
-      try {
-        const { data, error } = await sb.from("reading_diaries").select("payload,updated_at").eq("user_id", USER_ID).maybeSingle();
-        if (error) return setBadge("offline", "Erro leitura DB");
-        if (data?.payload && Number(data.payload.catalogVersion || 0) >= CATALOG_VER) {
-          const rTime = new Date(data.updated_at || data.payload.updatedAt || 0).getTime();
-          const lTime = new Date(state.updatedAt || 0).getTime();
-          if (rTime > lTime && !pendingSync) { state = sanitize(data.payload); localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); render(); }
-        }
-        await pushCloud();
-      } catch { setBadge("offline", "Modo Offline"); }
+      sb.from("reading_diaries")
+        .select("payload,updated_at")
+        .eq("user_id", USER_ID)
+        .maybeSingle()
+        .then(function (res) {
+          if (res.error) {
+            setBadge("offline", "Erro leitura DB");
+            return;
+          }
+          var data = res.data;
+          if (data && data.payload && Number(data.payload.catalogVersion || 0) >= CATALOG_VER) {
+            var rTime = new Date(data.updated_at || data.payload.updatedAt || 0).getTime();
+            var lTime = new Date(state.updatedAt || 0).getTime();
+            if (rTime > lTime && !pendingSync) {
+              state = sanitize(data.payload);
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              render();
+            }
+          }
+          pushCloud();
+        })
+        .catch(function () {
+          setBadge("offline", "Modo Offline");
+        });
     }
 
-    window.addEventListener("online", () => { toast("Conexão restaurada!"); pushCloud(); });
-    window.addEventListener("offline", () => setBadge("offline", "Sem internet · Local"));
-    window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredPrompt = e; document.getElementById("install-banner").classList.add("show"); });
-    document.addEventListener("keydown", e => { if (zenCtx && e.key === "Escape") closeZen(); });
+    window.addEventListener("online", function () { toast("Conexão restaurada!"); pushCloud(); });
+    window.addEventListener("offline", function () { setBadge("offline", "Sem internet · Local"); });
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById("install-banner").classList.add("show");
+    });
+    document.addEventListener("keydown", function (e) {
+      if (zenCtx && e.key === "Escape") closeZen();
+    });
 
-    async function triggerInstall() {
-      if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; document.getElementById("install-banner").classList.remove("show"); }
-      else toast("Use o menu do navegador e toque em 'Instalar aplicativo'.");
+    function triggerInstall() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function () {
+          deferredPrompt = null;
+          document.getElementById("install-banner").classList.remove("show");
+        });
+      } else {
+        toast("Use o menu do navegador e toque em 'Instalar aplicativo'.");
+      }
     }
 
     function askConfirm(title, desc, danger) {
-      return new Promise(res => {
+      return new Promise(function (res) {
         confirmCb = res;
         document.getElementById("confirm-title").textContent = title;
         document.getElementById("confirm-desc").textContent = desc;
@@ -272,62 +379,129 @@
         document.getElementById("modal-confirm").classList.add("open");
       });
     }
-    const maybeConfirm = (t, d, danger) => (!danger && !state.confirmAllButtons) ? Promise.resolve(true) : askConfirm(t, d, danger);
-    function resolveConfirm(v) { document.getElementById("modal-confirm").classList.remove("open"); if (confirmCb) { confirmCb(v); confirmCb = null; } }
-    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
-    function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("show"), 2600); }
 
-    async function toggleTimer(id) {
-      if (!timers[id]) timers[id] = { elapsed:0, running:false, iv:null };
-      const t = timers[id];
-      if (!(await maybeConfirm(t.running ? "Pausar?" : "Iniciar?", "Controle de tempo."))) return;
-      if (t.running) { clearInterval(t.iv); t.running = false; }
-      else { t.running = true; t.iv = setInterval(() => { t.elapsed++; const el = document.getElementById("timer-"+id); if (el) el.textContent = fmtTime(t.elapsed); if (zenCtx?.id === id) document.getElementById("zen-clock").textContent = fmtTime(t.elapsed); }, 1000); }
-      render();
+    function maybeConfirm(t, d, danger) {
+      if (!danger && !state.confirmAllButtons) return Promise.resolve(true);
+      return askConfirm(t, d, danger);
+    }
+
+    function resolveConfirm(v) {
+      document.getElementById("modal-confirm").classList.remove("open");
+      if (confirmCb) { confirmCb(v); confirmCb = null; }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function toast(msg) {
+      var t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._t);
+      t._t = setTimeout(function () { t.classList.remove("show"); }, 2600);
+    }
+
+    function toggleTimer(id) {
+      if (!timers[id]) timers[id] = { elapsed: 0, running: false, iv: null };
+      var t = timers[id];
+      maybeConfirm(t.running ? "Pausar?" : "Iniciar?", "Controle de tempo.").then(function (ok) {
+        if (!ok) return;
+        if (t.running) {
+          clearInterval(t.iv);
+          t.running = false;
+        } else {
+          t.running = true;
+          t.iv = setInterval(function () {
+            t.elapsed++;
+            var el = document.getElementById("timer-" + id);
+            if (el) el.textContent = fmtTime(t.elapsed);
+            if (zenCtx && zenCtx.id === id) document.getElementById("zen-clock").textContent = fmtTime(t.elapsed);
+          }, 1000);
+        }
+        render();
+      });
     }
 
     function openZen(id) {
-      const item = state.books.find(b => b.id === id) || state.routines.find(r => r.id === id);
-      const title = item ? (item.title || item.name) : "Sessão de Leitura";
-      if (!timers[id]) timers[id] = { elapsed:0, running:false, iv:null };
-      zenCtx = { id, title };
+      var item = state.books.find(function (b) { return b.id === id; }) || state.routines.find(function (r) { return r.id === id; });
+      var title = item ? (item.title || item.name) : "Sessão de Leitura";
+      if (!timers[id]) timers[id] = { elapsed: 0, running: false, iv: null };
+      zenCtx = { id: id, title: title };
       document.getElementById("zen-title").textContent = title;
       document.getElementById("zen-clock").textContent = fmtTime(timers[id].elapsed);
       document.getElementById("zen-note").value = "";
       document.getElementById("zen-overlay").classList.add("open");
-      if (!timers[id].running) { timers[id].running = true; timers[id].iv = setInterval(() => { timers[id].elapsed++; document.getElementById("zen-clock").textContent = fmtTime(timers[id].elapsed); }, 1000); }
+      if (!timers[id].running) {
+        timers[id].running = true;
+        timers[id].iv = setInterval(function () {
+          timers[id].elapsed++;
+          document.getElementById("zen-clock").textContent = fmtTime(timers[id].elapsed);
+        }, 1000);
+      }
       document.getElementById("zen-toggle-btn").textContent = "Pausar";
     }
+
     function toggleZenTimer() {
       if (!zenCtx) return;
-      const t = timers[zenCtx.id];
-      if (t.running) { clearInterval(t.iv); t.running = false; }
-      else { t.running = true; t.iv = setInterval(() => { t.elapsed++; document.getElementById("zen-clock").textContent = fmtTime(t.elapsed); }, 1000); }
+      var t = timers[zenCtx.id];
+      if (t.running) {
+        clearInterval(t.iv);
+        t.running = false;
+      } else {
+        t.running = true;
+        t.iv = setInterval(function () {
+          timers[zenCtx.id].elapsed++;
+          document.getElementById("zen-clock").textContent = fmtTime(timers[zenCtx.id].elapsed);
+        }, 1000);
+      }
       document.getElementById("zen-toggle-btn").textContent = t.running ? "Pausar" : "Retomar";
     }
-    function closeZen() { document.getElementById("zen-overlay").classList.remove("open"); zenCtx = null; render(); }
+
+    function closeZen() {
+      document.getElementById("zen-overlay").classList.remove("open");
+      zenCtx = null;
+      render();
+    }
+
     function finishZenSession() {
       if (!zenCtx) return;
-      const { id } = zenCtx, note = document.getElementById("zen-note").value.trim();
+      var id = zenCtx.id;
+      var note = document.getElementById("zen-note").value.trim();
       closeZen();
-      id.startsWith("bk-") ? openLogBookModal(id, note) : openLogRoutineModal(id, note);
+      if (id.indexOf("bk-") === 0) openLogBookModal(id, note);
+      else openLogRoutineModal(id, note);
     }
 
     function switchTab(tab) {
       if (tab !== "gestao") prevTab = tab;
       currentTab = tab;
-      document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-      const bg = document.getElementById("btn-gestao");
+      document.querySelectorAll(".nav-item").forEach(function (b) {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      var bg = document.getElementById("btn-gestao");
       bg.classList.toggle("active", tab === "gestao");
       bg.textContent = tab === "gestao" ? "← Voltar" : "⚙ Gestão & Ajustes";
       render();
     }
-    const toggleManageView = () => switchTab(currentTab === "gestao" ? (prevTab || "hoje") : "gestao");
-    const selectDay = d => { selectedDay = d; viewMode = "dia"; render(); };
-    const setViewMode = m => { viewMode = m; render(); };
+
+    function toggleManageView() {
+      switchTab(currentTab === "gestao" ? (prevTab || "hoje") : "gestao");
+    }
+
+    function selectDay(d) {
+      selectedDay = d;
+      viewMode = "dia";
+      render();
+    }
+
+    function setViewMode(m) {
+      viewMode = m;
+      render();
+    }
 
     function render() {
-      const v = document.getElementById("app-view");
+      var v = document.getElementById("app-view");
       if (!v) return;
       if (currentTab === "hoje") v.innerHTML = viewHoje();
       else if (currentTab === "acervo") v.innerHTML = viewAcervo();
@@ -337,209 +511,418 @@
     }
 
     function viewHoje() {
-      const today = new Date().getDay();
-      const dayObj = DAYS.find(d => d.key === selectedDay) || DAYS[0];
-      const active = state.books.filter(b => !b.completed);
-      const list = viewMode === "semana" ? active : active.filter(b => Number(b.day) === Number(selectedDay));
-      const spot = list[0];
+      var today = new Date().getDay();
+      var dayObj = DAYS.find(function (d) { return d.key === selectedDay; }) || DAYS[0];
+      var active = state.books.filter(function (b) { return !b.completed; });
+      var list = viewMode === "semana" ? active : active.filter(function (b) { return Number(b.day) === Number(selectedDay); });
+      var spot = list[0];
 
-      const strip = DAYS.map(d => {
-        const cnt = active.filter(b => Number(b.day) === d.key).length;
-        const sel = d.key === selectedDay && viewMode === "dia";
-        return `<button class="day-pill ${sel?"active ":""}${d.key===today?"today-mark":""}" onclick="selectDay(${d.key})"><span>${d.short}</span><span class="day-count">${cnt}</span></button>`;
+      var strip = DAYS.map(function (d) {
+        var cnt = active.filter(function (b) { return Number(b.day) === d.key; }).length;
+        var sel = d.key === selectedDay && viewMode === "dia";
+        return '<button class="day-pill ' + (sel ? "active " : "") + (d.key === today ? "today-mark" : "") + '" onclick="selectDay(' + d.key + ')"><span>' + d.short + '</span><span class="day-count">' + cnt + '</span></button>';
       }).join("");
 
-      let spotHtml = `<section class="card"><div class="card-label">${dayObj.name}</div><p class="book-author">Nenhuma obra vinculada a este dia. Use <strong>⚙ Gestão & Ajustes</strong> para cadastrar.</p></section>`;
+      var spotHtml = '<section class="card"><div class="card-label">' + dayObj.name + '</div><p class="book-author">Nenhuma obra vinculada a este dia. Use <strong>⚙ Gestão & Ajustes</strong> para cadastrar.</p></section>';
       if (spot) {
-        const pct = Math.min(100, Math.round((spot.currentPage / Math.max(1, spot.totalPages)) * 100));
-        const circ = 169.65, off = circ - (pct / 100) * circ;
-        const rem = Math.ceil(Math.max(0, spot.totalPages - spot.currentPage) / Math.max(1, spot.dailyGoal || 10));
-        const t = timers[spot.id] || { elapsed:0, running:false };
-        spotHtml = `<section class="card spotlight">
-          <div class="row-between"><span class="card-label" style="color:var(--gold)">Leitura do Dia · ${dayObj.name}</span><span class="badge gold">${esc(spot.axis)}</span></div>
-          <div class="spotlight-body">
-            <div class="ring-wrap"><svg viewBox="0 0 66 66"><circle class="ring-bg" cx="33" cy="33" r="27"></circle><circle class="ring-fg" cx="33" cy="33" r="27" stroke-dasharray="${circ}" stroke-dashoffset="${off}"></circle></svg><div class="ring-text">${pct}%</div></div>
-            <div style="flex:1;min-width:0"><div class="book-title">${esc(spot.title)}</div><div class="book-author">${esc(spot.author)}${spot.publisher?" ("+esc(spot.publisher)+")":""} · Pág. ${spot.currentPage} de ${spot.totalPages}</div><div style="font-size:11.5px;color:var(--text-muted);margin-top:3px">Meta diária: ${spot.dailyGoal} págs · ~${rem} sessões restantes</div></div>
-          </div>
-          ${spot.lastNote ? `<div class="bookmark-callout"><strong style="color:var(--gold)">Continuar de onde parei:</strong> ${esc(spot.lastNote)}</div>` : ""}
-          <div class="btn-row">
-            <button class="gold" onclick="toggleTimer('${spot.id}')">${t.running?"Pausar":"Iniciar"} (<span id="timer-${spot.id}">${fmtTime(t.elapsed)}</span>)</button>
-            <button onclick="openZen('${spot.id}')">Modo Foco</button>
-            <button class="xs" onclick="quickPage('${spot.id}',1)">+1 pág</button>
-            <button class="solid" onclick="openLogBookModal('${spot.id}')">Registrar Páginas</button>
-          </div>
-        </section>`;
+        var pct = Math.min(100, Math.round((spot.currentPage / Math.max(1, spot.totalPages)) * 100));
+        var circ = 169.65;
+        var off = circ - (pct / 100) * circ;
+        var rem = Math.ceil(Math.max(0, spot.totalPages - spot.currentPage) / Math.max(1, spot.dailyGoal || 10));
+        var t = timers[spot.id] || { elapsed: 0, running: false };
+        spotHtml = '<section class="card spotlight">' +
+          '<div class="row-between"><span class="card-label" style="color:var(--gold)">Leitura do Dia · ' + dayObj.name + '</span><span class="badge gold">' + esc(spot.axis) + '</span></div>' +
+          '<div class="spotlight-body">' +
+            '<div class="ring-wrap"><svg viewBox="0 0 66 66"><circle class="ring-bg" cx="33" cy="33" r="27"></circle><circle class="ring-fg" cx="33" cy="33" r="27" stroke-dasharray="' + circ + '" stroke-dashoffset="' + off + '"></circle></svg><div class="ring-text">' + pct + '%</div></div>' +
+            '<div style="flex:1;min-width:0"><div class="book-title">' + esc(spot.title) + '</div><div class="book-author">' + esc(spot.author) + (spot.publisher ? " (" + esc(spot.publisher) + ")" : "") + ' · Pág. ' + spot.currentPage + ' de ' + spot.totalPages + '</div><div style="font-size:11.5px;color:var(--text-muted);margin-top:3px">Meta diária: ' + spot.dailyGoal + ' págs · ~' + rem + ' sessões restantes</div></div>' +
+          '</div>' +
+          (spot.lastNote ? '<div class="bookmark-callout"><strong style="color:var(--gold)">Continuar de onde parei:</strong> ' + esc(spot.lastNote) + '</div>' : '') +
+          '<div class="btn-row">' +
+            '<button class="gold" onclick="toggleTimer(\'' + spot.id + '\')">' + (t.running ? "Pausar" : "Iniciar") + ' (<span id="timer-' + spot.id + '">' + fmtTime(t.elapsed) + '</span>)</button>' +
+            '<button onclick="openZen(\'' + spot.id + '\')">Modo Foco</button>' +
+            '<button class="xs" onclick="quickPage(\'' + spot.id + '\',1)">+1 pág</button>' +
+            '<button class="solid" onclick="openLogBookModal(\'' + spot.id + '\')">Registrar Páginas</button>' +
+          '</div>' +
+        '</section>';
       }
 
-      const others = list.slice(1).map(b => {
-        const pct = Math.min(100, Math.round((b.currentPage / Math.max(1, b.totalPages)) * 100));
-        const dShort = DAYS.find(d => d.key === Number(b.day))?.short || "";
-        return `<div class="card"><div class="row-between"><div style="flex:1;min-width:0"><div class="book-title" style="font-size:15px">${esc(b.title)}</div><div class="book-author">${esc(b.author)}${b.publisher?" ("+esc(b.publisher)+")":""} · ${dShort} · Pág. ${b.currentPage}/${b.totalPages} (${pct}%)</div></div><div style="display:flex;gap:5px">${viewMode==="dia"?`<button class="xs" onclick="prioritizeBook('${b.id}')">↑ Priorizar</button>`:""}<button class="sm gold" onclick="openLogBookModal('${b.id}')">+ Páginas</button></div></div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div></div>`;
+      var others = list.slice(1).map(function (b) {
+        var pct = Math.min(100, Math.round((b.currentPage / Math.max(1, b.totalPages)) * 100));
+        var found = DAYS.find(function (d) { return d.key === Number(b.day); });
+        var dShort = found ? found.short : "";
+        return '<div class="card"><div class="row-between"><div style="flex:1;min-width:0"><div class="book-title" style="font-size:15px">' + esc(b.title) + '</div><div class="book-author">' + esc(b.author) + (b.publisher ? " (" + esc(b.publisher) + ")" : "") + ' · ' + dShort + ' · Pág. ' + b.currentPage + '/' + b.totalPages + ' (' + pct + '%)</div></div><div style="display:flex;gap:5px">' + (viewMode === "dia" ? '<button class="xs" onclick="prioritizeBook(\'' + b.id + '\')">↑ Priorizar</button>' : '') + '<button class="sm gold" onclick="openLogBookModal(\'' + b.id + '\')">+ Páginas</button></div></div><div class="progress-bar"><div class="progress-fill" style="width:' + pct + '%"></div></div></div>';
       }).join("");
 
-      const todayPrefix = new Date().toISOString().slice(0, 10);
-      const routines = state.routines.map(r => {
-        const t = timers[r.id] || { elapsed:0, running:false };
-        const studied = state.sessions.filter(s => s.routineId === r.id && (s.date||"").startsWith(todayPrefix)).reduce((a,s) => a + (Number(s.minutes)||0), 0);
-        const pct = Math.min(100, Math.round((studied / Math.max(1, r.targetMin)) * 100));
-        const done = studied >= r.targetMin;
-        return `<div class="card routine-card ${done?"done-today":""}"><div class="row-between"><div style="flex:1;min-width:0"><div class="card-label">Formação · Hoje: ${studied}/${r.targetMin} min ${done?"✓":""}</div><div class="book-title" style="font-size:15px">${esc(r.name)}</div><div class="book-author">${esc(r.lastMaterial||"Material")}${r.lastLocation?" ("+esc(r.lastLocation)+")":""}</div></div><div class="timer-display" id="timer-${r.id}">${fmtTime(t.elapsed)}</div></div><div class="progress-bar"><div class="progress-fill ${done?"green":"blue"}" style="width:${pct}%"></div></div><div class="btn-row"><button class="primary sm" onclick="toggleTimer('${r.id}')">${t.running?"Pausar":"Cronometrar"}</button><button class="sm" onclick="openZen('${r.id}')">Modo Foco</button><button class="success sm" onclick="openLogRoutineModal('${r.id}')">Registrar Estudo</button></div></div>`;
+      var todayPrefix = new Date().toISOString().slice(0, 10);
+      var routines = state.routines.map(function (r) {
+        var t = timers[r.id] || { elapsed: 0, running: false };
+        var studied = state.sessions.filter(function (s) {
+          return s.routineId === r.id && (s.date || "").indexOf(todayPrefix) === 0;
+        }).reduce(function (a, s) { return a + (Number(s.minutes) || 0); }, 0);
+        var pct = Math.min(100, Math.round((studied / Math.max(1, r.targetMin)) * 100));
+        var done = studied >= r.targetMin;
+        return '<div class="card routine-card ' + (done ? "done-today" : "") + '"><div class="row-between"><div style="flex:1;min-width:0"><div class="card-label">Formação · Hoje: ' + studied + '/' + r.targetMin + ' min ' + (done ? "✓" : "") + '</div><div class="book-title" style="font-size:15px">' + esc(r.name) + '</div><div class="book-author">' + esc(r.lastMaterial || "Material") + (r.lastLocation ? " (" + esc(r.lastLocation) + ")" : "") + '</div></div><div class="timer-display" id="timer-' + r.id + '">' + fmtTime(t.elapsed) + '</div></div><div class="progress-bar"><div class="progress-fill ' + (done ? "green" : "blue") + '" style="width:' + pct + '%"></div></div><div class="btn-row"><button class="primary sm" onclick="toggleTimer(\'' + r.id + '\')">' + (t.running ? "Pausar" : "Cronometrar") + '</button><button class="sm" onclick="openZen(\'' + r.id + '\')">Modo Foco</button><button class="success sm" onclick="openLogRoutineModal(\'' + r.id + '\')">Registrar Estudo</button></div></div>';
       }).join("");
 
-      const adhoc = state.adhoc.map(a => `<div class="card"><div class="row-between"><div style="flex:1;min-width:0"><span class="badge">${esc(a.type)}</span><div class="book-title" style="font-size:15px;margin-top:4px">${esc(a.title)}</div><div class="book-author">${esc(a.note||"Leitura avulsa")}</div></div><button class="sm success" onclick="completeAdhoc('${a.id}')">Concluir</button></div></div>`).join("");
+      var adhoc = state.adhoc.map(function (a) {
+        return '<div class="card"><div class="row-between"><div style="flex:1;min-width:0"><span class="badge">' + esc(a.type) + '</span><div class="book-title" style="font-size:15px;margin-top:4px">' + esc(a.title) + '</div><div class="book-author">' + esc(a.note || "Leitura avulsa") + '</div></div><button class="sm success" onclick="completeAdhoc(\'' + a.id + '\')">Concluir</button></div></div>';
+      }).join("");
 
-      return `<section class="card"><div class="row-between"><div><div class="card-label">Dia Selecionado</div><h2 style="font-family:var(--font-serif);font-size:18px">${dayObj.name}${selectedDay===today?" · Hoje":""}</h2></div><div style="display:flex;gap:5px"><button class="xs ${selectedDay===today&&viewMode==="dia"?"gold":""}" onclick="selectDay(${today})">Hoje</button><button class="xs ${viewMode==="dia"?"gold":""}" onclick="setViewMode('dia')">Dia</button><button class="xs ${viewMode==="semana"?"gold":""}" onclick="setViewMode('semana')">Semana</button></div></div><div class="days-strip">${strip}</div></section>${spotHtml}${others}<div class="section-header"><span class="card-label" style="margin:0">Formação Continuada (Diária)</span></div>${routines}${state.adhoc.length?`<div class="section-header"><span class="card-label" style="margin:0">Rotinas Avulsas</span></div>${adhoc}`:""}`;
+      return '<section class="card"><div class="row-between"><div><div class="card-label">Dia Selecionado</div><h2 style="font-family:var(--font-serif);font-size:18px">' + dayObj.name + (selectedDay === today ? " · Hoje" : "") + '</h2></div><div style="display:flex;gap:5px"><button class="xs ' + (selectedDay === today && viewMode === "dia" ? "gold" : "") + '" onclick="selectDay(' + today + ')">Hoje</button><button class="xs ' + (viewMode === "dia" ? "gold" : "") + '" onclick="setViewMode(\'dia\')">Dia</button><button class="xs ' + (viewMode === "semana" ? "gold" : "") + '" onclick="setViewMode(\'semana\')">Semana</button></div></div><div class="days-strip">' + strip + '</div></section>' +
+        spotHtml + others +
+        '<div class="section-header"><span class="card-label" style="margin:0">Formação Continuada (Diária)</span></div>' +
+        routines +
+        (state.adhoc.length ? '<div class="section-header"><span class="card-label" style="margin:0">Rotinas Avulsas</span></div>' + adhoc : '');
     }
 
     function viewAcervo() {
-      const books = state.books.filter(b => !b.completed);
-      return `<div class="row-between" style="margin-bottom:12px"><div><div class="card-label">Biblioteca Ativa</div><h2 style="font-family:var(--font-serif);font-size:18px">Obras em Andamento (${books.length})</h2></div><button class="gold sm" onclick="switchTab('gestao')">⚙ Gerenciar</button></div>` +
-        (books.map(b => {
-          const pct = Math.min(100, Math.round((b.currentPage / Math.max(1, b.totalPages)) * 100));
-          const dName = DAYS.find(d => d.key === Number(b.day))?.name || "";
-          return `<div class="card"><div class="row-between"><span class="badge">${dName}</span><span class="badge gold">${esc(b.axis)}</span></div><div class="book-title" style="margin-top:8px">${esc(b.title)}</div><div class="book-author">${esc(b.author)}${b.publisher?" · "+esc(b.publisher):""} · Pág. ${b.currentPage} de ${b.totalPages} (${pct}%)</div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div><div class="btn-row"><button class="sm gold" onclick="openLogBookModal('${b.id}')">+ Páginas</button><button class="sm success" onclick="completeBook('${b.id}')">Concluir</button></div></div>`;
-        }).join("") || `<div class="card"><p class="book-author">Nenhum livro ativo.</p></div>`);
+      var books = state.books.filter(function (b) { return !b.completed; });
+      return '<div class="row-between" style="margin-bottom:12px"><div><div class="card-label">Biblioteca Ativa</div><h2 style="font-family:var(--font-serif);font-size:18px">Obras em Andamento (' + books.length + ')</h2></div><button class="gold sm" onclick="switchTab(\'gestao\')">⚙ Gerenciar</button></div>' +
+        (books.map(function (b) {
+          var pct = Math.min(100, Math.round((b.currentPage / Math.max(1, b.totalPages)) * 100));
+          var found = DAYS.find(function (d) { return d.key === Number(b.day); });
+          var dName = found ? found.name : "";
+          return '<div class="card"><div class="row-between"><span class="badge">' + dName + '</span><span class="badge gold">' + esc(b.axis) + '</span></div><div class="book-title" style="margin-top:8px">' + esc(b.title) + '</div><div class="book-author">' + esc(b.author) + (b.publisher ? " · " + esc(b.publisher) : "") + ' · Pág. ' + b.currentPage + ' de ' + b.totalPages + ' (' + pct + '%)</div><div class="progress-bar"><div class="progress-fill" style="width:' + pct + '%"></div></div><div class="btn-row"><button class="sm gold" onclick="openLogBookModal(\'' + b.id + '\')">+ Páginas</button><button class="sm success" onclick="completeBook(\'' + b.id + '\')">Concluir</button></div></div>';
+        }).join("") || '<div class="card"><p class="book-author">Nenhum livro ativo.</p></div>');
     }
 
     function viewFichas() {
-      const q = (window._fq || "").toLowerCase();
-      const list = state.notes.filter(n => (n.title||"").toLowerCase().includes(q) || (n.content||"").toLowerCase().includes(q));
-      return `<div class="row-between" style="margin-bottom:12px"><div><div class="card-label">Caderno Teórico</div><h2 style="font-family:var(--font-serif);font-size:18px">Fichamento & Citações (${state.notes.length})</h2></div><button class="solid sm" onclick="openNoteForm()">+ Nova Ficha</button></div><div class="field"><input type="search" placeholder="Pesquisar por autor, conceito ou obra..." value="${esc(window._fq||"")}" oninput="window._fq=this.value;render()" /></div>` +
-        (list.map(n => `<div class="card"><div class="row-between"><strong style="font-family:var(--font-serif);font-size:14.5px;color:var(--gold)">${esc(n.title)}</strong><span class="badge">${n.page?"Pág. "+esc(n.page):esc(n.date)}</span></div><p style="font-size:13px;margin-top:8px;text-align:justify;hyphens:auto;color:#dbe4f3">${esc(n.content)}</p><div class="btn-row"><button class="xs" onclick="copyNote('${n.id}')">Copiar citação</button><button class="xs danger" onclick="deleteNote('${n.id}')">Excluir</button></div></div>`).join("") || `<div class="card"><p class="book-author">Nenhuma ficha registrada.</p></div>`);
+      var q = (window._fq || "").toLowerCase();
+      var list = state.notes.filter(function (n) {
+        return (n.title || "").toLowerCase().indexOf(q) >= 0 || (n.content || "").toLowerCase().indexOf(q) >= 0;
+      });
+      return '<div class="row-between" style="margin-bottom:12px"><div><div class="card-label">Caderno Teórico</div><h2 style="font-family:var(--font-serif);font-size:18px">Fichamento & Citações (' + state.notes.length + ')</h2></div><button class="solid sm" onclick="openNoteForm()">+ Nova Ficha</button></div><div class="field"><input type="search" placeholder="Pesquisar por autor, conceito ou obra..." value="' + esc(window._fq || "") + '" oninput="window._fq=this.value;render()" /></div>' +
+        (list.map(function (n) {
+          return '<div class="card"><div class="row-between"><strong style="font-family:var(--font-serif);font-size:14.5px;color:var(--gold)">' + esc(n.title) + '</strong><span class="badge">' + (n.page ? "Pág. " + esc(n.page) : esc(n.date)) + '</span></div><p style="font-size:13px;margin-top:8px;text-align:justify;hyphens:auto;color:#dbe4f3">' + esc(n.content) + '</p><div class="btn-row"><button class="xs" onclick="copyNote(\'' + n.id + '\')">Copiar citação</button><button class="xs danger" onclick="deleteNote(\'' + n.id + '\')">Excluir</button></div></div>';
+        }).join("") || '<div class="card"><p class="book-author">Nenhuma ficha registrada.</p></div>');
     }
 
     function viewHistorico() {
-      const done = state.books.filter(b => b.completed);
-      const heat = Array.from({ length:28 }, (_, i) => {
-        const d = new Date(); d.setDate(d.getDate() - (27 - i));
-        const k = d.toISOString().slice(0, 10);
-        const c = state.sessions.filter(s => (s.date||"").startsWith(k)).length;
-        return `<div class="heat-cell ${c>=3?"heat-3":c===2?"heat-2":c===1?"heat-1":""}" title="${k}: ${c} sessões"></div>`;
+      var done = state.books.filter(function (b) { return b.completed; });
+      var cells = [];
+      for (var i = 0; i < 28; i++) {
+        var d = new Date();
+        d.setDate(d.getDate() - (27 - i));
+        var k = d.toISOString().slice(0, 10);
+        var c = state.sessions.filter(function (s) { return (s.date || "").indexOf(k) === 0; }).length;
+        cells.push('<div class="heat-cell ' + (c >= 3 ? "heat-3" : c === 2 ? "heat-2" : c === 1 ? "heat-1" : "") + '" title="' + k + ': ' + c + ' sessões"></div>');
+      }
+      var axMap = {};
+      var tot = 0;
+      state.books.forEach(function (b) {
+        var p = Number(b.currentPage) || 0;
+        var ax = b.axis || "Geral";
+        axMap[ax] = (axMap[ax] || 0) + p;
+        tot += p;
+      });
+      var axHtml = Object.keys(axMap).sort(function (a, b) { return axMap[b] - axMap[a]; }).map(function (k) {
+        var v = axMap[k];
+        var pct = tot > 0 ? Math.round((v / tot) * 100) : 0;
+        return '<div class="axis-row"><div class="axis-meta"><span>' + esc(k) + '</span><span style="color:var(--text-muted)">' + v + ' págs (' + pct + '%)</span></div><div class="progress-bar" style="margin:0"><div class="progress-fill" style="width:' + pct + '%"></div></div></div>';
       }).join("");
-      const axMap = {}; let tot = 0;
-      state.books.forEach(b => { const p = Number(b.currentPage)||0; axMap[b.axis||"Geral"] = (axMap[b.axis||"Geral"]||0) + p; tot += p; });
-      const axHtml = Object.entries(axMap).sort((a,b) => b[1]-a[1]).map(([k,v]) => {
-        const pct = tot > 0 ? Math.round((v/tot)*100) : 0;
-        return `<div class="axis-row"><div class="axis-meta"><span>${esc(k)}</span><span style="color:var(--text-muted)">${v} págs (${pct}%)</span></div><div class="progress-bar" style="margin:0"><div class="progress-fill" style="width:${pct}%"></div></div></div>`;
-      }).join("");
-      return `<div class="card"><div class="card-label">Constância · Últimos 28 dias</div><div class="row-between"><strong style="font-size:15px">${state.sessions.length} sessões registradas</strong><span class="badge gold">${done.length} obras concluídas</span></div><div class="heatmap">${heat}</div></div><div class="card"><div class="card-label">Equilíbrio por Eixo Teórico</div><div style="margin-top:10px">${axHtml}</div></div><div class="section-header"><span class="card-label" style="margin:0">Obras Concluídas</span></div>` +
-        (done.map(b => `<div class="card"><div class="row-between"><div><div class="book-title" style="font-size:15px">${esc(b.title)}</div><div class="book-author">${esc(b.author)} · ${b.totalPages} págs</div></div><button class="sm" onclick="reopenBook('${b.id}')">Reabrir</button></div></div>`).join("") || `<div class="card"><p class="book-author">Nenhuma obra concluída.</p></div>`) +
-        `<div class="section-header"><span class="card-label" style="margin:0">Histórico Recente</span></div>` +
-        (state.sessions.slice().reverse().slice(0,15).map(s => `<div class="card"><div class="row-between"><strong style="font-size:13px">${esc(s.title)}</strong><span class="badge">${esc(s.detail)}</span></div><div class="book-author" style="margin-top:4px">${new Date(s.date).toLocaleString("pt-BR")}${s.note?" · "+esc(s.note):""}</div></div>`).join("") || `<div class="card"><p class="book-author">Nenhuma sessão registrada.</p></div>`);
+      return '<div class="card"><div class="card-label">Constância · Últimos 28 dias</div><div class="row-between"><strong style="font-size:15px">' + state.sessions.length + ' sessões registradas</strong><span class="badge gold">' + done.length + ' obras concluídas</span></div><div class="heatmap">' + cells.join("") + '</div></div>' +
+        '<div class="card"><div class="card-label">Equilíbrio por Eixo Teórico</div><div style="margin-top:10px">' + axHtml + '</div></div>' +
+        '<div class="section-header"><span class="card-label" style="margin:0">Obras Concluídas</span></div>' +
+        (done.map(function (b) { return '<div class="card"><div class="row-between"><div><div class="book-title" style="font-size:15px">' + esc(b.title) + '</div><div class="book-author">' + esc(b.author) + ' · ' + b.totalPages + ' págs</div></div><button class="sm" onclick="reopenBook(\'' + b.id + '\')">Reabrir</button></div></div>'; }).join("") || '<div class="card"><p class="book-author">Nenhuma obra concluída.</p></div>') +
+        '<div class="section-header"><span class="card-label" style="margin:0">Histórico Recente</span></div>' +
+        (state.sessions.slice().reverse().slice(0, 15).map(function (s) { return '<div class="card"><div class="row-between"><strong style="font-size:13px">' + esc(s.title) + '</strong><span class="badge">' + esc(s.detail) + '</span></div><div class="book-author" style="margin-top:4px">' + new Date(s.date).toLocaleString("pt-BR") + (s.note ? " · " + esc(s.note) : "") + '</div></div>'; }).join("") || '<div class="card"><p class="book-author">Nenhuma sessão registrada.</p></div>');
     }
 
     function viewGestao() {
-      const bList = state.books.map(b => `<div style="padding:10px 0;border-bottom:1px solid var(--border)"><div class="row-between"><div style="flex:1;min-width:0"><span class="badge gold">${DAYS.find(d=>d.key===Number(b.day))?.short||""}</span> <strong style="font-size:13.5px">${esc(b.title)}</strong><div class="book-author">${esc(b.author)}${b.publisher?" · "+esc(b.publisher):""} · ${b.currentPage}/${b.totalPages} págs (${b.dailyGoal}/dia)</div></div><div style="display:flex;gap:5px"><button class="xs" onclick="openBookForm('${b.id}')">Editar</button><button class="xs danger" onclick="deleteBook('${b.id}')">Excluir</button></div></div></div>`).join("");
-      const rList = state.routines.map(r => `<div style="padding:10px 0;border-bottom:1px solid var(--border)"><div class="row-between"><div style="flex:1;min-width:0"><strong style="font-size:13.5px">${esc(r.name)}</strong><div class="book-author">Meta: ${r.targetMin} min · ${esc(r.lastMaterial||"")}</div></div><div style="display:flex;gap:5px"><button class="xs" onclick="openRoutineForm('${r.id}')">Editar</button><button class="xs danger" onclick="deleteRoutine('${r.id}')">Excluir</button></div></div></div>`).join("");
-      return `<div class="card" style="border-color:var(--gold-border)"><div class="card-label" style="color:var(--gold)">Central Exclusiva</div><h2 style="font-family:var(--font-serif);font-size:19px">Gestão, Cadastros & Ajustes</h2><div class="quick-grid"><button class="quick-tile" onclick="openBookForm()"><strong>+ Novo Livro</strong><span>Vincular obra a um dia</span></button><button class="quick-tile" onclick="openRoutineForm()"><strong>+ Nova Rotina Diária</strong><span>Meta em minutos</span></button><button class="quick-tile" onclick="openAdhocForm()"><strong>+ Rotina Avulsa</strong><span>Artigo ou seminário</span></button><button class="quick-tile" onclick="openNoteForm()"><strong>+ Nova Ficha Teórica</strong><span>Registrar citação</span></button></div></div>` +
-        `<div class="card"><div class="row-between"><div><div class="card-label">Cronograma (${state.books.length} obras)</div><h3 style="font-family:var(--font-serif);font-size:16px">Livros Cadastrados</h3></div><button class="xs gold" onclick="openBookForm()">+ Adicionar</button></div><div style="margin-top:6px">${bList}</div></div>` +
-        `<div class="card"><div class="row-between"><div><div class="card-label">Formação (${state.routines.length} rotinas)</div><h3 style="font-family:var(--font-serif);font-size:16px">Rotinas Diárias</h3></div><button class="xs primary" onclick="openRoutineForm()">+ Adicionar</button></div><div style="margin-top:6px">${rList}</div></div>` +
-        `<div class="card"><div class="card-label">Preferências</div><div class="row-between" style="margin-top:6px"><div><div style="font-size:13.5px;font-weight:500">Segunda confirmação em todos os botões</div><div style="font-size:12px;color:var(--text-muted)">${state.confirmAllButtons?"Ativada para todos os cliques":"Somente em ações críticas"}</div></div><button class="sm ${state.confirmAllButtons?"gold":""}" onclick="toggleConfirmMode()">${state.confirmAllButtons?"Ativada":"Desativada"}</button></div></div>` +
-        `<div class="card"><div class="card-label">Nuvem & Backup Automático</div><div class="field"><label>Project URL</label><input id="cfg-url" value="${esc(state.supabaseUrl)}" /></div><div class="field"><label>Publishable / Anon Key</label><input id="cfg-key" value="${esc(state.supabaseKey)}" /></div><div class="btn-row"><button class="solid" onclick="saveSupabaseConfig()">Salvar & Sincronizar</button><button class="gold" onclick="pushCloud()">Enviar Backup</button><button onclick="pullCloud()">Baixar da Nuvem</button></div></div>` +
-        `<div class="card"><div class="card-label">Manutenção · ${APP_VERSION}</div><div class="btn-row"><button class="gold" onclick="triggerInstall()">Instalar App</button><button onclick="exportJson()">Exportar JSON</button><button class="danger" onclick="resetAllData()">Restaurar 8 Livros Oficiais</button></div></div>`;
+      var bList = state.books.map(function (b) {
+        var found = DAYS.find(function (d) { return d.key === Number(b.day); });
+        var dShort = found ? found.short : "";
+        return '<div style="padding:10px 0;border-bottom:1px solid var(--border)"><div class="row-between"><div style="flex:1;min-width:0"><span class="badge gold">' + dShort + '</span> <strong style="font-size:13.5px">' + esc(b.title) + '</strong><div class="book-author">' + esc(b.author) + (b.publisher ? " · " + esc(b.publisher) : "") + ' · ' + b.currentPage + '/' + b.totalPages + ' págs (' + b.dailyGoal + '/dia)</div></div><div style="display:flex;gap:5px"><button class="xs" onclick="openBookForm(\'' + b.id + '\')">Editar</button><button class="xs danger" onclick="deleteBook(\'' + b.id + '\')">Excluir</button></div></div></div>';
+      }).join("");
+      var rList = state.routines.map(function (r) {
+        return '<div style="padding:10px 0;border-bottom:1px solid var(--border)"><div class="row-between"><div style="flex:1;min-width:0"><strong style="font-size:13.5px">' + esc(r.name) + '</strong><div class="book-author">Meta: ' + r.targetMin + ' min · ' + esc(r.lastMaterial || "") + '</div></div><div style="display:flex;gap:5px"><button class="xs" onclick="openRoutineForm(\'' + r.id + '\')">Editar</button><button class="xs danger" onclick="deleteRoutine(\'' + r.id + '\')">Excluir</button></div></div></div>';
+      }).join("");
+      return '<div class="card" style="border-color:var(--gold-border)"><div class="card-label" style="color:var(--gold)">Central Exclusiva</div><h2 style="font-family:var(--font-serif);font-size:19px">Gestão, Cadastros & Ajustes</h2><div class="quick-grid"><button class="quick-tile" onclick="openBookForm()"><strong>+ Novo Livro</strong><span>Vincular obra a um dia</span></button><button class="quick-tile" onclick="openRoutineForm()"><strong>+ Nova Rotina Diária</strong><span>Meta em minutos</span></button><button class="quick-tile" onclick="openAdhocForm()"><strong>+ Rotina Avulsa</strong><span>Artigo ou seminário</span></button><button class="quick-tile" onclick="openNoteForm()"><strong>+ Nova Ficha Teórica</strong><span>Registrar citação</span></button></div></div>' +
+        '<div class="card"><div class="row-between"><div><div class="card-label">Cronograma (' + state.books.length + ' obras)</div><h3 style="font-family:var(--font-serif);font-size:16px">Livros Cadastrados</h3></div><button class="xs gold" onclick="openBookForm()">+ Adicionar</button></div><div style="margin-top:6px">' + bList + '</div></div>' +
+        '<div class="card"><div class="row-between"><div><div class="card-label">Formação (' + state.routines.length + ' rotinas)</div><h3 style="font-family:var(--font-serif);font-size:16px">Rotinas Diárias</h3></div><button class="xs primary" onclick="openRoutineForm()">+ Adicionar</button></div><div style="margin-top:6px">' + rList + '</div></div>' +
+        '<div class="card"><div class="card-label">Preferências</div><div class="row-between" style="margin-top:6px"><div><div style="font-size:13.5px;font-weight:500">Segunda confirmação em todos os botões</div><div style="font-size:12px;color:var(--text-muted)">' + (state.confirmAllButtons ? "Ativada para todos os cliques" : "Somente em ações críticas") + '</div></div><button class="sm ' + (state.confirmAllButtons ? "gold" : "") + '" onclick="toggleConfirmMode()">' + (state.confirmAllButtons ? "Ativada" : "Desativada") + '</button></div></div>' +
+        '<div class="card"><div class="card-label">Nuvem & Backup Automático</div><div class="field"><label>Project URL</label><input id="cfg-url" value="' + esc(state.supabaseUrl) + '" /></div><div class="field"><label>Publishable / Anon Key</label><input id="cfg-key" value="' + esc(state.supabaseKey) + '" /></div><div class="btn-row"><button class="solid" onclick="saveSupabaseConfig()">Salvar & Sincronizar</button><button class="gold" onclick="pushCloud()">Enviar Backup</button><button onclick="pullCloud()">Baixar da Nuvem</button></div></div>' +
+        '<div class="card"><div class="card-label">Manutenção · ' + APP_VERSION + '</div><div class="btn-row"><button class="gold" onclick="triggerInstall()">Instalar App</button><button onclick="exportJson()">Exportar JSON</button><button class="danger" onclick="resetAllData()">Restaurar 8 Livros Oficiais</button></div></div>';
     }
 
     function prioritizeBook(id) {
-      const i = state.books.findIndex(x => x.id === id);
-      if (i > 0) { state.books.unshift(state.books.splice(i, 1)[0]); saveState(); render(); toast("Leitura principal atualizada!"); }
+      var i = state.books.findIndex(function (x) { return x.id === id; });
+      if (i > 0) {
+        state.books.unshift(state.books.splice(i, 1)[0]);
+        saveState();
+        render();
+        toast("Leitura principal atualizada!");
+      }
     }
-    async function quickPage(id, d) {
-      const b = state.books.find(x => x.id === id);
-      if (!b || !(await maybeConfirm("Avançar página?", `Registrar +${d} página?`))) return;
-      b.currentPage = Math.min(b.totalPages, Math.max(0, b.currentPage + d));
-      if (b.currentPage >= b.totalPages) b.completed = true;
-      state.sessions.push({ id:"ses-"+Date.now(), title:b.title, detail:`+${d} pág (Pág. ${b.currentPage})`, note:"", date:new Date().toISOString() });
-      saveState(); render(); toast(`Pág. ${b.currentPage}/${b.totalPages} salva!`);
+
+    function quickPage(id, d) {
+      var b = state.books.find(function (x) { return x.id === id; });
+      if (!b) return;
+      maybeConfirm("Avançar página?", "Registrar +" + d + " página?").then(function (ok) {
+        if (!ok) return;
+        b.currentPage = Math.min(b.totalPages, Math.max(0, b.currentPage + d));
+        if (b.currentPage >= b.totalPages) b.completed = true;
+        state.sessions.push({ id: "ses-" + Date.now(), title: b.title, detail: "+" + d + " pág (Pág. " + b.currentPage + ")", note: "", date: new Date().toISOString() });
+        saveState();
+        render();
+        toast("Pág. " + b.currentPage + "/" + b.totalPages + " salva!");
+      });
     }
-    function openModal(html) { document.getElementById("modal-main-body").innerHTML = html; document.getElementById("modal-main").classList.add("open"); }
-    function openLogBookModal(id, note = "") {
-      const b = state.books.find(x => x.id === id); if (!b) return;
-      const sug = Math.min(b.totalPages, b.currentPage + (b.dailyGoal || 10));
-      openModal(`<div class="card-label" style="color:var(--gold)">Registrar Leitura</div><h3 class="book-title" style="margin-bottom:10px">${esc(b.title)}</h3><div class="field"><label>Página atual (Total: ${b.totalPages})</label><input id="log-page" type="number" min="0" max="${b.totalPages}" value="${sug}" /></div><div class="field"><label>Onde parei / Insight</label><textarea id="log-note">${esc(note || b.lastNote || "")}</textarea></div><div class="btn-row" style="justify-content:flex-end"><button onclick="closeModal('modal-main')">Cancelar</button><button class="solid" onclick="submitLogBook('${b.id}')">Salvar</button></div>`);
+
+    function openModal(html) {
+      document.getElementById("modal-main-body").innerHTML = html;
+      document.getElementById("modal-main").classList.add("open");
     }
+
+    function openLogBookModal(id, note) {
+      var b = state.books.find(function (x) { return x.id === id; });
+      if (!b) return;
+      var sug = Math.min(b.totalPages, b.currentPage + (b.dailyGoal || 10));
+      openModal('<div class="card-label" style="color:var(--gold)">Registrar Leitura</div><h3 class="book-title" style="margin-bottom:10px">' + esc(b.title) + '</h3><div class="field"><label>Página atual (Total: ' + b.totalPages + ')</label><input id="log-page" type="number" min="0" max="' + b.totalPages + '" value="' + sug + '" /></div><div class="field"><label>Onde parei / Insight</label><textarea id="log-note">' + esc(note || b.lastNote || "") + '</textarea></div><div class="btn-row" style="justify-content:flex-end"><button onclick="closeModal(\'modal-main\')">Cancelar</button><button class="solid" onclick="submitLogBook(\'' + b.id + '\')">Salvar</button></div>');
+    }
+
     function submitLogBook(id) {
-      const b = state.books.find(x => x.id === id); if (!b) return;
-      const np = Math.max(0, Math.min(b.totalPages, Number(document.getElementById("log-page").value || b.currentPage)));
-      const note = document.getElementById("log-note").value.trim(), diff = np - b.currentPage;
-      b.currentPage = np; if (note) b.lastNote = note; if (b.currentPage >= b.totalPages) b.completed = true;
-      const el = timers[id]?.elapsed || 0;
-      if (timers[id]) { clearInterval(timers[id].iv); timers[id] = { elapsed:0, running:false, iv:null }; }
-      state.sessions.push({ id:"ses-"+Date.now(), title:b.title, detail:`${diff>=0?"+"+diff:diff} págs (Pág. ${b.currentPage})${el?" · "+fmtTime(el):""}`, note, date:new Date().toISOString() });
-      if (note) state.notes.unshift({ id:"nt-"+Date.now(), title:b.title, page:String(b.currentPage), content:note, date:new Date().toLocaleDateString("pt-BR") });
-      saveState(); closeModal("modal-main"); render(); toast("Progresso salvo!");
+      var b = state.books.find(function (x) { return x.id === id; });
+      if (!b) return;
+      var np = Math.max(0, Math.min(b.totalPages, Number(document.getElementById("log-page").value || b.currentPage)));
+      var note = document.getElementById("log-note").value.trim();
+      var diff = np - b.currentPage;
+      b.currentPage = np;
+      if (note) b.lastNote = note;
+      if (b.currentPage >= b.totalPages) b.completed = true;
+      var el = timers[id] ? timers[id].elapsed : 0;
+      if (timers[id]) { clearInterval(timers[id].iv); timers[id] = { elapsed: 0, running: false, iv: null }; }
+      state.sessions.push({ id: "ses-" + Date.now(), title: b.title, detail: (diff >= 0 ? "+" + diff : diff) + " págs (Pág. " + b.currentPage + ")" + (el ? " · " + fmtTime(el) : ""), note: note, date: new Date().toISOString() });
+      if (note) state.notes.unshift({ id: "nt-" + Date.now(), title: b.title, page: String(b.currentPage), content: note, date: new Date().toLocaleDateString("pt-BR") });
+      saveState();
+      closeModal("modal-main");
+      render();
+      toast("Progresso salvo!");
     }
-    function openLogRoutineModal(id, note = "") {
-      const r = state.routines.find(x => x.id === id); if (!r) return;
-      const mins = Math.max(1, Math.round((timers[id]?.elapsed || r.targetMin * 60) / 60));
-      openModal(`<div class="card-label" style="color:var(--gold)">Registrar Formação</div><h3 class="book-title" style="margin-bottom:10px">${esc(r.name)}</h3><div class="field"><label>Minutos estudados</label><input id="rt-min" type="number" min="1" value="${mins}" /></div><div class="field"><label>Material / Aula</label><input id="rt-mat" value="${esc(r.lastMaterial||"")}" /></div><div class="field"><label>Onde parou</label><input id="rt-loc" value="${esc(r.lastLocation||"")}" /></div><div class="field"><label>Anotação</label><textarea id="rt-note">${esc(note)}</textarea></div><div class="btn-row" style="justify-content:flex-end"><button onclick="closeModal('modal-main')">Cancelar</button><button class="solid" onclick="submitLogRoutine('${r.id}')">Concluir</button></div>`);
+
+    function openLogRoutineModal(id, note) {
+      var r = state.routines.find(function (x) { return x.id === id; });
+      if (!r) return;
+      var mins = Math.max(1, Math.round(((timers[id] ? timers[id].elapsed : 0) || r.targetMin * 60) / 60));
+      openModal('<div class="card-label" style="color:var(--gold)">Registrar Formação</div><h3 class="book-title" style="margin-bottom:10px">' + esc(r.name) + '</h3><div class="field"><label>Minutos estudados</label><input id="rt-min" type="number" min="1" value="' + mins + '" /></div><div class="field"><label>Material / Aula</label><input id="rt-mat" value="' + esc(r.lastMaterial || "") + '" /></div><div class="field"><label>Onde parou</label><input id="rt-loc" value="' + esc(r.lastLocation || "") + '" /></div><div class="field"><label>Anotação</label><textarea id="rt-note">' + esc(note || "") + '</textarea></div><div class="btn-row" style="justify-content:flex-end"><button onclick="closeModal(\'modal-main\')">Cancelar</button><button class="solid" onclick="submitLogRoutine(\'' + r.id + '\')">Concluir</button></div>');
     }
+
     function submitLogRoutine(id) {
-      const r = state.routines.find(x => x.id === id); if (!r) return;
-      const mins = Math.max(1, Number(document.getElementById("rt-min").value || r.targetMin));
+      var r = state.routines.find(function (x) { return x.id === id; });
+      if (!r) return;
+      var mins = Math.max(1, Number(document.getElementById("rt-min").value || r.targetMin));
       r.lastMaterial = document.getElementById("rt-mat").value.trim();
       r.lastLocation = document.getElementById("rt-loc").value.trim();
-      const note = document.getElementById("rt-note").value.trim();
-      if (timers[id]) { clearInterval(timers[id].iv); timers[id] = { elapsed:0, running:false, iv:null }; }
-      state.sessions.push({ id:"ses-"+Date.now(), routineId:r.id, minutes:mins, title:r.name, detail:`${mins} min · ${r.lastLocation||"Concluído"}`, note:note||r.lastMaterial, date:new Date().toISOString() });
-      if (note) state.notes.unshift({ id:"nt-"+Date.now(), title:`${r.name}${r.lastMaterial?" : "+r.lastMaterial:""}`, page:r.lastLocation, content:note, date:new Date().toLocaleDateString("pt-BR") });
-      saveState(); closeModal("modal-main"); render(); toast("Estudo registrado!");
+      var note = document.getElementById("rt-note").value.trim();
+      if (timers[id]) { clearInterval(timers[id].iv); timers[id] = { elapsed: 0, running: false, iv: null }; }
+      state.sessions.push({ id: "ses-" + Date.now(), routineId: r.id, minutes: mins, title: r.name, detail: mins + " min · " + (r.lastLocation || "Concluído"), note: note || r.lastMaterial, date: new Date().toISOString() });
+      if (note) state.notes.unshift({ id: "nt-" + Date.now(), title: r.name + (r.lastMaterial ? " : " + r.lastMaterial : ""), page: r.lastLocation, content: note, date: new Date().toLocaleDateString("pt-BR") });
+      saveState();
+      closeModal("modal-main");
+      render();
+      toast("Estudo registrado!");
     }
+
     function openBookForm(id) {
-      const b = id ? state.books.find(x => x.id === id) : null;
-      const opts = DAYS.map(d => `<option value="${d.key}" ${(b?Number(b.day)===d.key:selectedDay===d.key)?"selected":""}>${d.name}</option>`).join("");
-      openModal(`<div class="card-label" style="color:var(--gold)">${b?"Editar Obra":"Nova Obra"}</div><div class="field"><label>Título</label><input id="bk-title" value="${b?esc(b.title):""}" /></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="field"><label>Autor(a)</label><input id="bk-author" value="${b?esc(b.author):""}" /></div><div class="field"><label>Editora</label><input id="bk-pub" value="${b?esc(b.publisher||""):""}" /></div></div><div class="field"><label>Eixo Teórico</label><input id="bk-axis" value="${b?esc(b.axis):"Psicanálise"}" /></div><div class="field"><label>Dia da Semana</label><select id="bk-day">${opts}</select></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><div class="field"><label>Total Págs</label><input id="bk-total" type="number" value="${b?b.totalPages:200}" /></div><div class="field"><label>Atual</label><input id="bk-curr" type="number" value="${b?b.currentPage:0}" /></div><div class="field"><label>Meta/Dia</label><input id="bk-goal" type="number" value="${b?b.dailyGoal:12}" /></div></div><div class="btn-row" style="justify-content:flex-end"><button onclick="closeModal('modal-main')">Cancelar</button><button class="solid" onclick="saveBook('${b?b.id:""}')">Salvar</button></div>`);
+      var b = id ? state.books.find(function (x) { return x.id === id; }) : null;
+      var opts = DAYS.map(function (d) {
+        return '<option value="' + d.key + '" ' + ((b ? Number(b.day) === d.key : selectedDay === d.key) ? "selected" : "") + '>' + d.name + '</option>';
+      }).join("");
+      openModal('<div class="card-label" style="color:var(--gold)">' + (b ? "Editar Obra" : "Nova Obra") + '</div><div class="field"><label>Título</label><input id="bk-title" value="' + (b ? esc(b.title) : "") + '" /></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="field"><label>Autor(a)</label><input id="bk-author" value="' + (b ? esc(b.author) : "") + '" /></div><div class="field"><label>Editora</label><input id="bk-pub" value="' + (b ? esc(b.publisher || "") : "") + '" /></div></div><div class="field"><label>Eixo Teórico</label><input id="bk-axis" value="' + (b ? esc(b.axis) : "Psicanálise") + '" /></div><div class="field"><label>Dia da Semana</label><select id="bk-day">' + opts + '</select></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><div class="field"><label>Total Págs</label><input id="bk-total" type="number" value="' + (b ? b.totalPages : 200) + '" /></div><div class="field"><label>Atual</label><input id="bk-curr" type="number" value="' + (b ? b.currentPage : 0) + '" /></div><div class="field"><label>Meta/Dia</label><input id="bk-goal" type="number" value="' + (b ? b.dailyGoal : 12) + '" /></div></div><div class="btn-row" style="justify-content:flex-end"><button onclick="closeModal(\'modal-main\')">Cancelar</button><button class="solid" onclick="saveBook(\'' + (b ? b.id : "") + '\')">Salvar</button></div>');
     }
+
     function saveBook(id) {
-      const title = document.getElementById("bk-title").value.trim(); if (!title) return toast("Informe o título.");
-      const data = { title, author:document.getElementById("bk-author").value.trim()||"Autor", publisher:document.getElementById("bk-pub").value.trim(), axis:document.getElementById("bk-axis").value.trim()||"Psicanálise", day:Number(document.getElementById("bk-day").value), totalPages:Math.max(1,Number(document.getElementById("bk-total").value)||100), currentPage:Math.max(0,Number(document.getElementById("bk-curr").value)||0), dailyGoal:Math.max(1,Number(document.getElementById("bk-goal").value)||12) };
-      if (id) { const i = state.books.findIndex(x => x.id === id); if (i >= 0) state.books[i] = { ...state.books[i], ...data }; }
-      else state.books.push({ id:"bk-"+Date.now(), lastNote:"", completed:false, ...data });
-      saveState(); closeModal("modal-main"); render(); toast("Obra salva!");
+      var title = document.getElementById("bk-title").value.trim();
+      if (!title) return toast("Informe o título.");
+      var author = document.getElementById("bk-author").value.trim() || "Autor";
+      var publisher = document.getElementById("bk-pub").value.trim();
+      var axis = document.getElementById("bk-axis").value.trim() || "Psicanálise";
+      var day = Number(document.getElementById("bk-day").value);
+      var totalPages = Math.max(1, Number(document.getElementById("bk-total").value) || 100);
+      var currentPage = Math.max(0, Number(document.getElementById("bk-curr").value) || 0);
+      var dailyGoal = Math.max(1, Number(document.getElementById("bk-goal").value) || 12);
+      if (id) {
+        var i = state.books.findIndex(function (x) { return x.id === id; });
+        if (i >= 0) {
+          state.books[i].title = title;
+          state.books[i].author = author;
+          state.books[i].publisher = publisher;
+          state.books[i].axis = axis;
+          state.books[i].day = day;
+          state.books[i].totalPages = totalPages;
+          state.books[i].currentPage = currentPage;
+          state.books[i].dailyGoal = dailyGoal;
+        }
+      } else {
+        state.books.push({ id: "bk-" + Date.now(), title: title, author: author, publisher: publisher, axis: axis, day: day, totalPages: totalPages, currentPage: currentPage, dailyGoal: dailyGoal, lastNote: "", completed: false });
+      }
+      saveState();
+      closeModal("modal-main");
+      render();
+      toast("Obra salva!");
     }
+
     function openRoutineForm(id) {
-      const r = id ? state.routines.find(x => x.id === id) : null;
-      openModal(`<div class="card-label" style="color:var(--gold)">${r?"Editar Rotina":"Nova Rotina"}</div><div class="field"><label>Nome</label><input id="rf-name" value="${r?esc(r.name):""}" /></div><div class="field"><label>Meta Diária (min)</label><input id="rf-min" type="number" min="5" value="${r?r.targetMin:30}" /></div><div class="field"><label>Material</label><input id="rf-mat" value="${r?esc(r.lastMaterial||""):""}" /></div><div class="btn-row" style="justify-content:flex-end"><button onclick="closeModal('modal-main')">Cancelar</button><button class="solid" onclick="saveRoutine('${r?r.id:""}')">Salvar</button></div>`);
+      var r = id ? state.routines.find(function (x) { return x.id === id; }) : null;
+      openModal('<div class="card-label" style="color:var(--gold)">' + (r ? "Editar Rotina" : "Nova Rotina") + '</div><div class="field"><label>Nome</label><input id="rf-name" value="' + (r ? esc(r.name) : "") + '" /></div><div class="field"><label>Meta Diária (min)</label><input id="rf-min" type="number" min="5" value="' + (r ? r.targetMin : 30) + '" /></div><div class="field"><label>Material</label><input id="rf-mat" value="' + (r ? esc(r.lastMaterial || "") : "") + '" /></div><div class="btn-row" style="justify-content:flex-end"><button onclick="closeModal(\'modal-main\')">Cancelar</button><button class="solid" onclick="saveRoutine(\'' + (r ? r.id : "") + '\')">Salvar</button></div>');
     }
+
     function saveRoutine(id) {
-      const name = document.getElementById("rf-name").value.trim(); if (!name) return toast("Informe o nome.");
-      const targetMin = Math.max(5, Number(document.getElementById("rf-min").value)||30), lastMaterial = document.getElementById("rf-mat").value.trim();
-      if (id) { const i = state.routines.findIndex(x => x.id === id); if (i >= 0) state.routines[i] = { ...state.routines[i], name, targetMin, lastMaterial }; }
-      else state.routines.push({ id:"rt-"+Date.now(), name, targetMin, lastMaterial, lastLocation:"" });
-      saveState(); closeModal("modal-main"); render(); toast("Rotina salva!");
+      var name = document.getElementById("rf-name").value.trim();
+      if (!name) return toast("Informe o nome.");
+      var targetMin = Math.max(5, Number(document.getElementById("rf-min").value) || 30);
+      var lastMaterial = document.getElementById("rf-mat").value.trim();
+      if (id) {
+        var i = state.routines.findIndex(function (x) { return x.id === id; });
+        if (i >= 0) {
+          state.routines[i].name = name;
+          state.routines[i].targetMin = targetMin;
+          state.routines[i].lastMaterial = lastMaterial;
+        }
+      } else {
+        state.routines.push({ id: "rt-" + Date.now(), name: name, targetMin: targetMin, lastMaterial: lastMaterial, lastLocation: "" });
+      }
+      saveState();
+      closeModal("modal-main");
+      render();
+      toast("Rotina salva!");
     }
-    async function deleteRoutine(id) { if (await askConfirm("Excluir rotina?","Remover esta rotina?",true)) { state.routines = state.routines.filter(x => x.id !== id); saveState(); render(); } }
-    async function completeBook(id) { if (await askConfirm("Concluir obra?","Arquivar em Concluídos?")) { const b = state.books.find(x => x.id === id); if (b) { b.completed = true; b.currentPage = b.totalPages; saveState(); render(); } } }
-    async function reopenBook(id) { if (await askConfirm("Reabrir leitura?","Voltar ao acervo ativo?")) { const b = state.books.find(x => x.id === id); if (b) { b.completed = false; saveState(); render(); } } }
-    async function deleteBook(id) { if (await askConfirm("Excluir obra?","Remover permanentemente?",true)) { state.books = state.books.filter(x => x.id !== id); saveState(); render(); } }
-    function openAdhocForm() { openModal(`<div class="card-label" style="color:var(--gold)">Nova Rotina Avulsa</div><div class="field"><label>Tipo</label><select id="ad-type"><option>Artigo</option><option>Livro</option><option>Seminário / Outro</option></select></div><div class="field"><label>Título</label><input id="ad-title" /></div><div class="field"><label>Observação</label><input id="ad-note" /></div><div class="btn-row" style="justify-content:flex-end"><button onclick="closeModal('modal-main')">Cancelar</button><button class="solid" onclick="saveAdhoc()">Adicionar</button></div>`); }
-    function saveAdhoc() { const title = document.getElementById("ad-title").value.trim(); if (!title) return; state.adhoc.push({ id:"ad-"+Date.now(), type:document.getElementById("ad-type").value, title, note:document.getElementById("ad-note").value.trim() }); saveState(); closeModal("modal-main"); render(); }
-    async function completeAdhoc(id) { if (await askConfirm("Concluir rotina?","Registrar no histórico?")) { const it = state.adhoc.find(x => x.id === id); if (it) state.sessions.push({ id:"ses-"+Date.now(), title:it.title, detail:it.type, note:it.note, date:new Date().toISOString() }); state.adhoc = state.adhoc.filter(x => x.id !== id); saveState(); render(); } }
-    function openNoteForm() { openModal(`<div class="card-label" style="color:var(--gold)">Novo Fichamento</div><div class="field"><label>Obra / Conceito</label><input id="nt-title" /></div><div class="field"><label>Página / Ref.</label><input id="nt-page" /></div><div class="field"><label>Texto / Citação</label><textarea id="nt-content"></textarea></div><div class="btn-row" style="justify-content:flex-end"><button onclick="closeModal('modal-main')">Cancelar</button><button class="solid" onclick="saveNote()">Salvar</button></div>`); }
-    function saveNote() { const title = document.getElementById("nt-title").value.trim(), content = document.getElementById("nt-content").value.trim(); if (!title || !content) return; state.notes.unshift({ id:"nt-"+Date.now(), title, page:document.getElementById("nt-page").value.trim(), content, date:new Date().toLocaleDateString("pt-BR") }); saveState(); closeModal("modal-main"); render(); }
-    function copyNote(id) { const n = state.notes.find(x => x.id === id); if (n && navigator.clipboard) navigator.clipboard.writeText(`"${n.content}" - ${n.title}${n.page?" (p. "+n.page+")":""}`).then(() => toast("Citação copiada!")); }
-    async function deleteNote(id) { if (await askConfirm("Excluir ficha?","Remover anotação?",true)) { state.notes = state.notes.filter(x => x.id !== id); saveState(); render(); } }
-    function toggleConfirmMode() { state.confirmAllButtons = !state.confirmAllButtons; saveState(); render(); toast(state.confirmAllButtons ? "Confirmação ativada." : "Confirmação apenas em ações críticas."); }
-    function saveSupabaseConfig() { state.supabaseUrl = document.getElementById("cfg-url").value.trim(); state.supabaseKey = document.getElementById("cfg-key").value.trim(); saveState(); initSupabase(); toast("Configurações salvas!"); }
-    function exportJson() { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"})); a.download = `backup-diario-${new Date().toISOString().slice(0,10)}.json`; a.click(); }
-    async function resetAllData() { if (await askConfirm("Restaurar 8 livros?","Redefinir o cronograma semanal oficial?",true)) { state.books = clone(OFFICIAL_BOOKS); state.catalogVersion = CATALOG_VER; saveState(); render(); toast("Cronograma restaurado!"); } }
+
+    function deleteRoutine(id) {
+      askConfirm("Excluir rotina?", "Remover esta rotina?", true).then(function (ok) {
+        if (!ok) return;
+        state.routines = state.routines.filter(function (x) { return x.id !== id; });
+        saveState();
+        render();
+      });
+    }
+
+    function completeBook(id) {
+      askConfirm("Concluir obra?", "Arquivar em Concluídos?").then(function (ok) {
+        if (!ok) return;
+        var b = state.books.find(function (x) { return x.id === id; });
+        if (b) { b.completed = true; b.currentPage = b.totalPages; saveState(); render(); }
+      });
+    }
+
+    function reopenBook(id) {
+      askConfirm("Reabrir leitura?", "Voltar ao acervo ativo?").then(function (ok) {
+        if (!ok) return;
+        var b = state.books.find(function (x) { return x.id === id; });
+        if (b) { b.completed = false; saveState(); render(); }
+      });
+    }
+
+    function deleteBook(id) {
+      askConfirm("Excluir obra?", "Remover permanentemente?", true).then(function (ok) {
+        if (!ok) return;
+        state.books = state.books.filter(function (x) { return x.id !== id; });
+        saveState();
+        render();
+      });
+    }
+
+    function openAdhocForm() {
+      openModal('<div class="card-label" style="color:var(--gold)">Nova Rotina Avulsa</div><div class="field"><label>Tipo</label><select id="ad-type"><option>Artigo</option><option>Livro</option><option>Seminário / Outro</option></select></div><div class="field"><label>Título</label><input id="ad-title" /></div><div class="field"><label>Observação</label><input id="ad-note" /></div><div class="btn-row" style="justify-content:flex-end"><button onclick="closeModal(\'modal-main\')">Cancelar</button><button class="solid" onclick="saveAdhoc()">Adicionar</button></div>');
+    }
+
+    function saveAdhoc() {
+      var title = document.getElementById("ad-title").value.trim();
+      if (!title) return;
+      state.adhoc.push({ id: "ad-" + Date.now(), type: document.getElementById("ad-type").value, title: title, note: document.getElementById("ad-note").value.trim() });
+      saveState();
+      closeModal("modal-main");
+      render();
+    }
+
+    function completeAdhoc(id) {
+      askConfirm("Concluir rotina?", "Registrar no histórico?").then(function (ok) {
+        if (!ok) return;
+        var it = state.adhoc.find(function (x) { return x.id === id; });
+        if (it) state.sessions.push({ id: "ses-" + Date.now(), title: it.title, detail: it.type, note: it.note, date: new Date().toISOString() });
+        state.adhoc = state.adhoc.filter(function (x) { return x.id !== id; });
+        saveState();
+        render();
+      });
+    }
+
+    function openNoteForm() {
+      openModal('<div class="card-label" style="color:var(--gold)">Novo Fichamento</div><div class="field"><label>Obra / Conceito</label><input id="nt-title" /></div><div class="field"><label>Página / Ref.</label><input id="nt-page" /></div><div class="field"><label>Texto / Citação</label><textarea id="nt-content"></textarea></div><div class="btn-row" style="justify-content:flex-end"><button onclick="closeModal(\'modal-main\')">Cancelar</button><button class="solid" onclick="saveNote()">Salvar</button></div>');
+    }
+
+    function saveNote() {
+      var title = document.getElementById("nt-title").value.trim();
+      var content = document.getElementById("nt-content").value.trim();
+      if (!title || !content) return;
+      state.notes.unshift({ id: "nt-" + Date.now(), title: title, page: document.getElementById("nt-page").value.trim(), content: content, date: new Date().toLocaleDateString("pt-BR") });
+      saveState();
+      closeModal("modal-main");
+      render();
+    }
+
+    function copyNote(id) {
+      var n = state.notes.find(function (x) { return x.id === id; });
+      if (n && navigator.clipboard) {
+        navigator.clipboard.writeText('"' + n.content + '" - ' + n.title + (n.page ? " (p. " + n.page + ")" : "")).then(function () {
+          toast("Citação copiada!");
+        });
+      }
+    }
+
+    function deleteNote(id) {
+      askConfirm("Excluir ficha?", "Remover anotação?", true).then(function (ok) {
+        if (!ok) return;
+        state.notes = state.notes.filter(function (x) { return x.id !== id; });
+        saveState();
+        render();
+      });
+    }
+
+    function toggleConfirmMode() {
+      state.confirmAllButtons = !state.confirmAllButtons;
+      saveState();
+      render();
+      toast(state.confirmAllButtons ? "Confirmação ativada." : "Confirmação apenas em ações críticas.");
+    }
+
+    function saveSupabaseConfig() {
+      state.supabaseUrl = document.getElementById("cfg-url").value.trim();
+      state.supabaseKey = document.getElementById("cfg-key").value.trim();
+      saveState();
+      initSupabase();
+      toast("Configurações salvas!");
+    }
+
+    function exportJson() {
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+      a.download = "backup-diario-" + new Date().toISOString().slice(0, 10) + ".json";
+      a.click();
+    }
+
+    function resetAllData() {
+      askConfirm("Restaurar 8 livros?", "Redefinir o cronograma semanal oficial?", true).then(function (ok) {
+        if (!ok) return;
+        state.books = clone(OFFICIAL_BOOKS);
+        state.catalogVersion = CATALOG_VER;
+        saveState();
+        render();
+        toast("Cronograma restaurado!");
+      });
+    }
 
     (function setupPWA() {
       try {
-        const icon = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#090b0f"/><rect x="36" y="36" width="440" height="440" rx="88" fill="#10141c" stroke="#d4af6a" stroke-width="14"/><text x="256" y="320" text-anchor="middle" font-family="Georgia,serif" font-size="240" font-weight="bold" fill="#d4af6a">Ψ</text></svg>');
+        var icon = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#090b0f"/><rect x="36" y="36" width="440" height="440" rx="88" fill="#10141c" stroke="#d4af6a" stroke-width="14"/><text x="256" y="320" text-anchor="middle" font-family="Georgia,serif" font-size="240" font-weight="bold" fill="#d4af6a">Ψ</text></svg>');
         document.getElementById("pwa-icon").href = icon;
         document.getElementById("pwa-apple-icon").href = icon;
-        const url = window.location.href.split("#")[0];
-        document.getElementById("pwa-manifest").href = URL.createObjectURL(new Blob([JSON.stringify({ name:"Diário de Leituras Psicanalíticas", short_name:"Diário Ψ", start_url:url, display:"standalone", background_color:"#090b0f", theme_color:"#090b0f", icons:[{src:icon,sizes:"512x512",type:"image/svg+xml"}] })], { type:"application/manifest+json" }));
-      } catch {}
+        var url = window.location.href.split("#")[0];
+        document.getElementById("pwa-manifest").href = URL.createObjectURL(new Blob([JSON.stringify({ name: "Diário de Leituras Psicanalíticas", short_name: "Diário Ψ", start_url: url, display: "standalone", background_color: "#090b0f", theme_color: "#090b0f", icons: [{ src: icon, sizes: "512x512", type: "image/svg+xml" }] })], { type: "application/manifest+json" }));
+      } catch (e) {}
     })();
 
     render();
     initSupabase();
-  </script>
-  <script>
-    if (!document.getElementById("app-view").innerHTML.trim()) {
-      document.getElementById("app-view").innerHTML = '<div class="card"><p style="color:#f87171">Aviso: o arquivo no GitHub foi salvo incompleto. Verifique se a última linha termina com </html>.</p></div>';
-    }
   </script>
 </body>
 </html>
