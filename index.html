@@ -482,7 +482,7 @@
       color: var(--gold);
     }
 
-    /* Bottom Mobile Nav (4 eixos principais) */
+    /* Bottom Mobile Nav */
     nav.bottom-nav {
       position: fixed;
       bottom: 0;
@@ -798,34 +798,7 @@
       document.getElementById("pwa-manifest").href = URL.createObjectURL(manifestBlob);
 
       if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-        const swCode = `
-          const CACHE_NAME = 'diario-psicanalise-v6';
-          self.addEventListener('install', (e) => {
-            self.skipWaiting();
-            e.waitUntil(
-              caches.open(CACHE_NAME).then((cache) => cache.addAll(['./', './index.html']).catch(() => {}))
-            );
-          });
-          self.addEventListener('activate', (e) => {
-            e.waitUntil(self.clients.claim());
-          });
-          self.addEventListener('fetch', (e) => {
-            if (e.request.method !== 'GET') return;
-            if (e.request.url.includes('supabase.co')) return;
-            e.respondWith(
-              fetch(e.request)
-                .then((res) => {
-                  const copy = res.clone();
-                  caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy)).catch(() => {});
-                  return res;
-                })
-                .catch(() => caches.match(e.request).then((cached) => cached || caches.match('./index.html')))
-            );
-          });
-        `;
-        const swBlob = new Blob([swCode], { type: "application/javascript" });
-        const swUrl = URL.createObjectURL(swBlob);
-        navigator.serviceWorker.register(swUrl).catch(() => {});
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
       }
     })();
 
@@ -854,13 +827,14 @@
     }
 
     // =========================================================================
-    // 2. CONFIGURAÇÃO SUPABASE & ESTADO LOCAL-FIRST
+    // 2. CONFIGURAÇÃO SUPABASE & ESTADO LOCAL-FIRST NÃO-DESTRUTIVO
     // =========================================================================
     const DEFAULT_SUPABASE_URL = "https://ntmmptorujihlbutyplx.supabase.co";
     const DEFAULT_SUPABASE_KEY = "sb_publishable_jzVLMun86HOcBMi25ZVNBA_OZYv0qm2";
     const STORAGE_KEY = "diario_psicanalise_state_v2";
     const TIMERS_STORAGE_KEY = "diario_psicanalise_timers_v1";
     const USER_RECORD_ID = "idpaulovitor_main";
+    const EPOCH_DATE = "1970-01-01T00:00:00.000Z";
 
     const DAYS = [
       { key: 1, short: "Seg", name: "Segunda-feira" },
@@ -891,103 +865,11 @@
     ];
 
     const DEFAULT_STATE = {
-      updatedAt: new Date().toISOString(),
+      updatedAt: EPOCH_DATE,
       supabaseUrl: DEFAULT_SUPABASE_URL,
       supabaseKey: DEFAULT_SUPABASE_KEY,
       confirmAllButtons: false,
-      books: [
-        {
-          id: "bk-1",
-          title: "Estudos sobre a Histeria (Vol. 2)",
-          author: "Sigmund Freud",
-          publisher: "Companhia das Letras",
-          axis: "Freud · Fundamentos",
-          day: 1,
-          totalPages: 384,
-          currentPage: 96,
-          dailyGoal: 12,
-          lastNote: "Caso Anna O. e o método catártico.",
-          completed: false
-        },
-        {
-          id: "bk-2",
-          title: "Introdução Clínica à Psicanálise Lacaniana",
-          author: "Bruce Fink",
-          publisher: "Zahar",
-          axis: "Lacan · Clínica",
-          day: 2,
-          totalPages: 312,
-          currentPage: 110,
-          dailyGoal: 10,
-          lastNote: "Diagnóstico diferencial: neurose, psicose e perversão.",
-          completed: false
-        },
-        {
-          id: "bk-3",
-          title: "O Corpo Guarda as Marcas",
-          author: "Bessel van der Kolk",
-          publisher: "Sextante",
-          axis: "Neuropsicanálise · Trauma",
-          day: 3,
-          totalPages: 460,
-          currentPage: 140,
-          dailyGoal: 15,
-          lastNote: "Memória somática e regulação autonômica.",
-          completed: false
-        },
-        {
-          id: "bk-4",
-          title: "Introdução à Psicanálise de Crianças",
-          author: "Michele Roman Faria",
-          publisher: "Toro Editora",
-          axis: "Clínica da Infância e Adolescência",
-          day: 4,
-          totalPages: 192,
-          currentPage: 64,
-          dailyGoal: 10,
-          lastNote: "O lugar dos pais na estruturação subjetiva.",
-          completed: false
-        },
-        {
-          id: "bk-5",
-          title: "O Prazer de Ler Freud",
-          author: "J.-D. Nasio",
-          publisher: "Zahar",
-          axis: "Metapsicologia",
-          day: 5,
-          totalPages: 168,
-          currentPage: 84,
-          dailyGoal: 12,
-          lastNote: "Inconsciente, recalque e pulsão.",
-          completed: false
-        },
-        {
-          id: "bk-6",
-          title: "Édipo: O Complexo do Qual Nenhuma Criança Escapa",
-          author: "J.-D. Nasio",
-          publisher: "Zahar",
-          axis: "Estruturação e Édipo",
-          day: 6,
-          totalPages: 176,
-          currentPage: 52,
-          dailyGoal: 10,
-          lastNote: "Atravessamento edípico e castração simbólica.",
-          completed: false
-        },
-        {
-          id: "bk-7",
-          title: "Totem e Tabu",
-          author: "Sigmund Freud",
-          publisher: "Companhia das Letras",
-          axis: "Psicanálise e Cultura",
-          day: 0,
-          totalPages: 240,
-          currentPage: 72,
-          dailyGoal: 12,
-          lastNote: "Ambivalência afetiva e origem da lei.",
-          completed: false
-        }
-      ],
+      books: [],
       routines: [
         { id: "rt-ibrapsi", name: "Estudo IBRAPSI", targetMin: 30, lastMaterial: "Módulo clínico · Escuta e transferência", description: "", lastLocation: "Aula 04" },
         { id: "rt-abrafp", name: "Estudo ABRAFP", targetMin: 30, lastMaterial: "Seminário teórico · Formação continuada", description: "", lastLocation: "Unidade 02" },
@@ -998,6 +880,7 @@
       sessions: []
     };
 
+    let hasLocalSavedState = false;
     let state = loadState();
     let currentTab = "hoje";
     let previousTab = "hoje";
@@ -1013,24 +896,45 @@
     let syncTimeout = null;
     let pendingSync = false;
 
+    function mergePreservingUserData(defaults, incoming) {
+      if (!incoming || typeof incoming !== "object") return structuredClone(defaults);
+      const base = structuredClone(defaults);
+      return {
+        ...base,
+        ...incoming,
+        supabaseUrl: incoming.supabaseUrl || base.supabaseUrl,
+        supabaseKey: incoming.supabaseKey || base.supabaseKey,
+        confirmAllButtons: typeof incoming.confirmAllButtons === "boolean"
+          ? incoming.confirmAllButtons
+          : base.confirmAllButtons,
+        books: Array.isArray(incoming.books) ? incoming.books : base.books,
+        routines: Array.isArray(incoming.routines) ? incoming.routines : base.routines,
+        adhoc: Array.isArray(incoming.adhoc) ? incoming.adhoc : base.adhoc,
+        notes: Array.isArray(incoming.notes) ? incoming.notes : base.notes,
+        sessions: Array.isArray(incoming.sessions) ? incoming.sessions : base.sessions,
+        updatedAt: incoming.updatedAt || base.updatedAt
+      };
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_STATE);
+        if (!raw) {
+          hasLocalSavedState = false;
+          return structuredClone(DEFAULT_STATE);
+        }
         const parsed = JSON.parse(raw);
-        return {
-          ...structuredClone(DEFAULT_STATE),
-          ...parsed,
-          supabaseUrl: parsed.supabaseUrl || DEFAULT_SUPABASE_URL,
-          supabaseKey: parsed.supabaseKey || DEFAULT_SUPABASE_KEY
-        };
+        hasLocalSavedState = Boolean(parsed && typeof parsed === "object");
+        return mergePreservingUserData(DEFAULT_STATE, parsed);
       } catch (e) {
+        hasLocalSavedState = false;
         return structuredClone(DEFAULT_STATE);
       }
     }
 
     function saveState(skipCloud = false) {
       state.updatedAt = new Date().toISOString();
+      hasLocalSavedState = true;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       if (!skipCloud) {
         pendingSync = true;
@@ -1084,8 +988,10 @@
             const remoteTime = new Date(remote.updated_at || remote.payload.updatedAt || 0).getTime();
             const localTime = new Date(state.updatedAt || 0).getTime();
             if (remoteTime > localTime + 800 && !pendingSync) {
-              state = { ...structuredClone(DEFAULT_STATE), ...remote.payload };
+              state = mergePreservingUserData(DEFAULT_STATE, remote.payload);
+              state.updatedAt = remote.updated_at || remote.payload.updatedAt || state.updatedAt;
               localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              hasLocalSavedState = true;
               render();
               updateSyncBadge("ok", "Sincronizado");
             }
@@ -1097,6 +1003,9 @@
     }
 
     async function pushToSupabase() {
+      if (!state.updatedAt || state.updatedAt === EPOCH_DATE) {
+        return;
+      }
       if (!navigator.onLine) {
         pendingSync = true;
         updateSyncBadge("offline", "Offline · Na fila");
@@ -1139,16 +1048,27 @@
         if (data && data.payload) {
           const remoteTime = new Date(data.updated_at || data.payload.updatedAt || 0).getTime();
           const localTime = new Date(state.updatedAt || 0).getTime();
-          if (remoteTime > localTime && !pendingSync) {
-            state = { ...structuredClone(DEFAULT_STATE), ...data.payload };
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            render();
-            updateSyncBadge("ok", "Sincronizado");
-          } else {
+
+          if (!hasLocalSavedState || remoteTime > localTime) {
+            if (!pendingSync) {
+              state = mergePreservingUserData(DEFAULT_STATE, data.payload);
+              state.updatedAt = data.updated_at || data.payload.updatedAt || state.updatedAt;
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              hasLocalSavedState = true;
+              render();
+              updateSyncBadge("ok", "Sincronizado");
+            }
+          } else if (localTime > remoteTime && hasLocalSavedState && state.updatedAt !== EPOCH_DATE) {
             await pushToSupabase();
+          } else {
+            updateSyncBadge("ok", "Sincronizado");
           }
         } else {
-          await pushToSupabase();
+          if (hasLocalSavedState && state.updatedAt && state.updatedAt !== EPOCH_DATE) {
+            await pushToSupabase();
+          } else {
+            updateSyncBadge("ok", "Nuvem pronta");
+          }
         }
       } catch (e) {
         updateSyncBadge("offline", "Modo Offline");
@@ -1157,7 +1077,8 @@
 
     window.addEventListener("online", () => {
       showToast("Internet restaurada! Sincronizando backup...");
-      pushToSupabase();
+      if (pendingSync) pushToSupabase();
+      else pullFromSupabase();
       setupRealtime();
     });
 
@@ -1829,7 +1750,7 @@
           <div class="card-label">Nuvem &amp; Backup Automático</div>
           <h3 style="font-family:var(--font-serif);font-size:16px;margin-bottom:6px;">Supabase Tempo Real + Offline-First</h3>
           <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;">
-            Seus registros são gravados instantaneamente no dispositivo mesmo sem internet e sincronizados automaticamente assim que a conexão volta.
+            Seus registros são gravados instantaneamente no dispositivo mesmo sem internet e sincronizados automaticamente assim que a conexão volta, preservando seus dados existentes em futuras atualizações.
           </p>
           <div class="field">
             <label>Project URL</label>
@@ -2014,7 +1935,7 @@
       if (note) {
         state.notes.unshift({
           id: "nt-" + Date.now(),
-          title: r.name + (r.lastMaterial ? " — " + r.lastMaterial : ""),
+          title: r.name + (r.lastMaterial ? " · " + r.lastMaterial : ""),
           page: r.lastLocation,
           content: note,
           date: new Date().toLocaleDateString("pt-BR")
@@ -2288,7 +2209,7 @@
     function copyNoteText(id) {
       const n = state.notes.find((x) => x.id === id);
       if (!n) return;
-      const text = `"${n.content}" — ${n.title}${n.page ? ` (p. ${n.page})` : ""}`;
+      const text = `"${n.content}" - ${n.title}${n.page ? ` (p. ${n.page})` : ""}`;
       navigator.clipboard?.writeText(text).then(() => showToast("Citação copiada!"));
     }
 
@@ -2310,9 +2231,9 @@
     function saveSupabaseConfig() {
       state.supabaseUrl = document.getElementById("cfg-url").value.trim();
       state.supabaseKey = document.getElementById("cfg-key").value.trim();
-      saveState();
+      saveState(true);
       initSupabase();
-      showToast("Configurações salvas e sincronizadas!");
+      showToast("Configurações salvas! Verificando nuvem...");
     }
 
     function exportJson() {
@@ -2336,12 +2257,9 @@
           }
           const ok = await askConfirm("Importar backup JSON?", "Isso substituirá seus dados locais pelos dados do arquivo e sincronizará com o Supabase.");
           if (!ok) return;
-          state = {
-            ...structuredClone(DEFAULT_STATE),
-            ...parsed,
-            supabaseUrl: parsed.supabaseUrl || state.supabaseUrl || DEFAULT_SUPABASE_URL,
-            supabaseKey: parsed.supabaseKey || state.supabaseKey || DEFAULT_SUPABASE_KEY
-          };
+          state = mergePreservingUserData(DEFAULT_STATE, parsed);
+          state.supabaseUrl = parsed.supabaseUrl || state.supabaseUrl || DEFAULT_SUPABASE_URL;
+          state.supabaseKey = parsed.supabaseKey || state.supabaseKey || DEFAULT_SUPABASE_KEY;
           saveState();
           render();
           showToast("Backup restaurado e sincronizado!");
@@ -2355,7 +2273,7 @@
     }
 
     async function resetAllData() {
-      const ok = await askConfirm("Restaurar dados padrão?", "Isso substituirá seus dados atuais pelos livros iniciais.", true);
+      const ok = await askConfirm("Restaurar dados padrão?", "Isso limpará os registros atuais locais e na nuvem, deixando apenas as frentes de formação iniciais.", true);
       if (!ok) return;
       state = structuredClone(DEFAULT_STATE);
       saveState();
