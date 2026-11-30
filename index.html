@@ -115,7 +115,7 @@
     .sync-badge.offline { color: var(--danger); border-color: rgba(248, 113, 113, 0.3); }
     .sync-badge.offline .sync-dot { background: var(--danger); }
 
-    /* Botão Discreto de Ajustes */
+    /* Botões Discretos do Topo */
     .settings-trigger {
       width: 26px;
       height: 26px;
@@ -126,7 +126,7 @@
       color: var(--text-dim);
       font-size: 13px;
       line-height: 1;
-      opacity: 0.78;
+      opacity: 0.82;
       transition: color 0.15s, border-color 0.15s, background 0.15s, opacity 0.15s;
     }
 
@@ -591,6 +591,106 @@
       margin: 16px 0;
     }
 
+    /* Lock Screen Overlay */
+    .lock-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, #131926 0%, #07090d 82%);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .lock-overlay.open { display: flex; }
+
+    .lock-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border: 1px solid var(--gold-border);
+      border-radius: 18px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+    }
+
+    .lock-emblem {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 10px;
+      border-radius: 14px;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      color: var(--gold);
+      font-family: var(--font-serif);
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 16px 0 8px;
+      min-height: 16px;
+    }
+
+    .pin-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      background: transparent;
+      transition: background 0.12s, border-color 0.12s, transform 0.12s;
+    }
+
+    .pin-dot.filled {
+      background: var(--gold);
+      border-color: var(--gold);
+      transform: scale(1.1);
+    }
+
+    .pin-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .pin-key {
+      padding: 13px 0;
+      font-size: 18px;
+      font-weight: 600;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #f6f8fc;
+    }
+
+    .pin-key:hover {
+      border-color: var(--gold-border);
+      background: var(--surface-3);
+    }
+
+    .pin-key.action {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    @keyframes shakeBox {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
+    }
+
+    .shake { animation: shakeBox 0.34s ease; }
+
     /* Analytics & Heatmap */
     .heatmap {
       display: grid;
@@ -662,7 +762,7 @@
       padding: 8px 15px;
       border-radius: 999px;
       font-size: 12px;
-      z-index: 120;
+      z-index: 250;
       display: none;
       max-width: 90vw;
       text-align: center;
@@ -675,13 +775,19 @@
   <div id="toast" class="toast"></div>
   <input type="file" id="import-json-input" accept=".json,application/json" style="display:none" onchange="handleImportJson(event)" />
 
+  <!-- Tela de Bloqueio (PIN / Supabase Auth) -->
+  <div id="lock-overlay" class="lock-overlay" aria-modal="true" role="dialog">
+    <div id="lock-card" class="lock-card"></div>
+  </div>
+
   <div class="container">
     <header class="topbar">
       <div class="topbar-meta">
         <span>Ψ · CLÍNICA &amp; FORMAÇÃO</span>
         <div class="topbar-right-meta">
           <span id="sync-status" class="sync-badge"><span class="sync-dot"></span><span id="sync-label">Conectando...</span></span>
-          <button id="settings-btn" class="settings-trigger" data-tab="ajustes" onclick="toggleSettingsTab()" title="Ajustes, Sincronização e Backup" aria-label="Ajustes">⚙</button>
+          <button id="lock-btn" class="settings-trigger" onclick="handleTopLockClick()" title="Bloquear acesso" aria-label="Bloquear acesso">🔓</button>
+          <button id="settings-btn" class="settings-trigger" data-tab="ajustes" onclick="toggleSettingsTab()" title="Ajustes, Segurança e Backup" aria-label="Ajustes">⚙</button>
         </div>
       </div>
       <div class="header-main">
@@ -870,6 +976,10 @@
       supabaseUrl: DEFAULT_SUPABASE_URL,
       supabaseKey: DEFAULT_SUPABASE_KEY,
       confirmAllButtons: false,
+      pinHash: null,
+      pinLength: 4,
+      autoLockMinutes: 0,
+      requireSupabaseAuth: false,
       books: [],
       routines: [
         { id: "rt-ibrapsi", name: "Estudo IBRAPSI", targetMin: 30, lastMaterial: "Módulo clínico · Escuta e transferência", description: "", lastLocation: "Aula 04" },
@@ -897,6 +1007,14 @@
     let syncTimeout = null;
     let pendingSync = false;
 
+    // Estados de Segurança (PIN + Supabase Auth)
+    let isLocked = Boolean(state.pinHash || state.requireSupabaseAuth);
+    let pinInputBuffer = "";
+    let lockViewMode = state.pinHash ? "pin" : "auth";
+    let lockErrorMsg = "";
+    let currentAuthUser = null;
+    let lastHiddenAt = null;
+
     function mergePreservingUserData(defaults, incoming) {
       if (!incoming || typeof incoming !== "object") return structuredClone(defaults);
       const base = structuredClone(defaults);
@@ -908,6 +1026,10 @@
         confirmAllButtons: typeof incoming.confirmAllButtons === "boolean"
           ? incoming.confirmAllButtons
           : base.confirmAllButtons,
+        pinHash: typeof incoming.pinHash === "string" ? incoming.pinHash : null,
+        pinLength: Number(incoming.pinLength) || 4,
+        autoLockMinutes: Number(incoming.autoLockMinutes) || 0,
+        requireSupabaseAuth: Boolean(incoming.requireSupabaseAuth),
         books: Array.isArray(incoming.books) ? incoming.books : base.books,
         routines: Array.isArray(incoming.routines) ? incoming.routines : base.routines,
         adhoc: Array.isArray(incoming.adhoc) ? incoming.adhoc : base.adhoc,
@@ -937,6 +1059,7 @@
       state.updatedAt = new Date().toISOString();
       hasLocalSavedState = true;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateLockIndicator();
       if (!skipCloud) {
         pendingSync = true;
         updateSyncBadge("pending", "Sincronizando...");
@@ -945,6 +1068,326 @@
       }
     }
 
+    // =========================================================================
+    // 3. SEGURANÇA: BLOQUEIO POR PIN OFFLINE & SUPABASE AUTH
+    // =========================================================================
+    async function hashPin(pin) {
+      const text = "diario_psi_salt_" + String(pin).trim();
+      if (window.crypto && window.crypto.subtle) {
+        const data = new TextEncoder().encode(text);
+        const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+        return Array.from(new Uint8Array(hashBuffer))
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("");
+      }
+      let h = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        h ^= text.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return "fnv_" + (h >>> 0).toString(16);
+    }
+
+    function updateLockIndicator() {
+      const btn = document.getElementById("lock-btn");
+      if (!btn) return;
+      const hasSecurity = Boolean(state.pinHash || state.requireSupabaseAuth);
+      btn.textContent = hasSecurity ? "🔒" : "🔓";
+      btn.title = hasSecurity ? "Trancar acesso agora" : "Configurar bloqueio por PIN ou Login";
+    }
+
+    function handleTopLockClick() {
+      if (state.pinHash || state.requireSupabaseAuth) {
+        lockApp();
+      } else {
+        switchTab("ajustes");
+        showToast("Configure um PIN ou conta Supabase abaixo.");
+      }
+    }
+
+    function lockApp() {
+      if (!state.pinHash && !state.requireSupabaseAuth) return;
+      isLocked = true;
+      pinInputBuffer = "";
+      lockErrorMsg = "";
+      lockViewMode = state.pinHash ? "pin" : "auth";
+      render();
+      renderLockScreen();
+    }
+
+    function unlockApp() {
+      isLocked = false;
+      pinInputBuffer = "";
+      lockErrorMsg = "";
+      document.getElementById("lock-overlay").classList.remove("open");
+      render();
+    }
+
+    function triggerLockShake(msg) {
+      lockErrorMsg = msg;
+      pinInputBuffer = "";
+      renderLockScreen();
+      const card = document.getElementById("lock-card");
+      if (card) {
+        card.classList.remove("shake");
+        void card.offsetWidth;
+        card.classList.add("shake");
+      }
+    }
+
+    async function appendPinDigit(digit) {
+      if (!isLocked || lockViewMode !== "pin") return;
+      const maxLen = state.pinLength || 4;
+      if (pinInputBuffer.length >= maxLen) return;
+      pinInputBuffer += String(digit);
+      lockErrorMsg = "";
+      renderLockScreen();
+      if (pinInputBuffer.length === maxLen) {
+        await verifyEnteredPin();
+      }
+    }
+
+    function backspacePinDigit() {
+      if (!isLocked || lockViewMode !== "pin") return;
+      pinInputBuffer = pinInputBuffer.slice(0, -1);
+      lockErrorMsg = "";
+      renderLockScreen();
+    }
+
+    async function verifyEnteredPin() {
+      if (!pinInputBuffer) return;
+      const candidateHash = await hashPin(pinInputBuffer);
+      if (candidateHash === state.pinHash) {
+        if (state.requireSupabaseAuth && !currentAuthUser) {
+          lockViewMode = "auth";
+          lockErrorMsg = "PIN confirmado. Entre com sua conta Supabase para liberar.";
+          renderLockScreen();
+        } else {
+          unlockApp();
+        }
+      } else {
+        triggerLockShake("PIN incorreto. Tente novamente.");
+      }
+    }
+
+    function switchLockView(mode) {
+      lockViewMode = mode;
+      lockErrorMsg = "";
+      pinInputBuffer = "";
+      renderLockScreen();
+    }
+
+    function renderLockScreen() {
+      const overlay = document.getElementById("lock-overlay");
+      const card = document.getElementById("lock-card");
+      if (!isLocked) {
+        overlay.classList.remove("open");
+        return;
+      }
+      overlay.classList.add("open");
+
+      const maxLen = state.pinLength || 4;
+      const dotsHtml = Array.from({ length: maxLen }, (_, idx) =>
+        `<span class="pin-dot ${idx < pinInputBuffer.length ? "filled" : ""}"></span>`
+      ).join("");
+
+      const canFallbackAuth = Boolean(supabaseClient);
+
+      if (lockViewMode === "pin" && state.pinHash) {
+        card.innerHTML = `
+          <div class="lock-emblem">Ψ</div>
+          <div class="card-label" style="color:var(--gold);">Acesso Protegido</div>
+          <h2 style="font-family:var(--font-serif);font-size:18px;margin-bottom:2px;">Diário de Leituras</h2>
+          <p style="font-size:12px;color:var(--text-muted);">Digite seu PIN de ${maxLen} dígitos para desbloquear</p>
+          <div class="pin-dots">${dotsHtml}</div>
+          <div style="min-height:18px;font-size:12px;color:var(--danger);margin-top:4px;">${esc(lockErrorMsg)}</div>
+          <div class="pin-keypad">
+            ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button type="button" class="pin-key" onclick="appendPinDigit(${n})">${n}</button>`).join("")}
+            <button type="button" class="pin-key action" onclick="backspacePinDigit()">Apagar</button>
+            <button type="button" class="pin-key" onclick="appendPinDigit(0)">0</button>
+            <button type="button" class="pin-key action" style="color:var(--gold);" onclick="verifyEnteredPin()">Entrar</button>
+          </div>
+          ${canFallbackAuth ? `
+            <div style="margin-top:14px;">
+              <button type="button" class="ghost xs" onclick="switchLockView('auth')">Desbloquear via Conta Supabase</button>
+            </div>
+          ` : ""}
+        `;
+      } else {
+        card.innerHTML = `
+          <div class="lock-emblem">Ψ</div>
+          <div class="card-label" style="color:var(--gold);">Autenticação Supabase</div>
+          <h2 style="font-family:var(--font-serif);font-size:18px;margin-bottom:4px;">Entrar no Diário</h2>
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">Informe o e-mail e a senha cadastrados no Supabase Auth.</p>
+          <div class="field" style="text-align:left;">
+            <label>E-mail</label>
+            <input id="lock-auth-email" type="email" autocomplete="email" placeholder="seu@email.com" />
+          </div>
+          <div class="field" style="text-align:left;">
+            <label>Senha</label>
+            <input id="lock-auth-pass" type="password" autocomplete="current-password" placeholder="••••••••" onkeydown="if(event.key==='Enter') submitLockAuth()" />
+          </div>
+          <div style="min-height:18px;font-size:12px;color:var(--danger);margin-bottom:8px;">${esc(lockErrorMsg)}</div>
+          <button type="button" class="solid" style="width:100%;" onclick="submitLockAuth()">Entrar e Desbloquear</button>
+          ${state.pinHash ? `
+            <div style="margin-top:12px;">
+              <button type="button" class="ghost xs" onclick="switchLockView('pin')">← Voltar para o PIN</button>
+            </div>
+          ` : ""}
+        `;
+      }
+    }
+
+    async function submitLockAuth() {
+      if (!supabaseClient) {
+        lockErrorMsg = "Configure o Supabase antes de usar login por e-mail.";
+        renderLockScreen();
+        return;
+      }
+      const email = document.getElementById("lock-auth-email")?.value.trim();
+      const password = document.getElementById("lock-auth-pass")?.value || "";
+      if (!email || !password) {
+        lockErrorMsg = "Preencha e-mail e senha.";
+        renderLockScreen();
+        return;
+      }
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error || !data?.user) {
+        triggerLockShake("E-mail ou senha inválidos.");
+        return;
+      }
+      currentAuthUser = data.user;
+      unlockApp();
+      pullFromSupabase();
+      showToast("Sessão autenticada!");
+    }
+
+    async function openPinSetupModal() {
+      if (state.pinHash) {
+        const current = prompt("Digite seu PIN atual para confirmar a alteração:");
+        if (current === null) return;
+        const valid = (await hashPin(current)) === state.pinHash;
+        if (!valid) {
+          showToast("PIN atual incorreto.");
+          return;
+        }
+      }
+      document.getElementById("modal-main-body").innerHTML = `
+        <div class="card-label" style="color:var(--gold);">Segurança Offline-First</div>
+        <h3 class="book-title" style="margin-bottom:8px;">${state.pinHash ? "Alterar PIN de Acesso" : "Criar PIN de Acesso"}</h3>
+        <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;">
+          Escolha uma senha numérica de 4 a 6 dígitos. Ela funcionará mesmo sem internet.
+        </p>
+        <div class="field">
+          <label>Novo PIN (4 a 6 números)</label>
+          <input id="new-pin-1" type="password" inputmode="numeric" maxlength="6" placeholder="Ex.: 2580" />
+        </div>
+        <div class="field">
+          <label>Confirmar novo PIN</label>
+          <input id="new-pin-2" type="password" inputmode="numeric" maxlength="6" placeholder="Repita os números" />
+        </div>
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button onclick="closeModal('modal-main')">Cancelar</button>
+          <button class="solid" onclick="saveNewPin()">Salvar PIN</button>
+        </div>
+      `;
+      document.getElementById("modal-main").classList.add("open");
+    }
+
+    async function saveNewPin() {
+      const p1 = (document.getElementById("new-pin-1")?.value || "").trim();
+      const p2 = (document.getElementById("new-pin-2")?.value || "").trim();
+      if (!/^\d{4,6}$/.test(p1)) {
+        showToast("Use apenas números (entre 4 e 6 dígitos).");
+        return;
+      }
+      if (p1 !== p2) {
+        showToast("Os dois PINs digitados não coincidem.");
+        return;
+      }
+      state.pinHash = await hashPin(p1);
+      state.pinLength = p1.length;
+      saveState();
+      closeModal("modal-main");
+      render();
+      showToast(`PIN de ${p1.length} dígitos ativado!`);
+    }
+
+    async function removePinProtection() {
+      if (!state.pinHash) return;
+      const current = prompt("Digite seu PIN atual para desativar o bloqueio:");
+      if (current === null) return;
+      const valid = (await hashPin(current)) === state.pinHash;
+      if (!valid) {
+        showToast("PIN incorreto. Bloqueio mantido.");
+        return;
+      }
+      state.pinHash = null;
+      saveState();
+      render();
+      showToast("Bloqueio por PIN desativado.");
+    }
+
+    function updateAutoLockMinutes(val) {
+      state.autoLockMinutes = Number(val) || 0;
+      saveState();
+      showToast("Tempo de bloqueio automático atualizado.");
+    }
+
+    async function signInOrRegisterSupabase(isSignUp = false) {
+      if (!supabaseClient) {
+        showToast("Configure a URL e a chave do Supabase primeiro.");
+        return;
+      }
+      const email = document.getElementById("cfg-auth-email")?.value.trim();
+      const password = document.getElementById("cfg-auth-pass")?.value || "";
+      if (!email || password.length < 6) {
+        showToast("Informe um e-mail válido e senha com ao menos 6 caracteres.");
+        return;
+      }
+      const action = isSignUp
+        ? supabaseClient.auth.signUp({ email, password })
+        : supabaseClient.auth.signInWithPassword({ email, password });
+
+      const { data, error } = await action;
+      if (error) {
+        showToast("Erro Auth: " + error.message);
+        return;
+      }
+      if (data?.user) {
+        currentAuthUser = data.user;
+        render();
+        pullFromSupabase();
+        showToast(isSignUp ? "Conta criada! Verifique seu e-mail se exigido." : "Login realizado com sucesso!");
+      }
+    }
+
+    async function signOutSupabase() {
+      if (!supabaseClient) return;
+      await supabaseClient.auth.signOut();
+      currentAuthUser = null;
+      if (state.requireSupabaseAuth) {
+        state.requireSupabaseAuth = false;
+        saveState();
+      }
+      render();
+      showToast("Sessão encerrada.");
+    }
+
+    function toggleRequireSupabaseAuth() {
+      if (!state.requireSupabaseAuth && !currentAuthUser) {
+        showToast("Faça login com sua conta Supabase antes de exigir autenticação.");
+        return;
+      }
+      state.requireSupabaseAuth = !state.requireSupabaseAuth;
+      saveState();
+      render();
+      showToast(state.requireSupabaseAuth ? "Exigência de login ativada." : "Exigência de login desativada.");
+    }
+
+    // =========================================================================
+    // 4. SINCRONIZAÇÃO SUPABASE
+    // =========================================================================
     function updateSyncBadge(status, text) {
       const el = document.getElementById("sync-status");
       const label = document.getElementById("sync-label");
@@ -953,13 +1396,31 @@
       label.textContent = text;
     }
 
-    function initSupabase() {
+    async function initSupabase() {
       if (!window.supabase || !state.supabaseUrl || !state.supabaseKey) {
         updateSyncBadge("offline", "Modo Local");
         return;
       }
       try {
         supabaseClient = window.supabase.createClient(state.supabaseUrl, state.supabaseKey);
+
+        // Recupera sessão em cache (funciona offline e online)
+        const { data: sessionData } = await supabaseClient.auth.getSession();
+        currentAuthUser = sessionData?.session?.user || null;
+
+        if (state.requireSupabaseAuth && !currentAuthUser) {
+          isLocked = true;
+          lockViewMode = "auth";
+          renderLockScreen();
+        } else if (state.requireSupabaseAuth && currentAuthUser && !state.pinHash) {
+          unlockApp();
+        }
+
+        supabaseClient.auth.onAuthStateChange((_event, session) => {
+          currentAuthUser = session?.user || null;
+          if (!isLocked && currentTab === "ajustes") render();
+        });
+
         if (navigator.onLine) {
           pullFromSupabase();
           setupRealtime();
@@ -993,13 +1454,14 @@
               state.updatedAt = remote.updated_at || remote.payload.updatedAt || state.updatedAt;
               localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
               hasLocalSavedState = true;
+              updateLockIndicator();
               render();
               updateSyncBadge("ok", "Sincronizado");
             }
           })
           .subscribe();
       } catch (e) {
-        // Fallback silencioso para HTTPS polling
+        // Fallback silencioso
       }
     }
 
@@ -1060,6 +1522,7 @@
               state.updatedAt = data.updated_at || data.payload.updatedAt || state.updatedAt;
               localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
               hasLocalSavedState = true;
+              updateLockIndicator();
               render();
               updateSyncBadge("ok", "Sincronizado");
               if (manualFeedback) showToast("Dados atualizados a partir da nuvem!");
@@ -1096,7 +1559,15 @@
     });
 
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) {
+      if (document.hidden) {
+        lastHiddenAt = Date.now();
+      } else {
+        if (state.pinHash && state.autoLockMinutes > 0 && lastHiddenAt) {
+          const elapsedMin = (Date.now() - lastHiddenAt) / 60000;
+          if (elapsedMin >= state.autoLockMinutes) {
+            lockApp();
+          }
+        }
         refreshVisibleTimers();
         if (navigator.onLine) {
           if (pendingSync) pushToSupabase();
@@ -1106,7 +1577,7 @@
     });
 
     // =========================================================================
-    // 3. UTILITÁRIOS, DATA LOCAL, CRONÔMETRO PRECISO E CONFIRMAÇÃO
+    // 5. UTILITÁRIOS, DATA LOCAL, CRONÔMETRO PRECISO E CONFIRMAÇÃO
     // =========================================================================
     function esc(str) {
       return String(str ?? "")
@@ -1305,6 +1776,19 @@
     }
 
     document.addEventListener("keydown", (e) => {
+      if (isLocked && lockViewMode === "pin") {
+        if (/^\d$/.test(e.key)) {
+          e.preventDefault();
+          appendPinDigit(e.key);
+        } else if (e.key === "Backspace") {
+          e.preventDefault();
+          backspacePinDigit();
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          verifyEnteredPin();
+        }
+        return;
+      }
       if (e.key === "Escape") {
         if (document.getElementById("modal-confirm").classList.contains("open")) {
           resolveConfirm(false);
@@ -1323,12 +1807,12 @@
     });
 
     // =========================================================================
-    // 4. NAVEGAÇÃO E RENDERIZAÇÃO
+    // 6. NAVEGAÇÃO E RENDERIZAÇÃO
     // =========================================================================
     function switchTab(tab) {
       if (tab !== "ajustes") previousTab = tab;
       currentTab = tab;
-      document.querySelectorAll(".nav-item, .top-nav-btn, .settings-trigger").forEach((b) => {
+      document.querySelectorAll(".nav-item, .top-nav-btn, #settings-btn").forEach((b) => {
         b.classList.toggle("active", b.dataset.tab === tab);
       });
       render();
@@ -1369,6 +1853,11 @@
 
     function render() {
       const view = document.getElementById("app-view");
+      if (isLocked) {
+        view.innerHTML = "";
+        renderLockScreen();
+        return;
+      }
       if (currentTab === "hoje") view.innerHTML = renderHoje();
       else if (currentTab === "acervo") view.innerHTML = renderAcervo();
       else if (currentTab === "fichamento") view.innerHTML = renderFichamento();
@@ -1746,15 +2235,83 @@
     }
 
     function renderAjustes() {
+      const hasPin = Boolean(state.pinHash);
       return `
         <div class="row-between" style="margin-bottom:10px;">
           <div>
             <div class="card-label">Configurações do Sistema</div>
-            <h2 style="font-family:var(--font-serif);font-size:18px;">Sincronização, Preferências &amp; Backup</h2>
+            <h2 style="font-family:var(--font-serif);font-size:18px;">Segurança, Sincronização &amp; Backup</h2>
           </div>
           <button class="sm" onclick="switchTab(previousTab || 'hoje')">← Voltar</button>
         </div>
 
+        <!-- Bloqueio por PIN (Offline-First) -->
+        <div class="card" style="border-color: ${hasPin ? "var(--gold-border)" : "var(--border)"};">
+          <div class="row-between">
+            <span class="card-label" style="color:var(--gold);">Bloqueio por PIN (100% Offline)</span>
+            <span class="badge ${hasPin ? "green" : ""}">${hasPin ? `Ativo (${state.pinLength || 4} dígitos)` : "Desativado"}</span>
+          </div>
+          <p style="font-size:12.5px;color:var(--text-muted);margin:6px 0 12px;">
+            Protege suas anotações clínicas e leituras ao abrir o aplicativo ou clicar no cadeado superior, funcionando mesmo sem internet.
+          </p>
+          <div class="btn-row" style="margin-top:0;">
+            <button class="gold sm" onclick="openPinSetupModal()">${hasPin ? "Alterar PIN" : "Configurar PIN"}</button>
+            ${hasPin ? `<button class="sm" onclick="lockApp()">Trancar Agora</button>` : ""}
+            ${hasPin ? `<button class="danger sm" onclick="removePinProtection()">Remover PIN</button>` : ""}
+          </div>
+          ${hasPin ? `
+            <div class="field" style="margin-top:12px;margin-bottom:0;">
+              <label>Bloqueio automático ao sair do aplicativo</label>
+              <select onchange="updateAutoLockMinutes(this.value)">
+                <option value="0" ${state.autoLockMinutes === 0 ? "selected" : ""}>Apenas ao reabrir ou clicar em Trancar</option>
+                <option value="1" ${state.autoLockMinutes === 1 ? "selected" : ""}>Após 1 minuto em segundo plano</option>
+                <option value="5" ${state.autoLockMinutes === 5 ? "selected" : ""}>Após 5 minutos em segundo plano</option>
+                <option value="15" ${state.autoLockMinutes === 15 ? "selected" : ""}>Após 15 minutos em segundo plano</option>
+              </select>
+            </div>
+          ` : ""}
+        </div>
+
+        <!-- Conta Supabase Auth -->
+        <div class="card">
+          <div class="row-between">
+            <span class="card-label">Autenticação Supabase Auth</span>
+            <span class="badge ${currentAuthUser ? "green" : ""}">${currentAuthUser ? esc(currentAuthUser.email) : "Desconectado"}</span>
+          </div>
+          ${currentAuthUser ? `
+            <p style="font-size:12.5px;color:var(--text-muted);margin:6px 0 12px;">
+              Sessão autenticada como <strong style="color:var(--text);">${esc(currentAuthUser.email)}</strong>. Também permite recuperar o acesso caso você esqueça o PIN.
+            </p>
+            <div class="row-between" style="margin-bottom:10px;">
+              <div>
+                <div style="font-size:13px;font-weight:500;">Exigir sessão Supabase Auth na abertura</div>
+                <div style="font-size:11.5px;color:var(--text-muted);">Bloqueia o app se a sessão for encerrada</div>
+              </div>
+              <button class="sm ${state.requireSupabaseAuth ? "gold" : ""}" onclick="toggleRequireSupabaseAuth()">
+                ${state.requireSupabaseAuth ? "Ativada" : "Desativada"}
+              </button>
+            </div>
+            <button class="danger sm" onclick="signOutSupabase()">Sair da Conta Supabase</button>
+          ` : `
+            <p style="font-size:12.5px;color:var(--text-muted);margin:6px 0 10px;">
+              Opcional: vincule um e-mail e senha no Supabase Auth para proteger o banco de dados em nível de usuário.
+            </p>
+            <div class="field">
+              <label>E-mail</label>
+              <input id="cfg-auth-email" type="email" placeholder="seu@email.com" />
+            </div>
+            <div class="field">
+              <label>Senha (mínimo 6 caracteres)</label>
+              <input id="cfg-auth-pass" type="password" placeholder="••••••••" />
+            </div>
+            <div class="btn-row" style="margin-top:6px;">
+              <button class="solid sm" onclick="signInOrRegisterSupabase(false)">Entrar</button>
+              <button class="sm" onclick="signInOrRegisterSupabase(true)">Criar Conta</button>
+            </div>
+          `}
+        </div>
+
+        <!-- Nuvem & Backup -->
         <div class="card">
           <div class="card-label">Nuvem &amp; Backup Automático</div>
           <h3 style="font-family:var(--font-serif);font-size:16px;margin-bottom:6px;">Supabase Tempo Real + Offline-First</h3>
@@ -1776,8 +2333,9 @@
           </div>
         </div>
 
+        <!-- Preferências de Uso -->
         <div class="card">
-          <div class="card-label">Preferências de Uso &amp; Segurança</div>
+          <div class="card-label">Preferências de Uso</div>
           <div class="row-between" style="margin-top:6px;">
             <div>
               <div style="font-size:13.5px;font-weight:500;">Segunda confirmação em todos os botões</div>
@@ -1789,6 +2347,7 @@
           </div>
         </div>
 
+        <!-- Portabilidade -->
         <div class="card">
           <div class="card-label">Aplicativo &amp; Portabilidade</div>
           <div class="btn-row">
@@ -1802,7 +2361,7 @@
     }
 
     // =========================================================================
-    // 5. AÇÕES CRUD E MODAIS
+    // 7. AÇÕES CRUD E MODAIS
     // =========================================================================
     async function quickIncrementPage(bookId, delta) {
       const b = state.books.find((x) => x.id === bookId);
@@ -2293,6 +2852,7 @@
       showToast("Dados restaurados.");
     }
 
+    updateLockIndicator();
     ensureGlobalTicker();
     render();
     initSupabase();
