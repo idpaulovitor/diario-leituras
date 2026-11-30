@@ -1,10 +1,15 @@
 const CACHE_NAME = "diario-psicanalise-v9";
+const APP_SHELL = [
+  "./",
+  "./index.html",
+  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+];
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(["./", "./index.html"]))
+      .then((cache) => cache.addAll(APP_SHELL))
       .catch(() => {})
   );
 });
@@ -24,10 +29,18 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     fetch(event.request)
       .then((response) => {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+        if (response && (response.status === 200 || response.type === "opaque")) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+        }
         return response;
       })
-      .catch(() => caches.match(event.request).then((cached) => cached || caches.match("./index.html")))
+      .catch(() =>
+        caches.match(event.request).then((cached) => {
+          if (cached) return cached;
+          if (event.request.mode === "navigate") return caches.match("./index.html");
+          return new Response("", { status: 503, statusText: "Offline" });
+        })
+      )
   );
 });
