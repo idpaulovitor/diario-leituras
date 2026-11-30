@@ -827,11 +827,12 @@
     }
 
     // =========================================================================
-    // 2. CONFIGURAÇÃO SUPABASE & ESTADO LOCAL-FIRST NÃO-DESTRUTIVO
+    // 2. CONFIGURAÇÃO SUPABASE & ESTADO LOCAL-FIRST AUTOMÁTICO E NÃO-DESTRUTIVO
     // =========================================================================
     const DEFAULT_SUPABASE_URL = "https://ntmmptorujihlbutyplx.supabase.co";
     const DEFAULT_SUPABASE_KEY = "sb_publishable_jzVLMun86HOcBMi25ZVNBA_OZYv0qm2";
     const STORAGE_KEY = "diario_psicanalise_state_v2";
+    const PENDING_SYNC_KEY = "diario_psicanalise_pending_sync_v1";
     const TIMERS_STORAGE_KEY = "diario_psicanalise_timers_v1";
     const USER_RECORD_ID = "idpaulovitor_main";
     const EPOCH_DATE = "1970-01-01T00:00:00.000Z";
@@ -871,9 +872,9 @@
       confirmAllButtons: false,
       books: [],
       routines: [
-        { id: "rt-ibrapsi", name: "Estudo IBRAPSI", targetMin: 30, lastMaterial: "Módulo clínico · Escuta e transferência", description: "", lastLocation: "Aula 04" },
-        { id: "rt-abrafp", name: "Estudo ABRAFP", targetMin: 30, lastMaterial: "Seminário teórico · Formação continuada", description: "", lastLocation: "Unidade 02" },
-        { id: "rt-pco", name: "Estudo PCO", targetMin: 60, lastMaterial: "Psicanálise Clínica · AVA PCO", description: "", lastLocation: "Bloco 03" }
+        { id: "rt-ibrapsi", name: "Estudo IBRAPSI", targetMin: 30, lastMaterial: "", description: "", lastLocation: "" },
+        { id: "rt-abrafp", name: "Estudo ABRAFP", targetMin: 30, lastMaterial: "", description: "", lastLocation: "" },
+        { id: "rt-pco", name: "Estudo PCO", targetMin: 60, lastMaterial: "", description: "", lastLocation: "" }
       ],
       adhoc: [],
       notes: [],
@@ -881,6 +882,7 @@
     };
 
     let hasLocalSavedState = false;
+    let pendingSync = localStorage.getItem(PENDING_SYNC_KEY) === "1";
     let state = loadState();
     let currentTab = "hoje";
     let previousTab = "hoje";
@@ -894,7 +896,15 @@
     let supabaseClient = null;
     let realtimeChannel = null;
     let syncTimeout = null;
-    let pendingSync = false;
+    let isPushing = false;
+
+    function setPendingFlag(flag) {
+      pendingSync = Boolean(flag);
+      try {
+        if (pendingSync) localStorage.setItem(PENDING_SYNC_KEY, "1");
+        else localStorage.removeItem(PENDING_SYNC_KEY);
+      } catch (e) {}
+    }
 
     function mergePreservingUserData(defaults, incoming) {
       if (!incoming || typeof incoming !== "object") return structuredClone(defaults);
@@ -937,10 +947,10 @@
       hasLocalSavedState = true;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       if (!skipCloud) {
-        pendingSync = true;
-        updateSyncBadge("pending", "Sincronizando...");
+        setPendingFlag(true);
+        updateSyncBadge("pending", navigator.onLine ? "Sincronizando..." : "Offline · Na fila");
         clearTimeout(syncTimeout);
-        syncTimeout = setTimeout(() => pushToSupabase(), 1100);
+        syncTimeout = setTimeout(() => pushToSupabase(), 400);
       }
     }
 
@@ -960,10 +970,14 @@
       try {
         supabaseClient = window.supabase.createClient(state.supabaseUrl, state.supabaseKey);
         if (navigator.onLine) {
-          pullFromSupabase();
-          setupRealtime();
+          if (pendingSync && hasLocalSavedState && state.updatedAt !== EPOCH_DATE) {
+            pushToSupabase().then(() => setupRealtime());
+          } else {
+            pullFromSupabase();
+            setupRealtime();
+          }
         } else {
-          updateSyncBadge("offline", "Offline · Salvo local");
+          updateSyncBadge("offline", pendingSync ? "Offline · Na fila" : "Offline · Salvo local");
         }
       } catch (e) {
         updateSyncBadge("offline", "Modo Local");
@@ -998,20 +1012,19 @@
           })
           .subscribe();
       } catch (e) {
-        // Fallback silencioso para HTTPS polling
+        // Fallback silencioso para HTTPS
       }
     }
 
     async function pushToSupabase() {
-      if (!state.updatedAt || state.updatedAt === EPOCH_DATE) {
-        return;
-      }
+      if (!state.updatedAt || state.updatedAt === EPOCH_DATE) return;
       if (!navigator.onLine) {
-        pendingSync = true;
+        setPendingFlag(true);
         updateSyncBadge("offline", "Offline · Na fila");
         return;
       }
-      if (!supabaseClient) return;
+      if (!supabaseClient || isPushing) return;
+      isPushing = true;
       try {
         const { error } = await supabaseClient
           .from("reading_diaries")
@@ -1022,13 +1035,17 @@
           }, { onConflict: "user_id" });
 
         if (error) {
-          updateSyncBadge("offline", "Erro sync (" + (error.code || "DB") + ")");
+          setPendingFlag(true);
+          updateSyncBadge("offline", "Pendente (" + (error.code || "DB") + ")");
         } else {
-          pendingSync = false;
+          setPendingFlag(false);
           updateSyncBadge("ok", "Sincronizado");
         }
       } catch (e) {
-        updateSyncBadge("offline", "Offline · Pendente");
+        setPendingFlag(true);
+        updateSyncBadge("offline", "Offline · Na fila");
+      } finally {
+        isPushing = false;
       }
     }
 
@@ -1061,6 +1078,7 @@
           } else if (localTime > remoteTime && hasLocalSavedState && state.updatedAt !== EPOCH_DATE) {
             await pushToSupabase();
           } else {
+            setPendingFlag(false);
             updateSyncBadge("ok", "Sincronizado");
           }
         } else {
@@ -1075,6 +1093,20 @@
       }
     }
 
+    // Retentativa automática em segundo plano se houver alteração pendente na fila
+    setInterval(() => {
+      if (pendingSync && navigator.onLine && supabaseClient && !isPushing) {
+        pushToSupabase();
+      }
+    }, 15000);
+
+    window.addEventListener("pagehide", () => {
+      if (pendingSync && navigator.onLine && supabaseClient) {
+        clearTimeout(syncTimeout);
+        pushToSupabase();
+      }
+    });
+
     window.addEventListener("online", () => {
       showToast("Internet restaurada! Sincronizando backup...");
       if (pendingSync) pushToSupabase();
@@ -1083,7 +1115,7 @@
     });
 
     window.addEventListener("offline", () => {
-      updateSyncBadge("offline", "Sem internet · Salvo local");
+      updateSyncBadge("offline", pendingSync ? "Offline · Na fila" : "Sem internet · Salvo local");
     });
 
     document.addEventListener("visibilitychange", () => {
@@ -1442,7 +1474,7 @@
         spotlightHtml = `
           <section class="card">
             <div class="card-label">${dayObj.name}</div>
-            <p class="book-author">Nenhuma obra vinculada a este dia. Adicione um livro ou alterne para a visão Semanal.</p>
+            <p class="book-author">Nenhuma obra vinculada a este dia. Adicione um livro no botão "+ Adicionar Livro" acima.</p>
           </section>
         `;
       }
@@ -1605,7 +1637,7 @@
             <div class="card">
               <div class="row-between">
                 <span class="badge">${dName}</span>
-                <span class="badge gold clickable" title="Filtrar por este eixo teórico" onclick="toggleAxisFilter('${esc(axisLabel)}')">${esc(axisLabel)}</span>
+                <span class="badge gold clickable" title="Filtrar por este eixo teórico" data-axis="${esc(axisLabel)}" onclick="toggleAxisFilter(this.dataset.axis)">${esc(axisLabel)}</span>
               </div>
               <div class="book-title" style="margin-top:8px;">${esc(b.title)}</div>
               <div class="book-author">${esc(b.author)}${pubText} · Pág. ${b.currentPage} de ${b.totalPages} (${pct}%)</div>
@@ -1619,7 +1651,7 @@
               </div>
             </div>
           `;
-        }).join("") || `<div class="card"><p class="book-author">Nenhum livro encontrado neste filtro.</p></div>`}
+        }).join("") || `<div class="card"><p class="book-author">Nenhum livro cadastrado no acervo ainda. Toque em "+ Novo Livro" para começar.</p></div>`}
       `;
     }
 
@@ -1750,7 +1782,7 @@
           <div class="card-label">Nuvem &amp; Backup Automático</div>
           <h3 style="font-family:var(--font-serif);font-size:16px;margin-bottom:6px;">Supabase Tempo Real + Offline-First</h3>
           <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;">
-            Seus registros são gravados instantaneamente no dispositivo mesmo sem internet e sincronizados automaticamente assim que a conexão volta, preservando seus dados existentes em futuras atualizações.
+            Qualquer alteração feita no aplicativo é salva localmente no instante do clique e enviada automaticamente para a nuvem, sem precisar abrir esta tela. Se estiver sem internet, a fila sincroniza sozinha assim que a conexão voltar.
           </p>
           <div class="field">
             <label>Project URL</label>
