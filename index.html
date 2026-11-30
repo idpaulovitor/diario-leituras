@@ -346,6 +346,51 @@
       color: var(--gold);
     }
 
+    /* Streak & Pulse Strip */
+    .streak-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 11px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .streak-info {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .pulse-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--surface-3);
+      border: 1px solid var(--border-strong);
+    }
+
+    .pulse-dot.active {
+      background: var(--gold);
+      border-color: var(--gold);
+      box-shadow: 0 0 6px rgba(212, 175, 106, 0.45);
+    }
+
+    .pulse-dot.today {
+      outline: 1.5px solid rgba(212, 175, 106, 0.55);
+      outline-offset: 1px;
+    }
+
     /* Spotlight Card */
     .spotlight {
       border-color: var(--gold-border);
@@ -409,6 +454,33 @@
       hyphens: auto;
     }
 
+    /* Sequential Queue Card */
+    .queue-card {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .queue-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .queue-item:first-of-type {
+      border-top: none;
+      padding-top: 4px;
+    }
+
+    .queue-item:last-of-type {
+      padding-bottom: 0;
+    }
+
     .badge {
       display: inline-block;
       font-size: 10.5px;
@@ -431,12 +503,36 @@
       color: var(--success);
     }
 
+    .badge.blue {
+      background: var(--accent-soft);
+      border-color: rgba(91, 155, 213, 0.35);
+      color: #9ec8f0;
+    }
+
     .badge.clickable {
       cursor: pointer;
     }
     .badge.clickable:hover {
       filter: brightness(1.12);
     }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .tag-chip {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(91, 155, 213, 0.3);
+      color: #9ec8f0;
+      cursor: pointer;
+    }
+    .tag-chip:hover { filter: brightness(1.12); }
 
     .progress-bar {
       width: 100%;
@@ -630,7 +726,7 @@
       display: flex;
       gap: 8px;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .filter-select-row select {
       font-size: 12.5px;
@@ -678,7 +774,7 @@
   <div class="container">
     <header class="topbar">
       <div class="topbar-meta">
-        <span>Ψ · CLÍNICA &amp; FORMAÇÃO</span>
+        <span>Ψ · CLÍNICA & FORMAÇÃO</span>
         <div class="topbar-right-meta">
           <span id="sync-status" class="sync-badge"><span class="sync-dot"></span><span id="sync-label">Conectando...</span></span>
           <button id="settings-btn" class="settings-trigger" data-tab="ajustes" onclick="toggleSettingsTab()" title="Ajustes, Sincronização e Backup" aria-label="Ajustes">⚙</button>
@@ -743,7 +839,7 @@
   <div id="zen-overlay" class="zen-overlay">
     <div class="row-between">
       <div>
-        <div class="card-label" style="color:var(--gold);">Modo Foco · Escuta &amp; Leitura</div>
+        <div class="card-label" style="color:var(--gold);">Modo Foco · Escuta & Leitura</div>
         <div id="zen-title" class="book-title"></div>
       </div>
       <button class="sm" onclick="closeZen()">Sair (Esc)</button>
@@ -827,7 +923,7 @@
     }
 
     // =========================================================================
-    // 2. CONFIGURAÇÃO SUPABASE & ESTADO LOCAL-FIRST AUTOMÁTICO E NÃO-DESTRUTIVO
+    // 2. CONFIGURAÇÃO SUPABASE & MESCLAGEM AUTOMÁTICA NÃO-DESTRUTIVA
     // =========================================================================
     const DEFAULT_SUPABASE_URL = "https://ntmmptorujihlbutyplx.supabase.co";
     const DEFAULT_SUPABASE_KEY = "sb_publishable_jzVLMun86HOcBMi25ZVNBA_OZYv0qm2";
@@ -870,11 +966,12 @@
       supabaseUrl: DEFAULT_SUPABASE_URL,
       supabaseKey: DEFAULT_SUPABASE_KEY,
       confirmAllButtons: false,
+      deletedIds: {},
       books: [],
       routines: [
-        { id: "rt-ibrapsi", name: "Estudo IBRAPSI", targetMin: 30, lastMaterial: "", description: "", lastLocation: "" },
-        { id: "rt-abrafp", name: "Estudo ABRAFP", targetMin: 30, lastMaterial: "", description: "", lastLocation: "" },
-        { id: "rt-pco", name: "Estudo PCO", targetMin: 60, lastMaterial: "", description: "", lastLocation: "" }
+        { id: "rt-ibrapsi", name: "Estudo IBRAPSI", targetMin: 30, lastMaterial: "", description: "", lastLocation: "", updatedAt: EPOCH_DATE },
+        { id: "rt-abrafp", name: "Estudo ABRAFP", targetMin: 30, lastMaterial: "", description: "", lastLocation: "", updatedAt: EPOCH_DATE },
+        { id: "rt-pco", name: "Estudo PCO", targetMin: 60, lastMaterial: "", description: "", lastLocation: "", updatedAt: EPOCH_DATE }
       ],
       adhoc: [],
       notes: [],
@@ -890,6 +987,8 @@
     let viewMode = "dia";
     let acervoFilterDay = "all";
     let acervoFilterAxis = "all";
+    let fichaFilterBookId = "all";
+    let fichaFilterTag = "all";
     let timers = loadTimers();
     let globalTicker = null;
     let zenContext = null;
@@ -906,23 +1005,243 @@
       } catch (e) {}
     }
 
-    function mergePreservingUserData(defaults, incoming) {
-      if (!incoming || typeof incoming !== "object") return structuredClone(defaults);
-      const base = structuredClone(defaults);
+    function toTs(iso) {
+      if (!iso) return 0;
+      const t = new Date(iso).getTime();
+      return Number.isNaN(t) ? 0 : t;
+    }
+
+    function normKey(str) {
+      return String(str || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function parseTags(raw) {
+      if (Array.isArray(raw)) {
+        return Array.from(new Set(raw.map((t) => String(t).replace(/^#+/, "").trim().toLowerCase()).filter(Boolean)));
+      }
+      if (!raw) return [];
+      return Array.from(new Set(
+        String(raw)
+          .split(/[,;#\n]+/)
+          .map((t) => t.trim().toLowerCase())
+          .filter(Boolean)
+      ));
+    }
+
+    function markDeleted(id) {
+      if (!id) return;
+      if (!state.deletedIds || typeof state.deletedIds !== "object") state.deletedIds = {};
+      state.deletedIds[id] = new Date().toISOString();
+    }
+
+    function pruneDeletedIds(map) {
+      const out = {};
+      const cutoff = Date.now() - 45 * 24 * 60 * 60 * 1000;
+      Object.entries(map || {}).forEach(([id, ts]) => {
+        if (toTs(ts) > cutoff) out[id] = ts;
+      });
+      return out;
+    }
+
+    function smartMergeStates(localRaw, incomingRaw) {
+      const base = structuredClone(DEFAULT_STATE);
+      const a = localRaw && typeof localRaw === "object" ? localRaw : base;
+      const b = incomingRaw && typeof incomingRaw === "object" ? incomingRaw : base;
+
+      // 1. Mescla mapa de exclusões intencionais
+      const mergedDeleted = pruneDeletedIds({ ...(a.deletedIds || {}), ...(b.deletedIds || {}) });
+      Object.keys(mergedDeleted).forEach((id) => {
+        const tA = toTs(a.deletedIds?.[id]);
+        const tB = toTs(b.deletedIds?.[id]);
+        mergedDeleted[id] = new Date(Math.max(tA, tB)).toISOString();
+      });
+
+      const isDeletedAfter = (id, itemUpdatedAt) => {
+        const delTs = toTs(mergedDeleted[id]);
+        if (!delTs) return false;
+        return delTs > toTs(itemUpdatedAt);
+      };
+
+      // 2. Mescla de Livros (atualiza progresso para o maior avanço e preserva livros novos)
+      const bookMap = new Map();
+      const bookTitleToKey = new Map();
+      const allBooks = [...(Array.isArray(a.books) ? a.books : []), ...(Array.isArray(b.books) ? b.books : [])];
+
+      allBooks.forEach((item, idx) => {
+        if (!item || !item.title) return;
+        const idKey = item.id ? `id:${item.id}` : "";
+        const titleKey = `title:${normKey(item.title)}::${normKey(item.author)}`;
+        const resolvedKey = (idKey && bookMap.has(idKey))
+          ? idKey
+          : (bookTitleToKey.has(titleKey) ? bookTitleToKey.get(titleKey) : (idKey || titleKey));
+
+        if (!bookMap.has(resolvedKey)) {
+          bookMap.set(resolvedKey, {
+            order: idx,
+            ...structuredClone(item),
+            updatedAt: item.updatedAt || EPOCH_DATE
+          });
+          if (titleKey) bookTitleToKey.set(titleKey, resolvedKey);
+        } else {
+          const prev = bookMap.get(resolvedKey);
+          const tPrev = toTs(prev.updatedAt);
+          const tCurr = toTs(item.updatedAt);
+          const newer = tCurr >= tPrev ? item : prev;
+          const older = tCurr >= tPrev ? prev : item;
+
+          const prevPage = Number(prev.currentPage) || 0;
+          const currPage = Number(item.currentPage) || 0;
+          const totalP = Math.max(1, Number(newer.totalPages) || Number(older.totalPages) || 100);
+
+          let mergedPage = Math.max(prevPage, currPage);
+          if (newer.manualPageResetAt && toTs(newer.manualPageResetAt) > toTs(older.updatedAt)) {
+            mergedPage = currPage;
+          }
+          mergedPage = Math.min(totalP, Math.max(0, mergedPage));
+
+          let mergedCompleted = Boolean(prev.completed || item.completed || mergedPage >= totalP);
+          if (newer.reopenedAt && toTs(newer.reopenedAt) > Math.max(toTs(older.completedAt), toTs(newer.completedAt))) {
+            mergedCompleted = mergedPage >= totalP;
+          }
+
+          bookMap.set(resolvedKey, {
+            ...older,
+            ...newer,
+            id: prev.id || item.id,
+            title: newer.title || older.title,
+            author: newer.author || older.author || "Autor",
+            publisher: newer.publisher || older.publisher || "",
+            axis: newer.axis || older.axis || "Psicanálise",
+            day: typeof newer.day === "number" ? newer.day : (typeof older.day === "number" ? older.day : 1),
+            totalPages: totalP,
+            currentPage: mergedPage,
+            dailyGoal: Math.max(1, Number(newer.dailyGoal) || Number(older.dailyGoal) || 10),
+            lastNote: (newer.lastNote && newer.lastNote.trim()) ? newer.lastNote : (older.lastNote || ""),
+            order: typeof newer.order === "number" ? newer.order : (typeof older.order === "number" ? older.order : idx),
+            completed: mergedCompleted,
+            updatedAt: new Date(Math.max(tPrev, tCurr)).toISOString()
+          });
+        }
+      });
+
+      const mergedBooks = Array.from(bookMap.values()).filter((bk) => !isDeletedAfter(bk.id, bk.updatedAt));
+
+      // 3. Mescla de Formação Continuada / Rotinas (atualiza andamento e soma novas frentes)
+      const routineMap = new Map();
+      const routineNameToKey = new Map();
+      const sourceRoutinesA = Array.isArray(a.routines) ? a.routines : base.routines;
+      const sourceRoutinesB = Array.isArray(b.routines) ? b.routines : [];
+      [...sourceRoutinesA, ...sourceRoutinesB].forEach((item) => {
+        if (!item || !item.name) return;
+        const idKey = item.id ? `id:${item.id}` : "";
+        const nameKey = `name:${normKey(item.name)}`;
+        const resolvedKey = (idKey && routineMap.has(idKey))
+          ? idKey
+          : (routineNameToKey.has(nameKey) ? routineNameToKey.get(nameKey) : (idKey || nameKey));
+
+        if (!routineMap.has(resolvedKey)) {
+          routineMap.set(resolvedKey, {
+            ...structuredClone(item),
+            updatedAt: item.updatedAt || EPOCH_DATE
+          });
+          routineNameToKey.set(nameKey, resolvedKey);
+        } else {
+          const prev = routineMap.get(resolvedKey);
+          const tPrev = toTs(prev.updatedAt);
+          const tCurr = toTs(item.updatedAt);
+          const newer = tCurr >= tPrev ? item : prev;
+          const older = tCurr >= tPrev ? prev : item;
+
+          routineMap.set(resolvedKey, {
+            ...older,
+            ...newer,
+            id: prev.id || item.id,
+            name: newer.name || older.name,
+            targetMin: Math.max(5, Number(newer.targetMin) || Number(older.targetMin) || 30),
+            lastMaterial: (newer.lastMaterial && newer.lastMaterial.trim()) ? newer.lastMaterial : (older.lastMaterial || ""),
+            lastLocation: (newer.lastLocation && newer.lastLocation.trim()) ? newer.lastLocation : (older.lastLocation || ""),
+            description: (newer.description && newer.description.trim()) ? newer.description : (older.description || ""),
+            updatedAt: new Date(Math.max(tPrev, tCurr)).toISOString()
+          });
+        }
+      });
+
+      const mergedRoutines = Array.from(routineMap.values()).filter((rt) => !isDeletedAfter(rt.id, rt.updatedAt));
+
+      // 4. Mescla de Sessões (união cronológica sem duplicatas)
+      const sessionMap = new Map();
+      const completedAdhocIds = new Set();
+      [...(Array.isArray(a.sessions) ? a.sessions : []), ...(Array.isArray(b.sessions) ? b.sessions : [])].forEach((s) => {
+        if (!s || !s.id) return;
+        if (s.adhocId) completedAdhocIds.add(s.adhocId);
+        if (!sessionMap.has(s.id)) sessionMap.set(s.id, structuredClone(s));
+      });
+      const mergedSessions = Array.from(sessionMap.values()).sort((x, y) => toTs(x.date) - toTs(y.date));
+
+      // 5. Mescla de Rotinas Avulsas
+      const adhocMap = new Map();
+      [...(Array.isArray(a.adhoc) ? a.adhoc : []), ...(Array.isArray(b.adhoc) ? b.adhoc : [])].forEach((ad) => {
+        if (!ad || !ad.id) return;
+        if (completedAdhocIds.has(ad.id)) return;
+        if (!adhocMap.has(ad.id)) {
+          adhocMap.set(ad.id, { ...structuredClone(ad), updatedAt: ad.updatedAt || EPOCH_DATE });
+        } else {
+          const prev = adhocMap.get(ad.id);
+          if (toTs(ad.updatedAt) >= toTs(prev.updatedAt)) adhocMap.set(ad.id, structuredClone(ad));
+        }
+      });
+      const mergedAdhoc = Array.from(adhocMap.values()).filter((ad) => !isDeletedAfter(ad.id, ad.updatedAt));
+
+      // 6. Mescla de Fichas e Conceitos
+      const noteMap = new Map();
+      [...(Array.isArray(a.notes) ? a.notes : []), ...(Array.isArray(b.notes) ? b.notes : [])].forEach((nt) => {
+        if (!nt || !nt.id) return;
+        const normalizedTags = parseTags(nt.tags);
+        if (!noteMap.has(nt.id)) {
+          noteMap.set(nt.id, {
+            ...structuredClone(nt),
+            tags: normalizedTags,
+            updatedAt: nt.updatedAt || EPOCH_DATE
+          });
+        } else {
+          const prev = noteMap.get(nt.id);
+          const tPrev = toTs(prev.updatedAt);
+          const tCurr = toTs(nt.updatedAt);
+          const newer = tCurr >= tPrev ? nt : prev;
+          const older = tCurr >= tPrev ? prev : nt;
+          const unionTags = Array.from(new Set([...parseTags(prev.tags), ...normalizedTags]));
+          noteMap.set(nt.id, {
+            ...older,
+            ...newer,
+            bookId: newer.bookId || older.bookId || "",
+            tags: unionTags,
+            updatedAt: new Date(Math.max(tPrev, tCurr)).toISOString()
+          });
+        }
+      });
+      const mergedNotes = Array.from(noteMap.values()).filter((nt) => !isDeletedAfter(nt.id, nt.updatedAt));
+
+      const maxUpdated = Math.max(toTs(a.updatedAt), toTs(b.updatedAt));
+
       return {
         ...base,
-        ...incoming,
-        supabaseUrl: incoming.supabaseUrl || base.supabaseUrl,
-        supabaseKey: incoming.supabaseKey || base.supabaseKey,
-        confirmAllButtons: typeof incoming.confirmAllButtons === "boolean"
-          ? incoming.confirmAllButtons
-          : base.confirmAllButtons,
-        books: Array.isArray(incoming.books) ? incoming.books : base.books,
-        routines: Array.isArray(incoming.routines) ? incoming.routines : base.routines,
-        adhoc: Array.isArray(incoming.adhoc) ? incoming.adhoc : base.adhoc,
-        notes: Array.isArray(incoming.notes) ? incoming.notes : base.notes,
-        sessions: Array.isArray(incoming.sessions) ? incoming.sessions : base.sessions,
-        updatedAt: incoming.updatedAt || base.updatedAt
+        supabaseUrl: b.supabaseUrl || a.supabaseUrl || base.supabaseUrl,
+        supabaseKey: b.supabaseKey || a.supabaseKey || base.supabaseKey,
+        confirmAllButtons: typeof b.confirmAllButtons === "boolean"
+          ? b.confirmAllButtons
+          : (typeof a.confirmAllButtons === "boolean" ? a.confirmAllButtons : base.confirmAllButtons),
+        deletedIds: mergedDeleted,
+        books: mergedBooks,
+        routines: mergedRoutines,
+        adhoc: mergedAdhoc,
+        notes: mergedNotes,
+        sessions: mergedSessions,
+        updatedAt: maxUpdated > 0 ? new Date(maxUpdated).toISOString() : EPOCH_DATE
       };
     }
 
@@ -935,7 +1254,7 @@
         }
         const parsed = JSON.parse(raw);
         hasLocalSavedState = Boolean(parsed && typeof parsed === "object");
-        return mergePreservingUserData(DEFAULT_STATE, parsed);
+        return smartMergeStates(DEFAULT_STATE, parsed);
       } catch (e) {
         hasLocalSavedState = false;
         return structuredClone(DEFAULT_STATE);
@@ -950,7 +1269,7 @@
         setPendingFlag(true);
         updateSyncBadge("pending", navigator.onLine ? "Sincronizando..." : "Offline · Na fila");
         clearTimeout(syncTimeout);
-        syncTimeout = setTimeout(() => pushToSupabase(), 400);
+        syncTimeout = setTimeout(() => pushToSupabase(), 450);
       }
     }
 
@@ -970,12 +1289,7 @@
       try {
         supabaseClient = window.supabase.createClient(state.supabaseUrl, state.supabaseKey);
         if (navigator.onLine) {
-          if (pendingSync && hasLocalSavedState && state.updatedAt !== EPOCH_DATE) {
-            pushToSupabase().then(() => setupRealtime());
-          } else {
-            pullFromSupabase();
-            setupRealtime();
-          }
+          pullFromSupabase().then(() => setupRealtime());
         } else {
           updateSyncBadge("offline", pendingSync ? "Offline · Na fila" : "Offline · Salvo local");
         }
@@ -999,21 +1313,21 @@
           }, (payload) => {
             const remote = payload.new;
             if (!remote || !remote.payload) return;
-            const remoteTime = new Date(remote.updated_at || remote.payload.updatedAt || 0).getTime();
-            const localTime = new Date(state.updatedAt || 0).getTime();
-            if (remoteTime > localTime + 800 && !pendingSync) {
-              state = mergePreservingUserData(DEFAULT_STATE, remote.payload);
-              state.updatedAt = remote.updated_at || remote.payload.updatedAt || state.updatedAt;
+            const beforeStr = JSON.stringify(state);
+            const merged = smartMergeStates(state, {
+              ...remote.payload,
+              updatedAt: remote.updated_at || remote.payload.updatedAt
+            });
+            if (JSON.stringify(merged) !== beforeStr) {
+              state = merged;
               localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
               hasLocalSavedState = true;
               render();
-              updateSyncBadge("ok", "Sincronizado");
             }
+            if (!pendingSync) updateSyncBadge("ok", "Sincronizado");
           })
           .subscribe();
-      } catch (e) {
-        // Fallback silencioso para HTTPS
-      }
+      } catch (e) {}
     }
 
     async function pushToSupabase() {
@@ -1026,6 +1340,26 @@
       if (!supabaseClient || isPushing) return;
       isPushing = true;
       try {
+        // Antes de gravar na nuvem, lê o registro remoto atual para mesclar sem sobrescrever alterações de outros aparelhos
+        const { data: remoteRow } = await supabaseClient
+          .from("reading_diaries")
+          .select("payload, updated_at")
+          .eq("user_id", USER_RECORD_ID)
+          .maybeSingle();
+
+        if (remoteRow && remoteRow.payload) {
+          const beforeStr = JSON.stringify(state);
+          const merged = smartMergeStates(state, {
+            ...remoteRow.payload,
+            updatedAt: remoteRow.updated_at || remoteRow.payload.updatedAt
+          });
+          if (JSON.stringify(merged) !== beforeStr) {
+            state = merged;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            render();
+          }
+        }
+
         const { error } = await supabaseClient
           .from("reading_diaries")
           .upsert({
@@ -1063,19 +1397,23 @@
           return;
         }
         if (data && data.payload) {
-          const remoteTime = new Date(data.updated_at || data.payload.updatedAt || 0).getTime();
-          const localTime = new Date(state.updatedAt || 0).getTime();
+          const remoteTime = toTs(data.updated_at || data.payload.updatedAt);
+          const localTime = toTs(state.updatedAt);
 
-          if (!hasLocalSavedState || remoteTime > localTime) {
-            if (!pendingSync) {
-              state = mergePreservingUserData(DEFAULT_STATE, data.payload);
-              state.updatedAt = data.updated_at || data.payload.updatedAt || state.updatedAt;
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-              hasLocalSavedState = true;
-              render();
-              updateSyncBadge("ok", "Sincronizado");
-            }
-          } else if (localTime > remoteTime && hasLocalSavedState && state.updatedAt !== EPOCH_DATE) {
+          const beforeStr = JSON.stringify(state);
+          const merged = smartMergeStates(state, {
+            ...data.payload,
+            updatedAt: data.updated_at || data.payload.updatedAt
+          });
+
+          if (JSON.stringify(merged) !== beforeStr) {
+            state = merged;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            hasLocalSavedState = true;
+            render();
+          }
+
+          if (pendingSync || localTime > remoteTime) {
             await pushToSupabase();
           } else {
             setPendingFlag(false);
@@ -1093,7 +1431,6 @@
       }
     }
 
-    // Retentativa automática em segundo plano se houver alteração pendente na fila
     setInterval(() => {
       if (pendingSync && navigator.onLine && supabaseClient && !isPushing) {
         pushToSupabase();
@@ -1108,9 +1445,8 @@
     });
 
     window.addEventListener("online", () => {
-      showToast("Internet restaurada! Sincronizando backup...");
-      if (pendingSync) pushToSupabase();
-      else pullFromSupabase();
+      showToast("Internet restaurada! Mesclando e sincronizando backup...");
+      pullFromSupabase();
       setupRealtime();
     });
 
@@ -1122,22 +1458,21 @@
       if (!document.hidden) {
         refreshVisibleTimers();
         if (navigator.onLine) {
-          if (pendingSync) pushToSupabase();
-          else pullFromSupabase();
+          pullFromSupabase();
         }
       }
     });
 
     // =========================================================================
-    // 3. UTILITÁRIOS, DATA LOCAL, CRONÔMETRO PRECISO E CONFIRMAÇÃO
+    // 3. UTILITÁRIOS, FILA SEQUENCIAL, CONSTÂNCIA E CRONÔMETRO
     // =========================================================================
     function esc(str) {
       return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """)
+        .replace(/'/g, "'");
     }
 
     function getAllAvailableAxes() {
@@ -1146,6 +1481,52 @@
         if (b.axis && b.axis.trim()) set.add(b.axis.trim());
       });
       return Array.from(set);
+    }
+
+    function getAllUsedTags() {
+      const counts = new Map();
+      state.notes.forEach((n) => {
+        parseTags(n.tags).forEach((tag) => {
+          counts.set(tag, (counts.get(tag) || 0) + 1);
+        });
+      });
+      return Array.from(counts.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    }
+
+    function getDayQueue(dayKey) {
+      return state.books
+        .filter((b) => !b.completed && Number(b.day) === Number(dayKey))
+        .sort((a, b) => (Number(a.order) ?? 999999) - (Number(b.order) ?? 999999));
+    }
+
+    function getBookQueuePosition(book) {
+      if (!book || book.completed) return null;
+      const queue = getDayQueue(book.day);
+      const idx = queue.findIndex((x) => x.id === book.id);
+      return idx >= 0 ? { index: idx, total: queue.length } : null;
+    }
+
+    function moveBookInDayQueue(bookId, direction) {
+      const target = state.books.find((x) => x.id === bookId);
+      if (!target || target.completed) return;
+      const queue = getDayQueue(target.day);
+      const idx = queue.findIndex((x) => x.id === bookId);
+      const swapIdx = idx + direction;
+      if (idx < 0 || swapIdx < 0 || swapIdx >= queue.length) return;
+
+      const reordered = [...queue];
+      const [moved] = reordered.splice(idx, 1);
+      reordered.splice(swapIdx, 0, moved);
+
+      const nowIso = new Date().toISOString();
+      reordered.forEach((bk, i) => {
+        bk.order = i;
+        bk.updatedAt = nowIso;
+      });
+
+      saveState();
+      render();
+      showToast(swapIdx === 0 ? `"${moved.title}" agora é a leitura ativa do dia.` : `Ordem da fila atualizada (${swapIdx + 1}º lugar).`);
     }
 
     function getLocalDateKey(dateObj = new Date()) {
@@ -1161,6 +1542,77 @@
       const parsed = new Date(session.date);
       if (Number.isNaN(parsed.getTime())) return String(session.date).slice(0, 10);
       return getLocalDateKey(parsed);
+    }
+
+    function getStreakStats() {
+      const sessionDays = new Set();
+      state.sessions.forEach((s) => {
+        const key = getSessionLocalDay(s);
+        if (key) sessionDays.add(key);
+      });
+
+      const today = new Date();
+      today.setHours(12, 0, 0, 0);
+      const todayKey = getLocalDateKey(today);
+
+      const yesterday = new Date(today);
+      yesterday.setDate(yesterday.getDate() - 1);
+      const yesterdayKey = getLocalDateKey(yesterday);
+
+      let currentStreak = 0;
+      let cursor = null;
+      if (sessionDays.has(todayKey)) cursor = new Date(today);
+      else if (sessionDays.has(yesterdayKey)) cursor = new Date(yesterday);
+
+      while (cursor && sessionDays.has(getLocalDateKey(cursor))) {
+        currentStreak++;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+
+      const sortedKeys = Array.from(sessionDays).sort();
+      let bestStreak = 0;
+      let run = 0;
+      let prevTime = null;
+      sortedKeys.forEach((k) => {
+        const [yy, mm, dd] = k.split("-").map(Number);
+        const dt = new Date(yy, (mm || 1) - 1, dd || 1, 12, 0, 0).getTime();
+        if (prevTime !== null && Math.round((dt - prevTime) / 86400000) === 1) {
+          run++;
+        } else {
+          run = 1;
+        }
+        if (run > bestStreak) bestStreak = run;
+        prevTime = dt;
+      });
+
+      const shortDayLetters = ["D", "S", "T", "Q", "Q", "S", "S"];
+      const last7 = Array.from({ length: 7 }, (_, i) => {
+        const d = new Date(today);
+        d.setDate(d.getDate() - (6 - i));
+        const key = getLocalDateKey(d);
+        return {
+          key,
+          letter: shortDayLetters[d.getDay()],
+          active: sessionDays.has(key),
+          isToday: key === todayKey
+        };
+      });
+
+      let activeDays28 = 0;
+      for (let i = 0; i < 28; i++) {
+        const d = new Date(today);
+        d.setDate(d.getDate() - i);
+        if (sessionDays.has(getLocalDateKey(d))) activeDays28++;
+      }
+
+      return {
+        currentStreak,
+        bestStreak,
+        studiedToday: sessionDays.has(todayKey),
+        last7,
+        activeDays28,
+        presencePct28: Math.round((activeDays28 / 28) * 100)
+      };
     }
 
     let confirmResolver = null;
@@ -1193,7 +1645,7 @@
       t.textContent = msg;
       t.classList.add("show");
       clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.remove("show"), 2800);
+      t._timer = setTimeout(() => t.classList.remove("show"), 3000);
     }
 
     function closeModal(id) {
@@ -1403,18 +1855,14 @@
       const todayIdx = new Date().getDay();
       const dayObj = DAYS.find((d) => d.key === selectedDay) || DAYS[0];
       const activeBooks = state.books.filter((b) => !b.completed);
-      const dayBooks = viewMode === "semana"
-        ? activeBooks
-        : activeBooks.filter((b) => Number(b.day) === Number(selectedDay));
-
-      const spotlightBook = dayBooks[0];
+      const streak = getStreakStats();
 
       const totalTargetMin = state.routines.reduce((acc, r) => acc + (Number(r.targetMin) || 0), 0);
       const totalStudiedMin = state.routines.reduce((acc, r) => acc + getRoutineMinutesToday(r.id), 0);
       const pagesToday = getPagesReadToday();
 
       const daysBar = DAYS.map((d) => {
-        const count = activeBooks.filter((b) => Number(b.day) === d.key).length;
+        const count = getDayQueue(d.key).length;
         const isSel = d.key === selectedDay && viewMode === "dia";
         const isToday = d.key === todayIdx;
         return `
@@ -1425,78 +1873,123 @@
         `;
       }).join("");
 
-      let spotlightHtml = "";
-      if (spotlightBook) {
-        const pct = Math.min(100, Math.round((spotlightBook.currentPage / Math.max(1, spotlightBook.totalPages)) * 100));
-        const circ = 2 * Math.PI * 27;
-        const offset = circ - (pct / 100) * circ;
-        const remPages = Math.max(0, spotlightBook.totalPages - spotlightBook.currentPage);
-        const remSessions = Math.ceil(remPages / Math.max(1, spotlightBook.dailyGoal || 10));
-        const elapsed = getElapsedSeconds(spotlightBook.id);
-        const isRunning = Boolean(timers[spotlightBook.id]?.running);
-        const pubText = spotlightBook.publisher ? ` · ${esc(spotlightBook.publisher)}` : "";
+      const pulseDotsHtml = streak.last7.map((p) =>
+        `<span class="pulse-dot ${p.active ? "active" : ""} ${p.isToday ? "today" : ""}" title="${p.letter}: ${p.active ? "Estudado" : "Sem registro"}"></span>`
+      ).join("");
 
-        spotlightHtml = `
-          <section class="card spotlight">
-            <div class="row-between">
-              <span class="card-label" style="color:var(--gold);">Leitura do Dia · ${dayObj.name}</span>
-              <span class="badge gold">${esc(spotlightBook.axis || "Psicanálise")}</span>
-            </div>
-            <div class="spotlight-body">
-              <div class="ring-wrap">
-                <svg viewBox="0 0 66 66">
-                  <circle class="ring-bg" cx="33" cy="33" r="27"></circle>
-                  <circle class="ring-fg" cx="33" cy="33" r="27" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"></circle>
-                </svg>
-                <div class="ring-text">${pct}%</div>
+      const streakLabel = streak.currentStreak > 0
+        ? `${streak.currentStreak} ${streak.currentStreak === 1 ? "dia seguido" : "dias seguidos"}`
+        : "Inicie sua sequência hoje";
+
+      let readingSectionHtml = "";
+
+      if (viewMode === "dia") {
+        const dayQueue = getDayQueue(selectedDay);
+        const spotlightBook = dayQueue[0];
+        const queuedBooks = dayQueue.slice(1);
+
+        if (spotlightBook) {
+          const pct = Math.min(100, Math.round((spotlightBook.currentPage / Math.max(1, spotlightBook.totalPages)) * 100));
+          const circ = 2 * Math.PI * 27;
+          const offset = circ - (pct / 100) * circ;
+          const remPages = Math.max(0, spotlightBook.totalPages - spotlightBook.currentPage);
+          const remSessions = Math.ceil(remPages / Math.max(1, spotlightBook.dailyGoal || 10));
+          const elapsed = getElapsedSeconds(spotlightBook.id);
+          const isRunning = Boolean(timers[spotlightBook.id]?.running);
+          const pubText = spotlightBook.publisher ? ` · ${esc(spotlightBook.publisher)}` : "";
+
+          readingSectionHtml = `
+            <section class="card spotlight">
+              <div class="row-between">
+                <span class="card-label" style="color:var(--gold);">Leitura do Dia · ${dayObj.name}${queuedBooks.length ? ` · 1 de ${dayQueue.length}` : ""}</span>
+                <span class="badge gold">${esc(spotlightBook.axis || "Psicanálise")}</span>
               </div>
-              <div style="flex:1;min-width:0;">
-                <div class="book-title">${esc(spotlightBook.title)}</div>
-                <div class="book-author">${esc(spotlightBook.author)}${pubText} · Pág. ${spotlightBook.currentPage} de ${spotlightBook.totalPages}</div>
-                <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">
-                  Meta diária: ${spotlightBook.dailyGoal} págs · ~${remSessions} sessões restantes
+              <div class="spotlight-body">
+                <div class="ring-wrap">
+                  <svg viewBox="0 0 66 66">
+                    <circle class="ring-bg" cx="33" cy="33" r="27"></circle>
+                    <circle class="ring-fg" cx="33" cy="33" r="27" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"></circle>
+                  </svg>
+                  <div class="ring-text">${pct}%</div>
+                </div>
+                <div style="flex:1;min-width:0;">
+                  <div class="book-title">${esc(spotlightBook.title)}</div>
+                  <div class="book-author">${esc(spotlightBook.author)}${pubText} · Pág. ${spotlightBook.currentPage} de ${spotlightBook.totalPages}</div>
+                  <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">
+                    Meta diária: ${spotlightBook.dailyGoal} págs · ~${remSessions} sessões restantes
+                  </div>
                 </div>
               </div>
-            </div>
-            ${spotlightBook.lastNote ? `<div class="bookmark-callout"><strong style="color:var(--gold);">Continuar de onde parei:</strong> ${esc(spotlightBook.lastNote)}</div>` : ""}
-            <div class="btn-row">
-              <button class="gold" onclick="toggleTimer('${spotlightBook.id}')">
-                ${isRunning ? "Pausar" : "Iniciar"} (<span id="timer-${spotlightBook.id}">${formatTime(elapsed)}</span>)
-              </button>
-              ${elapsed > 0 ? `<button class="xs ghost" title="Zerar cronômetro" onclick="resetTimer('${spotlightBook.id}')">↺</button>` : ""}
-              <button onclick="openZen('${spotlightBook.id}')">Modo Foco</button>
-              <button class="xs" title="Avançar +1 página" onclick="quickIncrementPage('${spotlightBook.id}', 1)">+1 pág</button>
-              <button class="solid" onclick="openLogBookModal('${spotlightBook.id}')">Registrar Páginas</button>
-            </div>
-          </section>
-        `;
+              ${spotlightBook.lastNote ? `<div class="bookmark-callout"><strong style="color:var(--gold);">Continuar de onde parei:</strong> ${esc(spotlightBook.lastNote)}</div>` : ""}
+              <div class="btn-row">
+                <button class="gold" onclick="toggleTimer('${spotlightBook.id}')">
+                  ${isRunning ? "Pausar" : "Iniciar"} (<span id="timer-${spotlightBook.id}">${formatTime(elapsed)}</span>)
+                </button>
+                ${elapsed > 0 ? `<button class="xs ghost" title="Zerar cronômetro" onclick="resetTimer('${spotlightBook.id}')">↺</button>` : ""}
+                <button onclick="openZen('${spotlightBook.id}')">Modo Foco</button>
+                <button class="xs" title="Avançar +1 página" onclick="quickIncrementPage('${spotlightBook.id}', 1)">+1 pág</button>
+                <button class="solid" onclick="openLogBookModal('${spotlightBook.id}')">Registrar Páginas</button>
+              </div>
+            </section>
+          `;
+
+          if (queuedBooks.length > 0) {
+            readingSectionHtml += `
+              <section class="queue-card">
+                <div class="row-between" style="margin-bottom:4px;">
+                  <span class="card-label" style="margin:0;">Próximas na fila de ${dayObj.short} (${queuedBooks.length})</span>
+                  <button class="xs ghost" onclick="acervoFilterDay=${selectedDay};switchTab('acervo')">Gerenciar fila</button>
+                </div>
+                ${queuedBooks.map((qb, i) => `
+                  <div class="queue-item">
+                    <div style="min-width:0;flex:1;">
+                      <div style="font-size:13.5px;font-weight:500;color:#dbe4f3;">${esc(qb.title)}</div>
+                      <div style="font-size:11.5px;color:var(--text-muted);">${esc(qb.author)} · ${qb.totalPages} págs</div>
+                    </div>
+                    <span class="badge">${i + 2}º na fila</span>
+                  </div>
+                `).join("")}
+              </section>
+            `;
+          }
+        } else {
+          readingSectionHtml = `
+            <section class="card">
+              <div class="card-label">${dayObj.name}</div>
+              <p class="book-author">Nenhuma obra vinculada a este dia. Adicione um livro no botão "+ Adicionar Livro" acima.</p>
+            </section>
+          `;
+        }
       } else {
-        spotlightHtml = `
+        // Visão Semanal: mostra a obra ativa (1ª da fila) de cada dia da semana
+        const weeklyActive = DAYS.map((d) => ({ day: d, queue: getDayQueue(d.key) })).filter((g) => g.queue.length > 0);
+        readingSectionHtml = weeklyActive.map(({ day, queue }) => {
+          const b = queue[0];
+          const pct = Math.min(100, Math.round((b.currentPage / Math.max(1, b.totalPages)) * 100));
+          const pubText = b.publisher ? ` · ${esc(b.publisher)}` : "";
+          return `
+            <div class="card">
+              <div class="row-between">
+                <div style="min-width:0;flex:1;">
+                  <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+                    <span class="badge gold">${day.short}</span>
+                    ${queue.length > 1 ? `<span class="badge">+${queue.length - 1} na fila</span>` : ""}
+                  </div>
+                  <div class="book-title" style="font-size:15px;">${esc(b.title)}</div>
+                  <div class="book-author">${esc(b.author)}${pubText} · Pág. ${b.currentPage}/${b.totalPages} (${pct}%)</div>
+                </div>
+                <button class="sm gold" onclick="openLogBookModal('${b.id}')">+ Páginas</button>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+            </div>
+          `;
+        }).join("") || `
           <section class="card">
-            <div class="card-label">${dayObj.name}</div>
-            <p class="book-author">Nenhuma obra vinculada a este dia. Adicione um livro no botão "+ Adicionar Livro" acima.</p>
+            <div class="card-label">Visão Semanal</div>
+            <p class="book-author">Nenhuma obra cadastrada na semana ainda.</p>
           </section>
         `;
       }
-
-      const secondaryBooks = dayBooks.slice(1);
-      const otherBooksHtml = secondaryBooks.map((b) => {
-        const pct = Math.min(100, Math.round((b.currentPage / Math.max(1, b.totalPages)) * 100));
-        const dName = DAYS.find((d) => d.key === Number(b.day))?.short || "";
-        const pubText = b.publisher ? ` · ${esc(b.publisher)}` : "";
-        return `
-          <div class="card">
-            <div class="row-between">
-              <div style="min-width:0;flex:1;">
-                <div class="book-title" style="font-size:15px;">${esc(b.title)}</div>
-                <div class="book-author">${esc(b.author)}${pubText} · ${dName} · Pág. ${b.currentPage}/${b.totalPages} (${pct}%)</div>
-              </div>
-              <button class="sm gold" onclick="openLogBookModal('${b.id}')">+ Páginas</button>
-            </div>
-            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
-          </div>
-        `;
-      }).join("");
 
       const routinesHtml = state.routines.map((r) => {
         const elapsed = getElapsedSeconds(r.id);
@@ -1567,10 +2060,17 @@
               Hoje: ${pagesToday} págs · ${totalStudiedMin}/${totalTargetMin} min
             </span>
           </div>
+
+          <div class="streak-bar">
+            <div class="streak-info">
+              <span style="color:${streak.currentStreak > 0 ? "var(--gold)" : "var(--text-muted)"};font-weight:600;">✦ ${streakLabel}</span>
+              <div class="pulse-dots" title="Constância nos últimos 7 dias">${pulseDotsHtml}</div>
+            </div>
+            <span style="font-size:11px;color:var(--text-dim);">${activeBooks.length} ${activeBooks.length === 1 ? "obra ativa" : "obras ativas"}</span>
+          </div>
         </section>
 
-        ${spotlightHtml}
-        ${otherBooksHtml}
+        ${readingSectionHtml}
 
         <div class="section-header">
           <span class="card-label" style="margin:0;">Formação Continuada (${totalStudiedMin}/${totalTargetMin} min)</span>
@@ -1587,15 +2087,38 @@
       render();
     }
 
+    function getBookNotes(book) {
+      if (!book) return [];
+      const normBookTitle = normKey(book.title);
+      return state.notes
+        .filter((n) => (n.bookId && n.bookId === book.id) || (!n.bookId && normKey(n.title) === normBookTitle))
+        .slice()
+        .sort((a, b) => {
+          const pa = parseInt(String(a.page || "").replace(/\D/g, ""), 10);
+          const pb = parseInt(String(b.page || "").replace(/\D/g, ""), 10);
+          if (!Number.isNaN(pa) && !Number.isNaN(pb) && pa !== pb) return pa - pb;
+          return toTs(a.updatedAt) - toTs(b.updatedAt);
+        });
+    }
+
     function renderAcervo() {
       const activeBooks = state.books.filter((b) => !b.completed);
       const allAxes = getAllAvailableAxes();
 
-      const filteredBooks = activeBooks.filter((b) => {
-        const matchDay = acervoFilterDay === "all" || Number(b.day) === Number(acervoFilterDay);
-        const matchAxis = acervoFilterAxis === "all" || (b.axis || "Psicanálise") === acervoFilterAxis;
-        return matchDay && matchAxis;
-      });
+      const filteredBooks = activeBooks
+        .filter((b) => {
+          const matchDay = acervoFilterDay === "all" || Number(b.day) === Number(acervoFilterDay);
+          const matchAxis = acervoFilterAxis === "all" || (b.axis || "Psicanálise") === acervoFilterAxis;
+          return matchDay && matchAxis;
+        })
+        .sort((a, b) => {
+          if (Number(a.day) !== Number(b.day)) {
+            const orderA = DAYS.findIndex((d) => d.key === Number(a.day));
+            const orderB = DAYS.findIndex((d) => d.key === Number(b.day));
+            return orderA - orderB;
+          }
+          return (Number(a.order) ?? 999999) - (Number(b.order) ?? 999999);
+        });
 
       const filterBar = `
         <div class="filter-chips">
@@ -1633,10 +2156,28 @@
           const dName = DAYS.find((d) => d.key === Number(b.day))?.name || "";
           const pubText = b.publisher ? ` · ${esc(b.publisher)}` : "";
           const axisLabel = b.axis || "Psicanálise";
+          const qPos = getBookQueuePosition(b);
+          const bookNotesCount = getBookNotes(b).length;
+
+          const queueBadge = qPos
+            ? (qPos.index === 0
+              ? `<span class="badge green">Em leitura · 1º</span>`
+              : `<span class="badge">Na fila · ${qPos.index + 1}º</span>`)
+            : "";
+
+          const reorderButtons = qPos && qPos.total > 1 ? `
+            ${qPos.index > 0 ? `<button class="xs ghost" title="Subir na fila do dia" onclick="moveBookInDayQueue('${b.id}', -1)">↑</button>` : ""}
+            ${qPos.index < qPos.total - 1 ? `<button class="xs ghost" title="Descer na fila do dia" onclick="moveBookInDayQueue('${b.id}', 1)">↓</button>` : ""}
+          ` : "";
+
           return `
             <div class="card">
               <div class="row-between">
-                <span class="badge">${dName}</span>
+                <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                  <span class="badge">${dName}</span>
+                  ${queueBadge}
+                  ${reorderButtons}
+                </div>
                 <span class="badge gold clickable" title="Filtrar por este eixo teórico" data-axis="${esc(axisLabel)}" onclick="toggleAxisFilter(this.dataset.axis)">${esc(axisLabel)}</span>
               </div>
               <div class="book-title" style="margin-top:8px;">${esc(b.title)}</div>
@@ -1645,53 +2186,120 @@
               <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
               <div class="btn-row">
                 <button class="sm gold" onclick="openLogBookModal('${b.id}')">+ Páginas</button>
+                <button class="sm primary" onclick="exportBookPdf('${b.id}')">Ficha PDF${bookNotesCount ? ` (${bookNotesCount})` : ""}</button>
                 <button class="sm" onclick="openBookForm('${b.id}')">Editar</button>
                 <button class="sm success" onclick="completeBook('${b.id}')">Concluir</button>
                 <button class="sm danger" onclick="deleteBook('${b.id}')">Excluir</button>
               </div>
             </div>
           `;
-        }).join("") || `<div class="card"><p class="book-author">Nenhum livro cadastrado no acervo ainda. Toque em "+ Novo Livro" para começar.</p></div>`}
+        }).join("") || `<div class="card"><p class="book-author">Nenhum livro encontrado neste filtro. Toque em "+ Novo Livro" para cadastrar.</p></div>`}
       `;
     }
 
+    function toggleFichaTagFilter(tag) {
+      fichaFilterTag = fichaFilterTag === tag ? "all" : tag;
+      render();
+    }
+
+    function getFilteredNotes() {
+      const q = (window._fichaQuery || "").toLowerCase().trim();
+      return state.notes.filter((n) => {
+        const noteTags = parseTags(n.tags);
+        if (fichaFilterBookId !== "all") {
+          const book = state.books.find((b) => b.id === fichaFilterBookId);
+          const matchId = n.bookId === fichaFilterBookId;
+          const matchTitle = book && normKey(n.title) === normKey(book.title);
+          if (!matchId && !matchTitle) return false;
+        }
+        if (fichaFilterTag !== "all" && !noteTags.includes(fichaFilterTag)) {
+          return false;
+        }
+        if (q) {
+          const inTitle = (n.title || "").toLowerCase().includes(q);
+          const inContent = (n.content || "").toLowerCase().includes(q);
+          const inPage = (n.page || "").toLowerCase().includes(q);
+          const inTags = noteTags.some((t) => t.includes(q.replace(/^#+/, "")));
+          if (!inTitle && !inContent && !inPage && !inTags) return false;
+        }
+        return true;
+      });
+    }
+
     function renderFichamento() {
-      const q = (window._fichaQuery || "").toLowerCase();
-      const filtered = state.notes.filter((n) =>
-        (n.title || "").toLowerCase().includes(q) ||
-        (n.content || "").toLowerCase().includes(q) ||
-        (n.page || "").toLowerCase().includes(q)
-      );
+      const filtered = getFilteredNotes();
+      const allTags = getAllUsedTags();
+
+      const bookOptions = state.books.map((b) => {
+        const count = getBookNotes(b).length;
+        return `<option value="${esc(b.id)}" ${fichaFilterBookId === b.id ? "selected" : ""}>${esc(b.title)} (${count})</option>`;
+      }).join("");
+
+      const tagsBar = allTags.length > 0 ? `
+        <div class="filter-chips">
+          <button class="xs ${fichaFilterTag === "all" ? "gold" : ""}" onclick="fichaFilterTag='all';render()">Todos os conceitos</button>
+          ${allTags.map(([tag, count]) => `
+            <button class="xs ${fichaFilterTag === tag ? "gold" : ""}" data-tag="${esc(tag)}" onclick="toggleFichaTagFilter(this.dataset.tag)">#${esc(tag)} (${count})</button>
+          `).join("")}
+        </div>
+      ` : "";
+
       return `
         <div class="row-between" style="margin-bottom:12px;">
           <div>
             <div class="card-label">Caderno Teórico</div>
-            <h2 style="font-family:var(--font-serif);font-size:18px;">Fichamento &amp; Citações (${state.notes.length})</h2>
+            <h2 style="font-family:var(--font-serif);font-size:18px;">Fichamento & Citações (${filtered.length}${filtered.length !== state.notes.length ? ` de ${state.notes.length}` : ""})</h2>
           </div>
-          <button class="solid sm" onclick="openNoteForm()">+ Nova Ficha</button>
-        </div>
-        <div class="field">
-          <input type="search" placeholder="Pesquisar por autor, conceito, obra ou página..." value="${esc(window._fichaQuery || "")}" oninput="window._fichaQuery=this.value;render()" />
-        </div>
-        ${filtered.map((n) => `
-          <div class="card">
-            <div class="row-between">
-              <strong style="font-family:var(--font-serif);font-size:14.5px;color:var(--gold);">${esc(n.title)}</strong>
-              <span class="badge">${n.page ? "Pág. " + esc(n.page) : esc(n.date)}</span>
-            </div>
-            <p style="font-size:13px;margin-top:8px;text-align:justify;hyphens:auto;color:#dbe4f3;white-space:pre-line;">${esc(n.content)}</p>
-            <div class="btn-row">
-              <button class="xs" onclick="copyNoteText('${n.id}')">Copiar citação</button>
-              <button class="xs" onclick="openNoteForm('${n.id}')">Editar</button>
-              <button class="xs danger" onclick="deleteNote('${n.id}')">Excluir</button>
-            </div>
+          <div style="display:flex;gap:6px;">
+            ${filtered.length > 0 ? `<button class="sm primary" onclick="exportFilteredNotesPdf()">Ficha PDF</button>` : ""}
+            <button class="solid sm" onclick="openNoteForm()">+ Nova Ficha</button>
           </div>
-        `).join("") || `<div class="card"><p class="book-author">Nenhuma ficha registrada ainda. Suas anotações de leitura aparecem aqui automaticamente.</p></div>`}
+        </div>
+
+        <div class="field" style="margin-bottom:8px;">
+          <input type="search" placeholder="Pesquisar por autor, conceito (#tag), obra ou página..." value="${esc(window._fichaQuery || "")}" oninput="window._fichaQuery=this.value;render()" />
+        </div>
+
+        <div class="filter-select-row">
+          <select aria-label="Filtrar fichas por obra" onchange="fichaFilterBookId=this.value;render()">
+            <option value="all" ${fichaFilterBookId === "all" ? "selected" : ""}>Obra: Todas (${state.notes.length})</option>
+            ${bookOptions}
+          </select>
+          ${(fichaFilterBookId !== "all" || fichaFilterTag !== "all" || window._fichaQuery)
+            ? `<button class="xs" onclick="fichaFilterBookId='all';fichaFilterTag='all';window._fichaQuery='';render()">Limpar</button>`
+            : ""}
+        </div>
+
+        ${tagsBar}
+
+        ${filtered.map((n) => {
+          const tags = parseTags(n.tags);
+          return `
+            <div class="card">
+              <div class="row-between">
+                <strong style="font-family:var(--font-serif);font-size:14.5px;color:var(--gold);">${n.bookId ? "▤ " : ""}${esc(n.title)}</strong>
+                <span class="badge">${n.page ? "Pág. " + esc(n.page) : esc(n.date)}</span>
+              </div>
+              <p style="font-size:13px;margin-top:8px;text-align:justify;hyphens:auto;color:#dbe4f3;white-space:pre-line;">${esc(n.content)}</p>
+              ${tags.length > 0 ? `
+                <div class="tag-list">
+                  ${tags.map((t) => `<span class="tag-chip" data-tag="${esc(t)}" onclick="toggleFichaTagFilter(this.dataset.tag)">#${esc(t)}</span>`).join("")}
+                </div>
+              ` : ""}
+              <div class="btn-row">
+                <button class="xs" onclick="copyNoteText('${n.id}')">Copiar citação</button>
+                <button class="xs" onclick="openNoteForm('${n.id}')">Editar</button>
+                <button class="xs danger" onclick="deleteNote('${n.id}')">Excluir</button>
+              </div>
+            </div>
+          `;
+        }).join("") || `<div class="card"><p class="book-author">Nenhuma ficha encontrada. Suas anotações de leitura aparecem aqui automaticamente.</p></div>`}
       `;
     }
 
     function renderHistorico() {
       const completed = state.books.filter((b) => b.completed);
+      const streak = getStreakStats();
       const last28 = Array.from({ length: 28 }, (_, i) => {
         const d = new Date();
         d.setDate(d.getDate() - (27 - i));
@@ -1731,6 +2339,9 @@
             <strong style="font-size:15px;">${state.sessions.length} sessões · ${totalPagesRead} págs lidas</strong>
             <span class="badge gold">${completed.length} obras concluídas</span>
           </div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:5px;">
+            Sequência atual: <strong style="color:var(--gold);">${streak.currentStreak} dias</strong> · Recorde: <strong>${streak.bestStreak} dias</strong> · Presença (28d): <strong>${streak.activeDays28}/28 dias (${streak.presencePct28}%)</strong>
+          </div>
           <div class="heatmap">${last28}</div>
         </div>
 
@@ -1742,14 +2353,18 @@
         <div class="section-header"><span class="card-label" style="margin:0;">Obras Concluídas</span></div>
         ${completed.map((b) => {
           const pubText = b.publisher ? ` · ${esc(b.publisher)}` : "";
+          const bookNotesCount = getBookNotes(b).length;
           return `
             <div class="card">
               <div class="row-between">
-                <div>
+                <div style="flex:1;min-width:0;">
                   <div class="book-title" style="font-size:15px;">${esc(b.title)}</div>
                   <div class="book-author">${esc(b.author)}${pubText} · ${b.totalPages} páginas</div>
                 </div>
-                <button class="sm" onclick="reopenBook('${b.id}')">Reabrir</button>
+                <div style="display:flex;gap:6px;">
+                  <button class="sm primary" onclick="exportBookPdf('${b.id}')">Ficha PDF${bookNotesCount ? ` (${bookNotesCount})` : ""}</button>
+                  <button class="sm" onclick="reopenBook('${b.id}')">Reabrir</button>
+                </div>
               </div>
             </div>
           `;
@@ -1773,16 +2388,16 @@
         <div class="row-between" style="margin-bottom:10px;">
           <div>
             <div class="card-label">Configurações do Sistema</div>
-            <h2 style="font-family:var(--font-serif);font-size:18px;">Sincronização, Preferências &amp; Backup</h2>
+            <h2 style="font-family:var(--font-serif);font-size:18px;">Sincronização, Preferências & Backup</h2>
           </div>
           <button class="sm" onclick="switchTab(previousTab || 'hoje')">← Voltar</button>
         </div>
 
         <div class="card">
-          <div class="card-label">Nuvem &amp; Backup Automático</div>
+          <div class="card-label">Nuvem & Mesclagem Automática</div>
           <h3 style="font-family:var(--font-serif);font-size:16px;margin-bottom:6px;">Supabase Tempo Real + Offline-First</h3>
           <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;">
-            Qualquer alteração feita no aplicativo é salva localmente no instante do clique e enviada automaticamente para a nuvem, sem precisar abrir esta tela. Se estiver sem internet, a fila sincroniza sozinha assim que a conexão voltar.
+            Qualquer alteração feita no aplicativo é gravada localmente no instante do clique e mesclada automaticamente com o backup na nuvem, atualizando o progresso de leitura e somando novos livros, rotinas e fichas sem apagar dados existentes.
           </p>
           <div class="field">
             <label>Project URL</label>
@@ -1793,14 +2408,14 @@
             <input id="cfg-key" value="${esc(state.supabaseKey)}" />
           </div>
           <div class="btn-row">
-            <button class="solid" onclick="saveSupabaseConfig()">Salvar &amp; Sincronizar</button>
-            <button class="gold" onclick="pushToSupabase()">Enviar Backup Agora</button>
-            <button onclick="pullFromSupabase()">Baixar da Nuvem</button>
+            <button class="solid" onclick="saveSupabaseConfig()">Salvar & Sincronizar</button>
+            <button class="gold" onclick="pushToSupabase()">Mesclar & Enviar Agora</button>
+            <button onclick="pullFromSupabase()">Sincronizar da Nuvem</button>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-label">Preferências de Uso &amp; Segurança</div>
+          <div class="card-label">Preferências de Uso & Segurança</div>
           <div class="row-between" style="margin-top:6px;">
             <div>
               <div style="font-size:13.5px;font-weight:500;">Segunda confirmação em todos os botões</div>
@@ -1813,11 +2428,11 @@
         </div>
 
         <div class="card">
-          <div class="card-label">Aplicativo &amp; Portabilidade</div>
+          <div class="card-label">Aplicativo & Portabilidade</div>
           <div class="btn-row">
             <button class="gold" onclick="triggerInstall()">Instalar App (PWA)</button>
             <button onclick="exportJson()">Exportar Backup JSON</button>
-            <button onclick="document.getElementById('import-json-input').click()">Importar JSON</button>
+            <button onclick="document.getElementById('import-json-input').click()">Importar & Mesclar JSON</button>
             <button class="danger" onclick="resetAllData()">Restaurar Padrão</button>
           </div>
         </div>
@@ -1825,19 +2440,237 @@
     }
 
     // =========================================================================
-    // 5. AÇÕES CRUD E MODAIS
+    // 5. GERAÇÃO DE FICHA EDITORIAL EM PDF (OFFLINE-READY)
+    // =========================================================================
+    function openEditorialPdfDocument({ heading, subtitle, metaLine, notesList }) {
+      const todayFormatted = new Date().toLocaleDateString("pt-BR");
+      const itemsHtml = notesList.length > 0
+        ? notesList.map((n, index) => {
+            const tags = parseTags(n.tags);
+            const refParts = [];
+            if (n.title && n.title !== heading) refParts.push(esc(n.title));
+            if (n.page) refParts.push(`Pág. ${esc(n.page)}`);
+            if (n.date) refParts.push(esc(n.date));
+            const refText = refParts.join(" · ") || `Registro ${index + 1}`;
+            return `
+              <article class="entry">
+                <div class="entry-header">
+                  <span class="entry-ref">${refText}</span>
+                  ${tags.length ? `<span class="entry-tags">${tags.map((t) => `#${esc(t)}`).join("  ")}</span>` : ""}
+                </div>
+                <div class="entry-body">${esc(n.content)}</div>
+              </article>
+            `;
+          }).join("")
+        : `<p class="empty-msg">Nenhuma ficha de leitura registrada para esta seleção até o momento.</p>`;
+
+      const htmlDoc = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ficha de Leitura - ${esc(heading)}</title>
+  <style>
+    @page { size: A4; margin: 18mm 16mm; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      color: #161b22;
+      background: #ffffff;
+      line-height: 1.65;
+      font-size: 11.5pt;
+      padding: 20px;
+    }
+    .print-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #10141c;
+      color: #eaeff8;
+      padding: 10px 16px;
+      border-radius: 10px;
+      margin-bottom: 22px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 13px;
+    }
+    .print-toolbar button {
+      border: none;
+      border-radius: 7px;
+      padding: 7px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-save { background: #d4af6a; color: #0c0e12; }
+    .btn-close { background: #232c3d; color: #eaeff8; }
+    @media print {
+      body { padding: 0; }
+      .print-toolbar { display: none !important; }
+    }
+    .sheet {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .doc-kicker {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 8.5pt;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #8c6d2e;
+      margin-bottom: 6px;
+    }
+    h1 {
+      font-size: 19pt;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+    .doc-subtitle {
+      font-size: 11pt;
+      color: #475569;
+      margin-bottom: 6px;
+    }
+    .doc-meta {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 9pt;
+      color: #64748b;
+      padding-bottom: 14px;
+      border-bottom: 1.5px solid #cbd5e1;
+      margin-bottom: 18px;
+    }
+    .entry {
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #e2e8f0;
+      page-break-inside: avoid;
+    }
+    .entry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 9pt;
+      margin-bottom: 5px;
+    }
+    .entry-ref {
+      font-weight: 700;
+      color: #8c6d2e;
+    }
+    .entry-tags {
+      color: #3b6ea5;
+      font-size: 8.5pt;
+    }
+    .entry-body {
+      text-align: justify;
+      hyphens: auto;
+      white-space: pre-line;
+      color: #1e293b;
+    }
+    .empty-msg {
+      color: #64748b;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <div class="print-toolbar">
+    <span>Visualização da Ficha Editorial</span>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-save" onclick="window.print()">Salvar PDF / Imprimir</button>
+      <button class="btn-close" onclick="window.close()">Fechar</button>
+    </div>
+  </div>
+  <div class="sheet">
+    <div class="doc-kicker">Ψ · Diário de Leituras Psicanalíticas · Fichamento</div>
+    <h1>${esc(heading)}</h1>
+    ${subtitle ? `<div class="doc-subtitle">${esc(subtitle)}</div>` : ""}
+    <div class="doc-meta">${esc(metaLine)} · Emitido em ${todayFormatted}</div>
+    ${itemsHtml}
+  </div>
+  <script>
+    window.addEventListener("load", function () {
+      setTimeout(function () { window.print(); }, 250);
+    });
+  <\/script>
+</body>
+</html>`;
+
+      const win = window.open("", "_blank");
+      if (win) {
+        win.document.open();
+        win.document.write(htmlDoc);
+        win.document.close();
+      } else {
+        showToast("Permita a abertura da janela para salvar o PDF.");
+      }
+    }
+
+    function exportBookPdf(bookId) {
+      const b = state.books.find((x) => x.id === bookId);
+      if (!b) return;
+      const notesList = getBookNotes(b);
+      const pct = Math.min(100, Math.round((b.currentPage / Math.max(1, b.totalPages)) * 100));
+      const subtitleParts = [b.author];
+      if (b.publisher) subtitleParts.push(b.publisher);
+      const metaParts = [
+        b.axis || "Psicanálise",
+        `Progresso: pág. ${b.currentPage} de ${b.totalPages} (${pct}%)`,
+        `${notesList.length} ${notesList.length === 1 ? "ficha registrada" : "fichas registradas"}`
+      ];
+      openEditorialPdfDocument({
+        heading: b.title,
+        subtitle: subtitleParts.join(" · "),
+        metaLine: metaParts.join(" · "),
+        notesList
+      });
+    }
+
+    function exportFilteredNotesPdf() {
+      const notesList = getFilteredNotes();
+      let heading = "Caderno de Fichamento Psicanalítico";
+      let subtitle = "";
+      if (fichaFilterBookId !== "all") {
+        const b = state.books.find((x) => x.id === fichaFilterBookId);
+        if (b) {
+          heading = b.title;
+          subtitle = [b.author, b.publisher].filter(Boolean).join(" · ");
+        }
+      }
+      if (fichaFilterTag !== "all") {
+        subtitle = subtitle ? `${subtitle} · Conceito: #${fichaFilterTag}` : `Conceito: #${fichaFilterTag}`;
+      }
+      openEditorialPdfDocument({
+        heading,
+        subtitle,
+        metaLine: `${notesList.length} ${notesList.length === 1 ? "citação selecionada" : "citações selecionadas"}`,
+        notesList
+      });
+    }
+
+    // =========================================================================
+    // 6. AÇÕES CRUD E MODAIS
     // =========================================================================
     async function quickIncrementPage(bookId, delta) {
       const b = state.books.find((x) => x.id === bookId);
       if (!b) return;
       const ok = await maybeConfirm("Avançar página?", `Registrar +${delta} página em "${b.title}"?`);
       if (!ok) return;
+
+      const hadActivityBefore = getStreakStats().studiedToday;
       const prev = b.currentPage;
       b.currentPage = Math.min(b.totalPages, Math.max(0, b.currentPage + delta));
       const actualDelta = b.currentPage - prev;
-      if (b.currentPage >= b.totalPages) b.completed = true;
+      if (b.currentPage >= b.totalPages) {
+        b.completed = true;
+        b.completedAt = new Date().toISOString();
+      }
+      b.updatedAt = new Date().toISOString();
+
       state.sessions.push({
         id: "ses-" + Date.now(),
+        bookId: b.id,
         title: b.title,
         pagesDelta: actualDelta,
         detail: `+${actualDelta} pág (Pág. ${b.currentPage})`,
@@ -1845,9 +2678,15 @@
         localDate: getLocalDateKey(),
         date: new Date().toISOString()
       });
+
       saveState();
       render();
-      showToast(`Pág. ${b.currentPage}/${b.totalPages} salva!`);
+      const newStreak = getStreakStats().currentStreak;
+      if (!hadActivityBefore && newStreak > 0) {
+        showToast(`Pág. ${b.currentPage}/${b.totalPages} salva · ${newStreak} ${newStreak === 1 ? "dia seguido" : "dias seguidos"}!`);
+      } else {
+        showToast(`Pág. ${b.currentPage}/${b.totalPages} salva!`);
+      }
     }
 
     function openLogBookModal(bookId, presetNote = "") {
@@ -1865,6 +2704,10 @@
           <label>Onde parei / Insight da sessão</label>
           <textarea id="log-note" placeholder="Ex.: Capítulo 3, discussão sobre transferência...">${esc(presetNote || b.lastNote || "")}</textarea>
         </div>
+        <div class="field">
+          <label>Conceitos / Etiquetas da ficha (opcional)</label>
+          <input id="log-tags" placeholder="Ex.: transferência, recalque, pulsão" />
+        </div>
         <div class="btn-row" style="justify-content:flex-end;">
           <button onclick="closeModal('modal-main')">Cancelar</button>
           <button class="solid" onclick="submitLogBook('${b.id}')">Salvar Progresso</button>
@@ -1876,18 +2719,29 @@
     function submitLogBook(bookId) {
       const b = state.books.find((x) => x.id === bookId);
       if (!b) return;
+      const hadActivityBefore = getStreakStats().studiedToday;
       const newPage = Math.max(0, Math.min(b.totalPages, Number(document.getElementById("log-page").value || b.currentPage)));
       const note = document.getElementById("log-note").value.trim();
+      const tags = parseTags(document.getElementById("log-tags")?.value || "");
       const diff = newPage - b.currentPage;
+
+      if (newPage < b.currentPage) {
+        b.manualPageResetAt = new Date().toISOString();
+      }
       b.currentPage = newPage;
       if (note) b.lastNote = note;
-      if (b.currentPage >= b.totalPages) b.completed = true;
+      if (b.currentPage >= b.totalPages) {
+        b.completed = true;
+        b.completedAt = new Date().toISOString();
+      }
+      b.updatedAt = new Date().toISOString();
 
       const elapsed = getElapsedSeconds(bookId);
       clearTimer(bookId);
 
       state.sessions.push({
         id: "ses-" + Date.now(),
+        bookId: b.id,
         title: b.title,
         pagesDelta: Math.max(0, diff),
         detail: `${diff >= 0 ? "+" + diff : diff} págs (Pág. ${b.currentPage})${elapsed ? " · " + formatTime(elapsed) : ""}`,
@@ -1899,17 +2753,25 @@
       if (note) {
         state.notes.unshift({
           id: "nt-" + Date.now(),
+          bookId: b.id,
           title: b.title,
           page: String(b.currentPage),
+          tags,
           content: note,
-          date: new Date().toLocaleDateString("pt-BR")
+          date: new Date().toLocaleDateString("pt-BR"),
+          updatedAt: new Date().toISOString()
         });
       }
 
       saveState();
       closeModal("modal-main");
       render();
-      showToast("Progresso salvo e sincronizado!");
+      const newStreak = getStreakStats().currentStreak;
+      if (!hadActivityBefore && newStreak > 0) {
+        showToast(`Progresso salvo · ${newStreak} ${newStreak === 1 ? "dia seguido" : "dias seguidos"} de estudo!`);
+      } else {
+        showToast("Progresso salvo e sincronizado!");
+      }
     }
 
     function openLogRoutineModal(routineId, presetNote = "") {
@@ -1937,6 +2799,10 @@
           <label>Anotação clínica / teórica</label>
           <textarea id="rt-note">${esc(presetNote)}</textarea>
         </div>
+        <div class="field">
+          <label>Conceitos / Etiquetas (opcional)</label>
+          <input id="rt-tags" placeholder="Ex.: escuta, supervisão, transferência" />
+        </div>
         <div class="btn-row" style="justify-content:flex-end;">
           <button onclick="closeModal('modal-main')">Cancelar</button>
           <button class="solid" onclick="submitLogRoutine('${r.id}')">Concluir Estudo</button>
@@ -1948,10 +2814,13 @@
     function submitLogRoutine(routineId) {
       const r = state.routines.find((x) => x.id === routineId);
       if (!r) return;
+      const hadActivityBefore = getStreakStats().studiedToday;
       const mins = Math.max(1, Number(document.getElementById("rt-min").value || r.targetMin));
       r.lastMaterial = document.getElementById("rt-mat").value.trim();
       r.lastLocation = document.getElementById("rt-loc").value.trim();
+      r.updatedAt = new Date().toISOString();
       const note = document.getElementById("rt-note").value.trim();
+      const tags = parseTags(document.getElementById("rt-tags")?.value || "");
       clearTimer(routineId);
 
       state.sessions.push({
@@ -1967,16 +2836,24 @@
       if (note) {
         state.notes.unshift({
           id: "nt-" + Date.now(),
+          bookId: "",
           title: r.name + (r.lastMaterial ? " · " + r.lastMaterial : ""),
           page: r.lastLocation,
+          tags,
           content: note,
-          date: new Date().toLocaleDateString("pt-BR")
+          date: new Date().toLocaleDateString("pt-BR"),
+          updatedAt: new Date().toISOString()
         });
       }
       saveState();
       closeModal("modal-main");
       render();
-      showToast("Sessão de estudo registrada!");
+      const newStreak = getStreakStats().currentStreak;
+      if (!hadActivityBefore && newStreak > 0) {
+        showToast(`Estudo registrado · ${newStreak} ${newStreak === 1 ? "dia seguido" : "dias seguidos"}!`);
+      } else {
+        showToast("Sessão de estudo registrada!");
+      }
     }
 
     function openRoutineForm(routineId = null) {
@@ -2007,7 +2884,8 @@
         targetMin: Math.max(5, Number(document.getElementById("rtf-target").value || 30)),
         lastMaterial: document.getElementById("rtf-mat").value.trim(),
         description: document.getElementById("rtf-desc").value.trim(),
-        lastLocation: document.getElementById("rtf-loc").value.trim()
+        lastLocation: document.getElementById("rtf-loc").value.trim(),
+        updatedAt: new Date().toISOString()
       };
       if (routineId) {
         const idx = state.routines.findIndex((x) => x.id === routineId);
@@ -2018,13 +2896,14 @@
       saveState();
       closeModal("modal-main");
       render();
-      showToast("Formação salva!");
+      showToast("Formação salva e mesclada!");
     }
 
     async function deleteRoutine(routineId) {
       const ok = await askConfirm("Excluir frente de estudo?", "Remover esta rotina diária?", true);
       if (!ok) return;
       state.routines = state.routines.filter((x) => x.id !== routineId);
+      markDeleted(routineId);
       clearTimer(routineId);
       saveState();
       closeModal("modal-main");
@@ -2063,7 +2942,7 @@
         </div>
         <div class="field"><label>Editora</label><input id="bk-publisher" placeholder="Ex.: Zahar, Imago, Companhia das Letras..." value="${b ? esc(b.publisher || "") : ""}" /></div>
         <div class="field">
-          <label>Dia da Semana</label>
+          <label>Dia da Semana (entra na fila deste dia)</label>
           <select id="bk-day">
             ${DAYS.map((d) => `<option value="${d.key}" ${(b ? Number(b.day) === d.key : selectedDay === d.key) ? "selected" : ""}>${d.name}</option>`).join("")}
           </select>
@@ -2089,22 +2968,42 @@
       const axis = axisSelect === "__custom__" ? (customAxis || "Psicanálise") : axisSelect;
       const totalPages = Math.max(1, Number(document.getElementById("bk-total").value || 100));
       const currentPage = Math.min(totalPages, Math.max(0, Number(document.getElementById("bk-curr").value || 0)));
+      const targetDay = Number(document.getElementById("bk-day").value);
+      const nowIso = new Date().toISOString();
 
       const payload = {
         title,
         author: document.getElementById("bk-author").value.trim() || "Autor",
         axis,
         publisher: document.getElementById("bk-publisher").value.trim(),
-        day: Number(document.getElementById("bk-day").value),
+        day: targetDay,
         totalPages,
         currentPage,
-        dailyGoal: Math.max(1, Number(document.getElementById("bk-goal").value || 10))
+        dailyGoal: Math.max(1, Number(document.getElementById("bk-goal").value || 10)),
+        updatedAt: nowIso
       };
+
       if (bookId) {
         const idx = state.books.findIndex((x) => x.id === bookId);
-        if (idx >= 0) state.books[idx] = { ...state.books[idx], ...payload };
+        if (idx >= 0) {
+          const oldBook = state.books[idx];
+          if (currentPage < oldBook.currentPage) payload.manualPageResetAt = nowIso;
+          if (Number(oldBook.day) !== targetDay) {
+            const nextQueueOrder = getDayQueue(targetDay).length;
+            payload.order = nextQueueOrder;
+          }
+          state.books[idx] = { ...oldBook, ...payload };
+        }
       } else {
-        state.books.push({ id: "bk-" + Date.now(), lastNote: "", completed: false, ...payload });
+        const existingQueue = getDayQueue(targetDay);
+        const maxOrder = existingQueue.reduce((max, item) => Math.max(max, Number(item.order) ?? 0), -1);
+        state.books.push({
+          id: "bk-" + Date.now(),
+          order: maxOrder + 1,
+          lastNote: "",
+          completed: currentPage >= totalPages,
+          ...payload
+        });
       }
       saveState();
       closeModal("modal-main");
@@ -2113,15 +3012,19 @@
     }
 
     async function completeBook(bookId) {
-      const ok = await askConfirm("Concluir obra?", "O livro será arquivado na aba Concluídos.");
+      const ok = await askConfirm("Concluir obra?", "O livro será arquivado na aba Concluídos e a próxima obra da fila assumirá o dia.");
       if (!ok) return;
       const b = state.books.find((x) => x.id === bookId);
       if (b) {
+        const nowIso = new Date().toISOString();
         b.completed = true;
+        b.completedAt = nowIso;
         b.currentPage = b.totalPages;
+        b.updatedAt = nowIso;
         saveState();
         render();
-        showToast("Obra concluída!");
+        const nextInQueue = getDayQueue(b.day)[0];
+        showToast(nextInQueue ? `Obra concluída! Próxima na fila: "${nextInQueue.title}".` : "Obra concluída!");
       }
     }
 
@@ -2130,7 +3033,14 @@
       if (!ok) return;
       const b = state.books.find((x) => x.id === bookId);
       if (b) {
+        const nowIso = new Date().toISOString();
         b.completed = false;
+        b.reopenedAt = nowIso;
+        if (b.currentPage >= b.totalPages) {
+          b.currentPage = Math.max(0, b.totalPages - 1);
+          b.manualPageResetAt = nowIso;
+        }
+        b.updatedAt = nowIso;
         saveState();
         render();
         showToast("Obra reaberta!");
@@ -2141,6 +3051,7 @@
       const ok = await askConfirm("Excluir obra?", "Esta ação removerá o livro permanentemente.", true);
       if (!ok) return;
       state.books = state.books.filter((x) => x.id !== bookId);
+      markDeleted(bookId);
       clearTimer(bookId);
       saveState();
       render();
@@ -2171,7 +3082,8 @@
         id: "ad-" + Date.now(),
         type: document.getElementById("ad-type").value,
         title,
-        note: document.getElementById("ad-note").value.trim()
+        note: document.getElementById("ad-note").value.trim(),
+        updatedAt: new Date().toISOString()
       });
       saveState();
       closeModal("modal-main");
@@ -2185,6 +3097,7 @@
       if (item) {
         state.sessions.push({
           id: "ses-" + Date.now(),
+          adhocId: item.id,
           title: item.title,
           detail: item.type,
           note: item.note,
@@ -2193,17 +3106,56 @@
         });
       }
       state.adhoc = state.adhoc.filter((x) => x.id !== id);
+      markDeleted(id);
       saveState();
       render();
       showToast("Concluído!");
     }
 
+    function onNoteBookSelectChange(sel) {
+      const titleInput = document.getElementById("nt-title");
+      if (!titleInput) return;
+      if (sel.value) {
+        const b = state.books.find((x) => x.id === sel.value);
+        if (b) titleInput.value = b.title;
+      }
+    }
+
+    function appendTagToInput(tag) {
+      const input = document.getElementById("nt-tags");
+      if (!input) return;
+      const current = parseTags(input.value);
+      if (!current.includes(tag)) current.push(tag);
+      input.value = current.join(", ");
+    }
+
     function openNoteForm(noteId = null) {
       const n = noteId ? state.notes.find((x) => x.id === noteId) : null;
+      const existingTags = getAllUsedTags().slice(0, 8);
+      const bookSelectOptions = state.books.map((b) =>
+        `<option value="${esc(b.id)}" ${(n && n.bookId === b.id) ? "selected" : ""}>${esc(b.title)}</option>`
+      ).join("");
+
       document.getElementById("modal-main-body").innerHTML = `
         <div class="card-label" style="color:var(--gold);">${n ? "Editar Fichamento" : "Novo Fichamento"}</div>
+        <div class="field">
+          <label>Vincular à obra do acervo (opcional)</label>
+          <select id="nt-book" onchange="onNoteBookSelectChange(this)">
+            <option value="">Texto livre / Outra referência</option>
+            ${bookSelectOptions}
+          </select>
+        </div>
         <div class="field"><label>Obra / Conceito</label><input id="nt-title" value="${n ? esc(n.title) : ""}" /></div>
         <div class="field"><label>Página ou Referência</label><input id="nt-page" value="${n ? esc(n.page || "") : ""}" /></div>
+        <div class="field">
+          <label>Conceitos / Etiquetas (separados por vírgula)</label>
+          <input id="nt-tags" placeholder="Ex.: transferência, pulsão, inconsciente" value="${n ? esc(parseTags(n.tags).join(", ")) : ""}" />
+          ${existingTags.length > 0 ? `
+            <div class="tag-list" style="margin-top:6px;">
+              ${existingTags.map(([t]) => `<span class="tag-chip" data-tag="${esc(t)}" onclick="appendTagToInput(this.dataset.tag)">+ #${esc(t)}</span>`).join("")}
+            </div>
+          ` : ""}
+        </div>
         <div class="field"><label>Texto / Citação</label><textarea id="nt-content">${n ? esc(n.content) : ""}</textarea></div>
         <div class="btn-row" style="justify-content:flex-end;">
           <button onclick="closeModal('modal-main')">Cancelar</button>
@@ -2218,18 +3170,25 @@
       const content = document.getElementById("nt-content").value.trim();
       if (!title || !content) return showToast("Preencha o título e o conteúdo.");
       const page = document.getElementById("nt-page").value.trim();
+      const bookId = document.getElementById("nt-book")?.value || "";
+      const tags = parseTags(document.getElementById("nt-tags")?.value || "");
+      const nowIso = new Date().toISOString();
+
       if (noteId) {
         const idx = state.notes.findIndex((x) => x.id === noteId);
         if (idx >= 0) {
-          state.notes[idx] = { ...state.notes[idx], title, page, content };
+          state.notes[idx] = { ...state.notes[idx], bookId, title, page, tags, content, updatedAt: nowIso };
         }
       } else {
         state.notes.unshift({
           id: "nt-" + Date.now(),
+          bookId,
           title,
           page,
+          tags,
           content,
-          date: new Date().toLocaleDateString("pt-BR")
+          date: new Date().toLocaleDateString("pt-BR"),
+          updatedAt: nowIso
         });
       }
       saveState();
@@ -2249,6 +3208,7 @@
       const ok = await askConfirm("Excluir ficha?", "Remover esta anotação permanentemente?", true);
       if (!ok) return;
       state.notes = state.notes.filter((x) => x.id !== id);
+      markDeleted(id);
       saveState();
       render();
     }
@@ -2265,7 +3225,7 @@
       state.supabaseKey = document.getElementById("cfg-key").value.trim();
       saveState(true);
       initSupabase();
-      showToast("Configurações salvas! Verificando nuvem...");
+      showToast("Configurações salvas! Mesclando com a nuvem...");
     }
 
     function exportJson() {
@@ -2287,14 +3247,19 @@
             showToast("Arquivo JSON inválido para o Diário Ψ.");
             return;
           }
-          const ok = await askConfirm("Importar backup JSON?", "Isso substituirá seus dados locais pelos dados do arquivo e sincronizará com o Supabase.");
+          const ok = await askConfirm(
+            "Importar e mesclar backup JSON?",
+            "Os dados do arquivo serão mesclados automaticamente com seus registros atuais, atualizando o progresso mais recente e adicionando itens novos sem apagar o que já está salvo."
+          );
           if (!ok) return;
-          state = mergePreservingUserData(DEFAULT_STATE, parsed);
-          state.supabaseUrl = parsed.supabaseUrl || state.supabaseUrl || DEFAULT_SUPABASE_URL;
-          state.supabaseKey = parsed.supabaseKey || state.supabaseKey || DEFAULT_SUPABASE_KEY;
+          const preservedUrl = state.supabaseUrl || parsed.supabaseUrl || DEFAULT_SUPABASE_URL;
+          const preservedKey = state.supabaseKey || parsed.supabaseKey || DEFAULT_SUPABASE_KEY;
+          state = smartMergeStates(state, parsed);
+          state.supabaseUrl = preservedUrl;
+          state.supabaseKey = preservedKey;
           saveState();
           render();
-          showToast("Backup restaurado e sincronizado!");
+          showToast("Backup mesclado e sincronizado com sucesso!");
         } catch (err) {
           showToast("Erro ao ler o arquivo JSON.");
         } finally {
