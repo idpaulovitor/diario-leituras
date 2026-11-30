@@ -22,7 +22,6 @@
       --border-strong: #313e57;
       --text: #eaeff8;
       --text-muted: #8a96ad;
-      --text-dim: #5e6a80;
       --gold: #d4af6a;
       --gold-soft: rgba(212, 175, 106, 0.13);
       --gold-border: rgba(212, 175, 106, 0.36);
@@ -38,546 +37,95 @@
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       --font-serif: Georgia, "Times New Roman", serif;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
-    html, body {
-      max-width: 100%;
-      overflow-x: hidden;
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-sans);
-      line-height: 1.55;
-      min-height: 100vh;
-    }
-
-    body { padding-bottom: 86px; }
-
-    .container {
-      max-width: 840px;
-      margin: 0 auto;
-      padding: 16px 14px;
-    }
-
-    /* Header Editorial */
-    header.topbar {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 16px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .topbar-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 10.5px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--gold);
-    }
-
-    .sync-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      letter-spacing: 0.02em;
-      text-transform: none;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-    }
-
-    .sync-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--text-muted);
-      flex-shrink: 0;
-    }
-
+    html, body { max-width: 100%; overflow-x: hidden; background: var(--bg); color: var(--text); font-family: var(--font-sans); line-height: 1.55; min-height: 100vh; }
+    body { padding-bottom: 84px; }
+    .container { max-width: 840px; margin: 0 auto; padding: 16px 14px; }
+    header.topbar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .topbar-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+    .sync-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 11px; letter-spacing: 0.02em; text-transform: none; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted); }
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted); flex-shrink: 0; }
     .sync-badge.ok { color: var(--success); border-color: rgba(52, 211, 153, 0.3); }
     .sync-badge.ok .sync-dot { background: var(--success); box-shadow: 0 0 8px var(--success); }
     .sync-badge.pending { color: var(--warning); border-color: rgba(251, 191, 36, 0.3); }
     .sync-badge.pending .sync-dot { background: var(--warning); }
     .sync-badge.offline { color: var(--danger); border-color: rgba(248, 113, 113, 0.3); }
     .sync-badge.offline .sync-dot { background: var(--danger); }
-
-    .header-main {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    h1.app-title {
-      font-family: var(--font-serif);
-      font-size: 21px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      color: #f6f8fc;
-    }
-
-    /* Desktop Top Icon Nav */
-    .top-nav-desktop {
-      display: none;
-      align-items: center;
-      gap: 4px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 4px;
-      border-radius: 12px;
-    }
-
-    @media (min-width: 680px) {
-      .top-nav-desktop { display: inline-flex; }
-      nav.bottom-nav { display: none !important; }
-      body { padding-bottom: 28px; }
-    }
-
-    .top-nav-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      padding: 6px 11px;
-      border-radius: 8px;
-      font-size: 12px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .top-nav-btn.active {
-      background: var(--gold-soft);
-      color: var(--gold);
-    }
-
-    /* Cards & Layout */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 15px;
-      margin-bottom: 12px;
-    }
-
-    .card-label {
-      font-size: 10.5px;
-      letter-spacing: 0.13em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-
-    .section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin: 18px 0 8px;
-    }
-
-    .row-between {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .btn-row {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-wrap: wrap;
-      margin-top: 12px;
-    }
-
-    /* Buttons */
-    button {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 500;
-      padding: 8px 12px;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      transition: background 0.15s, border-color 0.15s, transform 0.08s;
-    }
-
+    .header-main { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    h1.app-title { font-family: var(--font-serif); font-size: 20px; font-weight: 600; letter-spacing: -0.01em; color: #f6f8fc; }
+    .btn-exclusive-manage { background: var(--gold-soft); border: 1px solid var(--gold-border); color: var(--gold); font-weight: 600; font-size: 12px; padding: 7px 12px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+    .btn-exclusive-manage.active { background: var(--gold); color: #090b0f; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; margin-bottom: 12px; }
+    .card-label { font-size: 10.5px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin: 18px 0 8px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .btn-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-top: 12px; }
+    button { appearance: none; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 500; padding: 8px 12px; border-radius: var(--radius-sm); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; transition: background 0.15s, border-color 0.15s, transform 0.08s; }
     button:active { transform: scale(0.98); }
     button:hover { background: var(--surface-3); border-color: var(--border-strong); }
-
-    button.primary {
-      background: var(--accent-soft);
-      border-color: rgba(91, 155, 213, 0.42);
-      color: #9ec8f0;
-    }
-
-    button.gold {
-      background: var(--gold-soft);
-      border-color: var(--gold-border);
-      color: var(--gold);
-    }
-
-    button.solid {
-      background: var(--gold);
-      border-color: var(--gold);
-      color: #0c0e12;
-      font-weight: 600;
-    }
+    button.primary { background: var(--accent-soft); border-color: rgba(91, 155, 213, 0.42); color: #9ec8f0; }
+    button.gold { background: var(--gold-soft); border-color: var(--gold-border); color: var(--gold); }
+    button.solid { background: var(--gold); border-color: var(--gold); color: #0c0e12; font-weight: 600; }
     button.solid:hover { filter: brightness(1.07); }
-
-    button.success {
-      background: var(--success-soft);
-      border-color: rgba(52, 211, 153, 0.38);
-      color: var(--success);
-    }
-
-    button.danger {
-      background: var(--danger-soft);
-      border-color: rgba(248, 113, 113, 0.38);
-      color: var(--danger);
-    }
-
+    button.success { background: var(--success-soft); border-color: rgba(52, 211, 153, 0.38); color: var(--success); }
+    button.danger { background: var(--danger-soft); border-color: rgba(248, 113, 113, 0.38); color: var(--danger); }
     button.sm { padding: 6px 10px; font-size: 12px; }
     button.xs { padding: 4px 8px; font-size: 11px; border-radius: 7px; }
-
-    /* Compact 7-Day Single Row Strip */
-    .days-strip {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 5px;
-      margin-top: 12px;
-    }
-
-    .day-pill {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      padding: 7px 2px;
-      border-radius: 10px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      font-size: 11.5px;
-      font-weight: 500;
-      min-width: 0;
-    }
-
+    .days-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 12px; }
+    .day-pill { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 7px 2px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted); font-size: 11.5px; font-weight: 500; min-width: 0; }
     .day-pill.today-mark { border-bottom: 2px solid var(--gold); }
-
-    .day-pill.active {
-      border-color: var(--gold);
-      background: var(--gold-soft);
-      color: #fff8eb;
-    }
-
-    .day-count {
-      font-size: 10px;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: var(--surface-3);
-      color: var(--text-muted);
-    }
-
-    .day-pill.active .day-count {
-      background: rgba(212, 175, 106, 0.25);
-      color: var(--gold);
-    }
-
-    /* Spotlight Card */
-    .spotlight {
-      border-color: var(--gold-border);
-      background: linear-gradient(165deg, rgba(212, 175, 106, 0.08) 0%, var(--surface) 58%);
-    }
-
-    .spotlight-body {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-top: 10px;
-    }
-
-    .ring-wrap {
-      position: relative;
-      width: 66px;
-      height: 66px;
-      flex-shrink: 0;
-    }
-
+    .day-pill.active { border-color: var(--gold); background: var(--gold-soft); color: #fff8eb; }
+    .day-count { font-size: 10px; padding: 1px 6px; border-radius: 999px; background: var(--surface-3); color: var(--text-muted); }
+    .day-pill.active .day-count { background: rgba(212, 175, 106, 0.25); color: var(--gold); }
+    .spotlight { border-color: var(--gold-border); background: linear-gradient(165deg, rgba(212, 175, 106, 0.08) 0%, var(--surface) 58%); }
+    .spotlight-body { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
+    .ring-wrap { position: relative; width: 66px; height: 66px; flex-shrink: 0; }
     .ring-wrap svg { transform: rotate(-90deg); width: 66px; height: 66px; }
     .ring-bg { fill: none; stroke: var(--surface-3); stroke-width: 5.5; }
     .ring-fg { fill: none; stroke: var(--gold); stroke-width: 5.5; stroke-linecap: round; transition: stroke-dashoffset 0.45s ease; }
-    .ring-text {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #f6f8fc;
-    }
-
-    .book-title {
-      font-family: var(--font-serif);
-      font-size: 16.5px;
-      font-weight: 600;
-      color: #f6f8fc;
-      line-height: 1.3;
-    }
-
+    .ring-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 700; color: #f6f8fc; }
+    .book-title { font-family: var(--font-serif); font-size: 16.5px; font-weight: 600; color: #f6f8fc; line-height: 1.3; }
     .book-author { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
-
-    .bookmark-callout {
-      margin-top: 11px;
-      padding: 9px 11px;
-      background: var(--surface-2);
-      border-left: 2.5px solid var(--gold);
-      border-radius: 0 8px 8px 0;
-      font-size: 12px;
-      color: #cbd5e1;
-      text-align: justify;
-      hyphens: auto;
-    }
-
-    .badge {
-      display: inline-block;
-      font-size: 10.5px;
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: var(--surface-3);
-      color: var(--text-muted);
-      border: 1px solid var(--border);
-    }
-
-    .badge.gold {
-      background: var(--gold-soft);
-      border-color: var(--gold-border);
-      color: var(--gold);
-    }
-
-    .progress-bar {
-      width: 100%;
-      height: 6px;
-      background: var(--surface-3);
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 9px 0 4px;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: var(--gold);
-      border-radius: 999px;
-      transition: width 0.3s ease;
-    }
-
+    .bookmark-callout { margin-top: 11px; padding: 9px 11px; background: var(--surface-2); border-left: 2.5px solid var(--gold); border-radius: 0 8px 8px 0; font-size: 12px; color: #cbd5e1; text-align: justify; hyphens: auto; }
+    .badge { display: inline-block; font-size: 10.5px; padding: 2px 8px; border-radius: 6px; background: var(--surface-3); color: var(--text-muted); border: 1px solid var(--border); }
+    .badge.gold { background: var(--gold-soft); border-color: var(--gold-border); color: var(--gold); }
+    .progress-bar { width: 100%; height: 6px; background: var(--surface-3); border-radius: 999px; overflow: hidden; margin: 9px 0 4px; }
+    .progress-fill { height: 100%; background: var(--gold); border-radius: 999px; transition: width 0.3s ease; }
     .progress-fill.blue { background: var(--accent); }
     .progress-fill.green { background: var(--success); }
-
-    /* Routines */
-    .routine-card {
-      border-left: 3px solid var(--accent);
-    }
-
-    .routine-card.done-today {
-      border-left-color: var(--success);
-    }
-
-    .timer-display {
-      font-variant-numeric: tabular-nums;
-      font-size: 18px;
-      font-weight: 700;
-      color: #f6f8fc;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 8px;
-    }
-
-    /* Bottom Mobile Nav */
-    nav.bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(13, 17, 24, 0.96);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-      z-index: 40;
-    }
-
-    .nav-item {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      font-size: 10.5px;
-      padding: 5px 2px;
-      border-radius: 8px;
-    }
-
-    .nav-item.active {
-      color: var(--gold);
-      background: var(--gold-soft);
-    }
-
+    .routine-card { border-left: 3px solid var(--accent); }
+    .routine-card.done-today { border-left-color: var(--success); }
+    .timer-display { font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 700; color: #f6f8fc; background: var(--surface-2); border: 1px solid var(--border); padding: 4px 10px; border-radius: 8px; }
+    nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(13, 17, 24, 0.96); backdrop-filter: blur(12px); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); z-index: 40; }
+    .nav-item { border: none; background: transparent; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10.5px; padding: 5px 2px; border-radius: 8px; }
+    .nav-item.active { color: var(--gold); background: var(--gold-soft); }
     .nav-icon { font-size: 15px; line-height: 1.1; }
-
-    /* Modals */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(4, 6, 10, 0.82);
-      backdrop-filter: blur(5px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
-    }
-
+    .quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    .quick-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 12px; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--border); text-align: left; }
+    .quick-tile:hover { border-color: var(--gold-border); background: var(--gold-soft); }
+    .quick-tile strong { font-size: 13px; color: var(--gold); }
+    .quick-tile span { font-size: 11.5px; color: var(--text-muted); }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(4, 6, 10, 0.82); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
     .modal-backdrop.open { display: flex; }
-
-    .modal-box {
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      width: 100%;
-      max-width: 470px;
-      max-height: 88vh;
-      overflow-y: auto;
-      padding: 18px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-    }
-
+    .modal-box { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); width: 100%; max-width: 470px; max-height: 88vh; overflow-y: auto; padding: 18px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); }
     .field { margin-bottom: 12px; }
-    .field label {
-      display: block;
-      font-size: 11.5px;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 14px;
-      padding: 9px 11px;
-      border-radius: var(--radius-sm);
-      outline: none;
-    }
-
+    .field label { display: block; font-size: 11.5px; color: var(--text-muted); margin-bottom: 4px; }
+    input, select, textarea { width: 100%; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-family: inherit; font-size: 14px; padding: 9px 11px; border-radius: var(--radius-sm); outline: none; }
     input:focus, select:focus, textarea:focus { border-color: var(--gold); }
     textarea { min-height: 86px; resize: vertical; text-align: justify; hyphens: auto; }
-
-    /* Zen Mode */
-    .zen-overlay {
-      position: fixed;
-      inset: 0;
-      background: radial-gradient(circle at top, #121722 0%, #07090d 75%);
-      z-index: 90;
-      display: none;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 24px 18px;
-    }
-
+    .zen-overlay { position: fixed; inset: 0; background: radial-gradient(circle at top, #121722 0%, #07090d 75%); z-index: 90; display: none; flex-direction: column; justify-content: space-between; padding: 24px 18px; }
     .zen-overlay.open { display: flex; }
-
-    .zen-clock {
-      font-size: 54px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      text-align: center;
-      color: var(--gold);
-      letter-spacing: 0.03em;
-      margin: 16px 0;
-    }
-
-    /* Analytics & Heatmap */
-    .heatmap {
-      display: grid;
-      grid-template-columns: repeat(14, 1fr);
-      gap: 4px;
-      margin-top: 10px;
-    }
-
-    .heat-cell {
-      aspect-ratio: 1;
-      border-radius: 4px;
-      background: var(--surface-3);
-    }
+    .zen-clock { font-size: 54px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; color: var(--gold); letter-spacing: 0.03em; margin: 16px 0; }
+    .heatmap { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; margin-top: 10px; }
+    .heat-cell { aspect-ratio: 1; border-radius: 4px; background: var(--surface-3); }
     .heat-1 { background: rgba(212, 175, 106, 0.28); }
     .heat-2 { background: rgba(212, 175, 106, 0.58); }
     .heat-3 { background: rgba(212, 175, 106, 0.92); }
-
-    .axis-row {
-      margin-bottom: 10px;
-    }
-    .axis-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      margin-bottom: 4px;
-    }
-
-    /* Install Banner & Toast */
-    .install-banner {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--gold-soft);
-      border: 1px solid var(--gold-border);
-      border-radius: var(--radius);
-      padding: 11px 14px;
-      margin-bottom: 12px;
-    }
+    .axis-row { margin-bottom: 10px; }
+    .axis-meta { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+    .install-banner { display: none; align-items: center; justify-content: space-between; gap: 10px; background: var(--gold-soft); border: 1px solid var(--gold-border); border-radius: var(--radius); padding: 11px 14px; margin-bottom: 12px; }
     .install-banner.show { display: flex; }
-
-    .toast {
-      position: fixed;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--surface-3);
-      border: 1px solid var(--gold-border);
-      color: #f8fafc;
-      padding: 8px 15px;
-      border-radius: 999px;
-      font-size: 12px;
-      z-index: 120;
-      display: none;
-      max-width: 90vw;
-      text-align: center;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
-    }
+    .toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: var(--surface-3); border: 1px solid var(--gold-border); color: #f8fafc; padding: 8px 15px; border-radius: 999px; font-size: 12px; z-index: 120; display: none; max-width: 90vw; text-align: center; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5); }
     .toast.show { display: block; }
   </style>
 </head>
@@ -588,17 +136,11 @@
     <header class="topbar">
       <div class="topbar-meta">
         <span>Ψ · CLÍNICA & FORMAÇÃO</span>
-        <span id="sync-status" class="sync-badge"><span class="sync-dot"></span><span id="sync-label">Conectando...</span></span>
+        <span id="sync-status" class="sync-badge"><span class="sync-dot"></span><span id="sync-label">Iniciando...</span></span>
       </div>
       <div class="header-main">
         <h1 class="app-title">Diário de Leituras Psicanalíticas</h1>
-        <div class="top-nav-desktop" role="navigation" aria-label="Menu superior">
-          <button class="top-nav-btn active" data-tab="hoje" title="Agenda do Dia" onclick="switchTab('hoje')">◫ Hoje</button>
-          <button class="top-nav-btn" data-tab="acervo" title="Acervo de Livros" onclick="switchTab('acervo')">▤ Acervo</button>
-          <button class="top-nav-btn" data-tab="fichamento" title="Fichamento Teórico" onclick="switchTab('fichamento')">✎ Fichas</button>
-          <button class="top-nav-btn" data-tab="historico" title="Estatísticas e Concluídos" onclick="switchTab('historico')">✓ Concluídos</button>
-          <button class="top-nav-btn" data-tab="ajustes" title="Sincronização e Backup" onclick="switchTab('ajustes')">⚙ Ajustes</button>
-        </div>
+        <button id="btn-gestao" class="btn-exclusive-manage" onclick="toggleManageView()">⚙ Gestão & Ajustes</button>
       </div>
     </header>
 
@@ -614,29 +156,16 @@
   </div>
 
   <nav class="bottom-nav" aria-label="Navegação principal">
-    <button class="nav-item active" data-tab="hoje" onclick="switchTab('hoje')">
-      <span class="nav-icon">◫</span><span>Hoje</span>
-    </button>
-    <button class="nav-item" data-tab="acervo" onclick="switchTab('acervo')">
-      <span class="nav-icon">▤</span><span>Acervo</span>
-    </button>
-    <button class="nav-item" data-tab="fichamento" onclick="switchTab('fichamento')">
-      <span class="nav-icon">✎</span><span>Fichas</span>
-    </button>
-    <button class="nav-item" data-tab="historico" onclick="switchTab('historico')">
-      <span class="nav-icon">✓</span><span>Concluídos</span>
-    </button>
-    <button class="nav-item" data-tab="ajustes" onclick="switchTab('ajustes')">
-      <span class="nav-icon">⚙</span><span>Ajustes</span>
-    </button>
+    <button class="nav-item active" data-tab="hoje" onclick="switchTab('hoje')"><span class="nav-icon">◫</span><span>Hoje</span></button>
+    <button class="nav-item" data-tab="acervo" onclick="switchTab('acervo')"><span class="nav-icon">▤</span><span>Acervo</span></button>
+    <button class="nav-item" data-tab="fichamento" onclick="switchTab('fichamento')"><span class="nav-icon">✎</span><span>Fichas</span></button>
+    <button class="nav-item" data-tab="historico" onclick="switchTab('historico')"><span class="nav-icon">✓</span><span>Concluídos</span></button>
   </nav>
 
-  <!-- Modal Formulário / Sessão -->
   <div id="modal-main" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-main')">
     <div class="modal-box" id="modal-main-body"></div>
   </div>
 
-  <!-- Modal Segunda Confirmação -->
   <div id="modal-confirm" class="modal-backdrop">
     <div class="modal-box" style="max-width:390px">
       <div class="card-label" style="color:var(--gold);">Confirmação</div>
@@ -649,7 +178,6 @@
     </div>
   </div>
 
-  <!-- Modo Foco (Zen) -->
   <div id="zen-overlay" class="zen-overlay">
     <div class="row-between">
       <div>
@@ -658,7 +186,6 @@
       </div>
       <button class="sm" onclick="closeZen()">Sair (Esc)</button>
     </div>
-
     <div>
       <div id="zen-clock" class="zen-clock">00:00</div>
       <div class="btn-row" style="justify-content:center">
@@ -666,7 +193,6 @@
         <button class="solid" onclick="finishZenSession()">Concluir Sessão</button>
       </div>
     </div>
-
     <div class="field" style="max-width:620px;width:100%;margin:0 auto;">
       <label for="zen-note">Insight, citação ou articulação clínica desta sessão</label>
       <textarea id="zen-note" placeholder="Registre aqui um conceito, página ou associação teórica..."></textarea>
@@ -674,82 +200,46 @@
   </div>
 
   <script>
-    // =========================================================================
-    // 1. PWA MANIFEST & SERVICE WORKER (INSTALAÇÃO + OFFLINE)
-    // =========================================================================
-    (function setupPWA() {
-      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-        <rect width="512" height="512" rx="112" fill="#090b0f"/>
-        <rect x="36" y="36" width="440" height="440" rx="88" fill="#10141c" stroke="#d4af6a" stroke-width="14"/>
-        <text x="256" y="320" text-anchor="middle" font-family="Georgia, serif" font-size="240" font-weight="bold" fill="#d4af6a">Ψ</text>
-      </svg>`;
-      const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
-      document.getElementById("pwa-icon").href = iconUrl;
-      document.getElementById("pwa-apple-icon").href = iconUrl;
+    const APP_VERSION = "v4.0";
 
-      const startUrl = window.location.href.split("#")[0];
-      const scopeUrl = startUrl.substring(0, startUrl.lastIndexOf("/") + 1);
-      const manifestObj = {
-        name: "Diário de Leituras Psicanalíticas",
-        short_name: "Diário Ψ",
-        description: "Agenda de leituras psicanalíticas e rotinas IBRAPSI, ABRAFP e PCO com sincronização offline e em tempo real.",
-        start_url: startUrl,
-        scope: scopeUrl,
-        display: "standalone",
-        background_color: "#090b0f",
-        theme_color: "#090b0f",
-        orientation: "portrait",
-        icons: [
-          { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
-          { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
-        ]
-      };
-      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
-      document.getElementById("pwa-manifest").href = URL.createObjectURL(manifestBlob);
-
-      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-        const swCode = `
-          const CACHE_NAME = 'diario-psicanalise-v4';
-          self.addEventListener('install', (e) => {
-            self.skipWaiting();
-            e.waitUntil(
-              caches.open(CACHE_NAME).then((cache) => cache.addAll(['./', './index.html']).catch(() => {}))
-            );
-          });
-          self.addEventListener('activate', (e) => {
-            e.waitUntil(self.clients.claim());
-          });
-          self.addEventListener('fetch', (e) => {
-            if (e.request.method !== 'GET') return;
-            if (e.request.url.includes('supabase.co')) return;
-            e.respondWith(
-              fetch(e.request)
-                .then((res) => {
-                  const copy = res.clone();
-                  caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy)).catch(() => {});
-                  return res;
-                })
-                .catch(() => caches.match(e.request).then((cached) => cached || caches.match('./index.html')))
-            );
-          });
-        `;
-        const swBlob = new Blob([swCode], { type: "application/javascript" });
-        const swUrl = URL.createObjectURL(swBlob);
-        navigator.serviceWorker.register(swUrl).catch(() => {});
+    window.onerror = function (msg) {
+      const view = document.getElementById("app-view");
+      if (view && !view.innerHTML.trim()) {
+        view.innerHTML = '<div class="card"><div class="card-label" style="color:var(--danger);">Aviso de Recuperação</div><p style="font-size:13px;">' + String(msg) + '</p><div class="btn-row"><button class="solid" onclick="localStorage.clear();location.reload()">Resetar Cache Local</button></div></div>';
       }
+    };
+
+    function clone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    (function setupPWA() {
+      try {
+        const svgIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#090b0f"/><rect x="36" y="36" width="440" height="440" rx="88" fill="#10141c" stroke="#d4af6a" stroke-width="14"/><text x="256" y="320" text-anchor="middle" font-family="Georgia, serif" font-size="240" font-weight="bold" fill="#d4af6a">Ψ</text></svg>';
+        const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
+        document.getElementById("pwa-icon").href = iconUrl;
+        document.getElementById("pwa-apple-icon").href = iconUrl;
+        const startUrl = window.location.href.split("#")[0];
+        const scopeUrl = startUrl.substring(0, startUrl.lastIndexOf("/") + 1);
+        const manifestObj = {
+          name: "Diário de Leituras Psicanalíticas",
+          short_name: "Diário Ψ",
+          start_url: startUrl,
+          scope: scopeUrl,
+          display: "standalone",
+          background_color: "#090b0f",
+          theme_color: "#090b0f",
+          icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
+        };
+        document.getElementById("pwa-manifest").href = URL.createObjectURL(new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" }));
+      } catch (e) {}
     })();
 
     let deferredPrompt = null;
-    window.addEventListener("beforeinstallprompt", (e) => {
+    window.addEventListener("beforeinstallprompt", function (e) {
       e.preventDefault();
       deferredPrompt = e;
       document.getElementById("install-banner").classList.add("show");
-    });
-
-    window.addEventListener("appinstalled", () => {
-      deferredPrompt = null;
-      document.getElementById("install-banner").classList.remove("show");
-      showToast("Diário Ψ instalado com sucesso!");
     });
 
     async function triggerInstall() {
@@ -759,17 +249,15 @@
         deferredPrompt = null;
         document.getElementById("install-banner").classList.remove("show");
       } else {
-        showToast("Abra o menu do navegador (⋮) e toque em 'Instalar aplicativo' ou 'Criar atalho'.");
+        showToast("Abra o menu do navegador e toque em 'Instalar aplicativo' ou 'Criar atalho'.");
       }
     }
 
-    // =========================================================================
-    // 2. CONFIGURAÇÃO SUPABASE & ESTADO LOCAL-FIRST
-    // =========================================================================
     const DEFAULT_SUPABASE_URL = "https://ntmmptorujihlbutyplx.supabase.co";
     const DEFAULT_SUPABASE_KEY = "sb_publishable_jzVLMun86HOcBMi25ZVNBA_OZYv0qm2";
     const STORAGE_KEY = "diario_psicanalise_state_v2";
     const USER_RECORD_ID = "idpaulovitor_main";
+    const CURRENT_CATALOG_VERSION = 4;
 
     const DAYS = [
       { key: 1, short: "Seg", name: "Segunda-feira" },
@@ -781,101 +269,28 @@
       { key: 0, short: "Dom", name: "Domingo" }
     ];
 
+    const OFFICIAL_BOOKS = [
+      { id: "bk-seg-sonhos", title: "A Interpretação dos Sonhos", author: "S. Freud", publisher: "Companhia das Letras", axis: "Freud · Fundamentos", day: 1, totalPages: 736, currentPage: 0, dailyGoal: 14, lastNote: "", completed: false },
+      { id: "bk-ter-fink", title: "Introdução Clínica à Psicanálise Lacaniana", author: "Bruce Fink", publisher: "Zahar", axis: "Lacan · Clínica", day: 2, totalPages: 328, currentPage: 0, dailyGoal: 12, lastNote: "", completed: false },
+      { id: "bk-qua-neurose", title: "Neurose, Psicose e Perversão", author: "S. Freud", publisher: "Autêntica", axis: "Freud · Estruturas Clínicas", day: 3, totalPages: 225, currentPage: 0, dailyGoal: 10, lastNote: "", completed: false },
+      { id: "bk-qua-prazer", title: "Além do Princípio do Prazer", author: "S. Freud", publisher: "Autêntica", axis: "Freud · Metapsicologia", day: 3, totalPages: 512, currentPage: 0, dailyGoal: 10, lastNote: "", completed: false },
+      { id: "bk-qui-minerbo", title: "Neurose e Não Neurose", author: "Marion Minerbo", publisher: "Blucher", axis: "Psicopatologia · Clínica", day: 4, totalPages: 320, currentPage: 0, dailyGoal: 12, lastNote: "", completed: false },
+      { id: "bk-sex-sexualidade", title: "Três Ensaios sobre a Teoria da Sexualidade", author: "S. Freud", publisher: "Companhia das Letras", axis: "Freud · Sexualidade e Pulsão", day: 5, totalPages: 408, currentPage: 0, dailyGoal: 12, lastNote: "", completed: false },
+      { id: "bk-sab-corpo", title: "O Corpo Guarda as Marcas", author: "Bessel van der Kolk", publisher: "Sextante", axis: "Trauma · Neuropsicanálise", day: 6, totalPages: 480, currentPage: 0, dailyGoal: 15, lastNote: "", completed: false },
+      { id: "bk-dom-historias", title: "Histórias Clínicas", author: "S. Freud", publisher: "Autêntica", axis: "Freud · Casos Clínicos", day: 0, totalPages: 784, currentPage: 0, dailyGoal: 15, lastNote: "", completed: false }
+    ];
+
     const DEFAULT_STATE = {
+      catalogVersion: CURRENT_CATALOG_VERSION,
       updatedAt: new Date().toISOString(),
       supabaseUrl: DEFAULT_SUPABASE_URL,
       supabaseKey: DEFAULT_SUPABASE_KEY,
       confirmAllButtons: false,
-      books: [
-        {
-          id: "bk-1",
-          title: "Estudos sobre a Histeria (Vol. 2)",
-          author: "Sigmund Freud",
-          axis: "Freud · Fundamentos",
-          day: 1,
-          totalPages: 384,
-          currentPage: 96,
-          dailyGoal: 12,
-          lastNote: "Caso Anna O. e o método catártico.",
-          completed: false
-        },
-        {
-          id: "bk-2",
-          title: "Introdução Clínica à Psicanálise Lacaniana",
-          author: "Bruce Fink",
-          axis: "Lacan · Clínica",
-          day: 2,
-          totalPages: 312,
-          currentPage: 110,
-          dailyGoal: 10,
-          lastNote: "Diagnóstico diferencial: neurose, psicose e perversão.",
-          completed: false
-        },
-        {
-          id: "bk-3",
-          title: "O Corpo Guarda as Marcas",
-          author: "Bessel van der Kolk",
-          axis: "Neuropsicanálise · Trauma",
-          day: 3,
-          totalPages: 460,
-          currentPage: 140,
-          dailyGoal: 15,
-          lastNote: "Memória somática e regulação autonômica.",
-          completed: false
-        },
-        {
-          id: "bk-4",
-          title: "Introdução à Psicanálise de Crianças",
-          author: "Michele Roman Faria",
-          axis: "Clínica da Infância",
-          day: 4,
-          totalPages: 192,
-          currentPage: 64,
-          dailyGoal: 10,
-          lastNote: "O lugar dos pais na estruturação subjetiva.",
-          completed: false
-        },
-        {
-          id: "bk-5",
-          title: "O Prazer de Ler Freud",
-          author: "J.-D. Nasio",
-          axis: "Metapsicologia",
-          day: 5,
-          totalPages: 168,
-          currentPage: 84,
-          dailyGoal: 12,
-          lastNote: "Inconsciente, recalque e pulsão.",
-          completed: false
-        },
-        {
-          id: "bk-6",
-          title: "Édipo: O Complexo do Qual Nenhuma Criança Escapa",
-          author: "J.-D. Nasio",
-          axis: "Estruturação",
-          day: 6,
-          totalPages: 176,
-          currentPage: 52,
-          dailyGoal: 10,
-          lastNote: "Atravessamento edípico e castração simbólica.",
-          completed: false
-        },
-        {
-          id: "bk-7",
-          title: "Totem e Tabu",
-          author: "Sigmund Freud",
-          axis: "Psicanálise e Cultura",
-          day: 0,
-          totalPages: 240,
-          currentPage: 72,
-          dailyGoal: 12,
-          lastNote: "Ambivalência afetiva e origem da lei.",
-          completed: false
-        }
-      ],
+      books: clone(OFFICIAL_BOOKS),
       routines: [
-        { id: "rt-ibrapsi", name: "Estudo IBRAPSI", targetMin: 30, lastMaterial: "Módulo clínico · Escuta e transferência", lastLocation: "Aula 04" },
-        { id: "rt-abrafp", name: "Estudo ABRAFP", targetMin: 30, lastMaterial: "Seminário teórico · Formação continuada", lastLocation: "Unidade 02" },
-        { id: "rt-pco", name: "Estudo PCO", targetMin: 60, lastMaterial: "Psicanálise Clínica · AVA PCO", lastLocation: "Bloco 03" }
+        { id: "rt-pco", name: "Estudo PCO", targetMin: 60, lastMaterial: "Psicanálise Clínica · AVA PCO", lastLocation: "" },
+        { id: "rt-ibrapsi", name: "Estudo IBRAPSI", targetMin: 30, lastMaterial: "Formação Contínua · Módulo Clínico", lastLocation: "" },
+        { id: "rt-abrafp", name: "Estudo ABRAFP", targetMin: 30, lastMaterial: "Seminário Teórico · Formação", lastLocation: "" }
       ],
       adhoc: [],
       notes: [],
@@ -884,39 +299,89 @@
 
     let state = loadState();
     let currentTab = "hoje";
+    let previousTab = "hoje";
     let selectedDay = new Date().getDay();
     let viewMode = "dia";
     let timers = {};
     let zenContext = null;
     let supabaseClient = null;
-    let realtimeChannel = null;
     let syncTimeout = null;
     let pendingSync = false;
+
+    function sanitizeState(rawObj) {
+      const base = clone(DEFAULT_STATE);
+      const p = (rawObj && typeof rawObj === "object" && !Array.isArray(rawObj)) ? rawObj : {};
+      const validBooks = Array.isArray(p.books)
+        ? p.books.filter(function (x) { return x && typeof x === "object" && x.title; }).map(function (b, idx) {
+            return {
+              id: String(b.id || ("bk-item-" + idx)),
+              title: String(b.title),
+              author: String(b.author || "Autor"),
+              publisher: String(b.publisher || ""),
+              axis: String(b.axis || "Psicanálise"),
+              day: Number.isFinite(Number(b.day)) ? Number(b.day) : 1,
+              totalPages: Math.max(1, Number(b.totalPages) || 100),
+              currentPage: Math.max(0, Number(b.currentPage) || 0),
+              dailyGoal: Math.max(1, Number(b.dailyGoal) || 10),
+              lastNote: String(b.lastNote || ""),
+              completed: Boolean(b.completed)
+            };
+          })
+        : base.books;
+
+      const validRoutines = Array.isArray(p.routines)
+        ? p.routines.filter(function (x) { return x && typeof x === "object" && x.name; }).map(function (r, idx) {
+            return {
+              id: String(r.id || ("rt-item-" + idx)),
+              name: String(r.name),
+              targetMin: Math.max(5, Number(r.targetMin) || 30),
+              lastMaterial: String(r.lastMaterial || ""),
+              lastLocation: String(r.lastLocation || "")
+            };
+          })
+        : base.routines;
+
+      const merged = {
+        catalogVersion: Number(p.catalogVersion) || CURRENT_CATALOG_VERSION,
+        updatedAt: p.updatedAt || new Date().toISOString(),
+        supabaseUrl: p.supabaseUrl || DEFAULT_SUPABASE_URL,
+        supabaseKey: p.supabaseKey || DEFAULT_SUPABASE_KEY,
+        confirmAllButtons: Boolean(p.confirmAllButtons),
+        books: validBooks,
+        routines: validRoutines.length ? validRoutines : base.routines,
+        adhoc: Array.isArray(p.adhoc) ? p.adhoc.filter(function (x) { return x && x.title; }) : [],
+        notes: Array.isArray(p.notes) ? p.notes.filter(function (x) { return x && x.title; }) : [],
+        sessions: Array.isArray(p.sessions) ? p.sessions.filter(function (x) { return x && x.title; }) : []
+      };
+
+      if (!p.catalogVersion || Number(p.catalogVersion) < CURRENT_CATALOG_VERSION) {
+        merged.books = clone(OFFICIAL_BOOKS);
+        merged.catalogVersion = CURRENT_CATALOG_VERSION;
+        merged.updatedAt = new Date().toISOString();
+      }
+      return merged;
+    }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_STATE);
-        const parsed = JSON.parse(raw);
-        return {
-          ...structuredClone(DEFAULT_STATE),
-          ...parsed,
-          supabaseUrl: parsed.supabaseUrl || DEFAULT_SUPABASE_URL,
-          supabaseKey: parsed.supabaseKey || DEFAULT_SUPABASE_KEY
-        };
+        if (!raw) return clone(DEFAULT_STATE);
+        const clean = sanitizeState(JSON.parse(raw));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
+        return clean;
       } catch (e) {
-        return structuredClone(DEFAULT_STATE);
+        return clone(DEFAULT_STATE);
       }
     }
 
-    function saveState(skipCloud = false) {
+    function saveState(skipCloud) {
       state.updatedAt = new Date().toISOString();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       if (!skipCloud) {
         pendingSync = true;
         updateSyncBadge("pending", "Sincronizando...");
         clearTimeout(syncTimeout);
-        syncTimeout = setTimeout(() => pushToSupabase(), 1100);
+        syncTimeout = setTimeout(function () { pushToSupabase(); }, 1100);
       }
     }
 
@@ -937,42 +402,11 @@
         supabaseClient = window.supabase.createClient(state.supabaseUrl, state.supabaseKey);
         if (navigator.onLine) {
           pullFromSupabase();
-          setupRealtime();
         } else {
           updateSyncBadge("offline", "Offline · Salvo local");
         }
       } catch (e) {
         updateSyncBadge("offline", "Modo Local");
-      }
-    }
-
-    function setupRealtime() {
-      const isSandboxed = window.self !== window.top;
-      if (isSandboxed || !supabaseClient || !navigator.onLine) return;
-      try {
-        if (realtimeChannel) supabaseClient.removeChannel(realtimeChannel);
-        realtimeChannel = supabaseClient
-          .channel("reading-diaries-sync")
-          .on("postgres_changes", {
-            event: "*",
-            schema: "public",
-            table: "reading_diaries",
-            filter: `user_id=eq.${USER_RECORD_ID}`
-          }, (payload) => {
-            const remote = payload.new;
-            if (!remote || !remote.payload) return;
-            const remoteTime = new Date(remote.updated_at || remote.payload.updatedAt || 0).getTime();
-            const localTime = new Date(state.updatedAt || 0).getTime();
-            if (remoteTime > localTime + 800 && !pendingSync) {
-              state = { ...structuredClone(DEFAULT_STATE), ...remote.payload };
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-              render();
-              updateSyncBadge("ok", "Sincronizado");
-            }
-          })
-          .subscribe();
-      } catch (e) {
-        // Fallback silencioso para HTTPS polling
       }
     }
 
@@ -984,16 +418,11 @@
       }
       if (!supabaseClient) return;
       try {
-        const { error } = await supabaseClient
+        const res = await supabaseClient
           .from("reading_diaries")
-          .upsert({
-            user_id: USER_RECORD_ID,
-            payload: state,
-            updated_at: state.updatedAt
-          }, { onConflict: "user_id" });
-
-        if (error) {
-          updateSyncBadge("offline", "Erro sync (" + (error.code || "DB") + ")");
+          .upsert({ user_id: USER_RECORD_ID, payload: state, updated_at: state.updatedAt }, { onConflict: "user_id" });
+        if (res.error) {
+          updateSyncBadge("offline", "Erro sync (" + (res.error.code || "DB") + ")");
         } else {
           pendingSync = false;
           updateSyncBadge("ok", "Sincronizado");
@@ -1006,21 +435,21 @@
     async function pullFromSupabase() {
       if (!navigator.onLine || !supabaseClient) return;
       try {
-        const { data, error } = await supabaseClient
+        const res = await supabaseClient
           .from("reading_diaries")
           .select("payload, updated_at")
           .eq("user_id", USER_RECORD_ID)
           .maybeSingle();
-
-        if (error) {
+        if (res.error) {
           updateSyncBadge("offline", "Erro leitura DB");
           return;
         }
-        if (data && data.payload) {
+        const data = res.data;
+        if (data && data.payload && Number(data.payload.catalogVersion || 0) >= CURRENT_CATALOG_VERSION) {
           const remoteTime = new Date(data.updated_at || data.payload.updatedAt || 0).getTime();
           const localTime = new Date(state.updatedAt || 0).getTime();
           if (remoteTime > localTime && !pendingSync) {
-            state = { ...structuredClone(DEFAULT_STATE), ...data.payload };
+            state = sanitizeState(data.payload);
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             render();
             updateSyncBadge("ok", "Sincronizado");
@@ -1035,28 +464,11 @@
       }
     }
 
-    window.addEventListener("online", () => {
-      showToast("Internet restaurada! Sincronizando backup...");
-      pushToSupabase();
-      setupRealtime();
-    });
+    window.addEventListener("online", function () { showToast("Conexão restaurada! Sincronizando..."); pushToSupabase(); });
+    window.addEventListener("offline", function () { updateSyncBadge("offline", "Sem internet · Salvo local"); });
 
-    window.addEventListener("offline", () => {
-      updateSyncBadge("offline", "Sem internet · Salvo local");
-    });
-
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && navigator.onLine) {
-        if (pendingSync) pushToSupabase();
-        else pullFromSupabase();
-      }
-    });
-
-    // =========================================================================
-    // 3. UTILITÁRIOS, SEGURANÇA HTML E CONFIRMAÇÃO
-    // =========================================================================
     function esc(str) {
-      return String(str ?? "")
+      return String(str == null ? "" : str)
         .replace(/&/g, "&")
         .replace(/</g, "<")
         .replace(/>/g, ">")
@@ -1065,8 +477,8 @@
     }
 
     let confirmResolver = null;
-    function askConfirm(title, desc, isDanger = false) {
-      return new Promise((resolve) => {
+    function askConfirm(title, desc, isDanger) {
+      return new Promise(function (resolve) {
         confirmResolver = resolve;
         document.getElementById("confirm-title").textContent = title;
         document.getElementById("confirm-desc").textContent = desc;
@@ -1076,17 +488,14 @@
       });
     }
 
-    async function maybeConfirm(title, desc, isDanger = false) {
+    async function maybeConfirm(title, desc, isDanger) {
       if (!isDanger && !state.confirmAllButtons) return true;
       return await askConfirm(title, desc, isDanger);
     }
 
     function resolveConfirm(val) {
       document.getElementById("modal-confirm").classList.remove("open");
-      if (confirmResolver) {
-        confirmResolver(val);
-        confirmResolver = null;
-      }
+      if (confirmResolver) { confirmResolver(val); confirmResolver = null; }
     }
 
     function showToast(msg) {
@@ -1094,58 +503,50 @@
       t.textContent = msg;
       t.classList.add("show");
       clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.remove("show"), 2800);
+      t._timer = setTimeout(function () { t.classList.remove("show"); }, 2800);
     }
 
-    function closeModal(id) {
-      document.getElementById(id).classList.remove("open");
-    }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
     function formatTime(sec) {
       const m = Math.floor(sec / 60).toString().padStart(2, "0");
       const s = (sec % 60).toString().padStart(2, "0");
-      return `${m}:${s}`;
+      return m + ":" + s;
     }
 
     async function toggleTimer(id) {
       if (!timers[id]) timers[id] = { elapsed: 0, running: false, interval: null };
       const t = timers[id];
-      const ok = await maybeConfirm(
-        t.running ? "Pausar cronômetro?" : "Iniciar cronômetro?",
-        "Controle de tempo da sessão atual."
-      );
+      const ok = await maybeConfirm(t.running ? "Pausar cronômetro?" : "Iniciar cronômetro?", "Controle de tempo da sessão.");
       if (!ok) return;
-
       if (t.running) {
         clearInterval(t.interval);
         t.running = false;
       } else {
         t.running = true;
-        t.interval = setInterval(() => {
+        t.interval = setInterval(function () {
           t.elapsed++;
           const el = document.getElementById("timer-" + id);
           if (el) el.textContent = formatTime(t.elapsed);
-          if (zenContext && zenContext.id === id) {
-            document.getElementById("zen-clock").textContent = formatTime(t.elapsed);
-          }
+          if (zenContext && zenContext.id === id) document.getElementById("zen-clock").textContent = formatTime(t.elapsed);
         }, 1000);
       }
       render();
     }
 
     function openZen(id) {
-      const book = state.books.find((b) => b.id === id);
-      const routine = state.routines.find((r) => r.id === id);
+      const book = state.books.find(function (b) { return b.id === id; });
+      const routine = state.routines.find(function (r) { return r.id === id; });
       const title = book ? book.title : (routine ? routine.name : "Sessão de Leitura");
       if (!timers[id]) timers[id] = { elapsed: 0, running: false, interval: null };
-      zenContext = { id, title };
+      zenContext = { id: id, title: title };
       document.getElementById("zen-title").textContent = title;
       document.getElementById("zen-clock").textContent = formatTime(timers[id].elapsed);
       document.getElementById("zen-note").value = "";
       document.getElementById("zen-overlay").classList.add("open");
       if (!timers[id].running) {
         timers[id].running = true;
-        timers[id].interval = setInterval(() => {
+        timers[id].interval = setInterval(function () {
           timers[id].elapsed++;
           document.getElementById("zen-clock").textContent = formatTime(timers[id].elapsed);
         }, 1000);
@@ -1157,102 +558,85 @@
       if (!zenContext) return;
       const t = timers[zenContext.id];
       if (!t) return;
-      if (t.running) {
-        clearInterval(t.interval);
-        t.running = false;
-      } else {
+      if (t.running) { clearInterval(t.interval); t.running = false; }
+      else {
         t.running = true;
-        t.interval = setInterval(() => {
-          t.elapsed++;
-          document.getElementById("zen-clock").textContent = formatTime(t.elapsed);
+        t.interval = setInterval(function () {
+          timers[zenContext.id].elapsed++;
+          document.getElementById("zen-clock").textContent = formatTime(timers[zenContext.id].elapsed);
         }, 1000);
       }
       document.getElementById("zen-toggle-btn").textContent = t.running ? "Pausar (Espaço)" : "Retomar (Espaço)";
     }
 
-    function closeZen() {
-      document.getElementById("zen-overlay").classList.remove("open");
-      zenContext = null;
-      render();
-    }
+    function closeZen() { document.getElementById("zen-overlay").classList.remove("open"); zenContext = null; render(); }
 
     function finishZenSession() {
       if (!zenContext) return;
-      const { id } = zenContext;
+      const id = zenContext.id;
       const noteText = document.getElementById("zen-note").value.trim();
       closeZen();
-      if (id.startsWith("bk-")) openLogBookModal(id, noteText);
+      if (id.indexOf("bk-") === 0) openLogBookModal(id, noteText);
       else openLogRoutineModal(id, noteText);
     }
 
-    document.addEventListener("keydown", (e) => {
-      if (document.getElementById("zen-overlay").classList.contains("open")) {
-        if (e.key === "Escape") closeZen();
-        if (e.code === "Space" && document.activeElement.tagName !== "TEXTAREA") {
-          e.preventDefault();
-          toggleZenTimer();
-        }
-      }
-    });
-
-    // =========================================================================
-    // 4. NAVEGAÇÃO E RENDERIZAÇÃO
-    // =========================================================================
     function switchTab(tab) {
+      if (tab !== "gestao") previousTab = tab;
       currentTab = tab;
-      document.querySelectorAll(".nav-item, .top-nav-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.tab === tab);
-      });
+      document.querySelectorAll(".nav-item").forEach(function (b) { b.classList.toggle("active", b.dataset.tab === tab); });
+      const btnGestao = document.getElementById("btn-gestao");
+      if (btnGestao) {
+        btnGestao.classList.toggle("active", tab === "gestao");
+        btnGestao.textContent = tab === "gestao" ? "← Voltar" : "⚙ Gestão & Ajustes";
+      }
       render();
     }
 
-    function selectDay(dayKey) {
-      selectedDay = dayKey;
-      viewMode = "dia";
-      render();
+    function toggleManageView() {
+      if (currentTab === "gestao") switchTab(previousTab || "hoje");
+      else switchTab("gestao");
     }
 
-    function setViewMode(mode) {
-      viewMode = mode;
-      render();
-    }
+    function selectDay(dayKey) { selectedDay = dayKey; viewMode = "dia"; render(); }
+    function setViewMode(mode) { viewMode = mode; render(); }
 
     function getRoutineMinutesToday(routineId) {
       const todayPrefix = new Date().toISOString().slice(0, 10);
       return state.sessions
-        .filter((s) => s.routineId === routineId && (s.date || "").startsWith(todayPrefix))
-        .reduce((acc, s) => acc + (Number(s.minutes) || 0), 0);
+        .filter(function (s) { return s.routineId === routineId && (s.date || "").indexOf(todayPrefix) === 0; })
+        .reduce(function (acc, s) { return acc + (Number(s.minutes) || 0); }, 0);
     }
 
     function render() {
       const view = document.getElementById("app-view");
-      if (currentTab === "hoje") view.innerHTML = renderHoje();
-      else if (currentTab === "acervo") view.innerHTML = renderAcervo();
-      else if (currentTab === "fichamento") view.innerHTML = renderFichamento();
-      else if (currentTab === "historico") view.innerHTML = renderHistorico();
-      else if (currentTab === "ajustes") view.innerHTML = renderAjustes();
+      if (!view) return;
+      try {
+        if (currentTab === "hoje") view.innerHTML = renderHoje();
+        else if (currentTab === "acervo") view.innerHTML = renderAcervo();
+        else if (currentTab === "fichamento") view.innerHTML = renderFichamento();
+        else if (currentTab === "historico") view.innerHTML = renderHistorico();
+        else if (currentTab === "gestao") view.innerHTML = renderGestao();
+      } catch (err) {
+        state = clone(DEFAULT_STATE);
+        saveState(true);
+        view.innerHTML = renderHoje();
+      }
     }
 
     function renderHoje() {
       const todayIdx = new Date().getDay();
-      const dayObj = DAYS.find((d) => d.key === selectedDay) || DAYS[0];
-      const activeBooks = state.books.filter((b) => !b.completed);
+      const dayObj = DAYS.find(function (d) { return d.key === selectedDay; }) || DAYS[0];
+      const activeBooks = state.books.filter(function (b) { return !b.completed; });
       const dayBooks = viewMode === "semana"
         ? activeBooks
-        : activeBooks.filter((b) => Number(b.day) === Number(selectedDay));
-
+        : activeBooks.filter(function (b) { return Number(b.day) === Number(selectedDay); });
       const spotlightBook = dayBooks[0];
 
-      const daysBar = DAYS.map((d) => {
-        const count = activeBooks.filter((b) => Number(b.day) === d.key).length;
+      const daysBar = DAYS.map(function (d) {
+        const count = activeBooks.filter(function (b) { return Number(b.day) === d.key; }).length;
         const isSel = d.key === selectedDay && viewMode === "dia";
         const isToday = d.key === todayIdx;
-        return `
-          <button class="day-pill ${isSel ? "active" : ""} ${isToday ? "today-mark" : ""}" onclick="selectDay(${d.key})">
-            <span>${d.short}</span>
-            <span class="day-count">${count}</span>
-          </button>
-        `;
+        return '<button class="day-pill ' + (isSel ? "active " : "") + (isToday ? "today-mark" : "") + '" onclick="selectDay(' + d.key + ')"><span>' + d.short + '</span><span class="day-count">' + count + '</span></button>';
       }).join("");
 
       let spotlightHtml = "";
@@ -1263,375 +647,218 @@
         const remPages = Math.max(0, spotlightBook.totalPages - spotlightBook.currentPage);
         const remSessions = Math.ceil(remPages / Math.max(1, spotlightBook.dailyGoal || 10));
         const t = timers[spotlightBook.id] || { elapsed: 0, running: false };
+        const pubText = spotlightBook.publisher ? " (" + esc(spotlightBook.publisher) + ")" : "";
 
-        spotlightHtml = `
-          <section class="card spotlight">
-            <div class="row-between">
-              <span class="card-label" style="color:var(--gold);">Leitura do Dia · ${dayObj.name}</span>
-              <span class="badge gold">${esc(spotlightBook.axis || "Psicanálise")}</span>
-            </div>
-            <div class="spotlight-body">
-              <div class="ring-wrap">
-                <svg viewBox="0 0 66 66">
-                  <circle class="ring-bg" cx="33" cy="33" r="27"></circle>
-                  <circle class="ring-fg" cx="33" cy="33" r="27" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"></circle>
-                </svg>
-                <div class="ring-text">${pct}%</div>
-              </div>
-              <div style="flex:1;min-width:0;">
-                <div class="book-title">${esc(spotlightBook.title)}</div>
-                <div class="book-author">${esc(spotlightBook.author)} · Pág. ${spotlightBook.currentPage} de ${spotlightBook.totalPages}</div>
-                <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">
-                  Meta diária: ${spotlightBook.dailyGoal} págs · ~${remSessions} sessões restantes
-                </div>
-              </div>
-            </div>
-            ${spotlightBook.lastNote ? `<div class="bookmark-callout"><strong style="color:var(--gold);">Continuar de onde parei:</strong> ${esc(spotlightBook.lastNote)}</div>` : ""}
-            <div class="btn-row">
-              <button class="gold" onclick="toggleTimer('${spotlightBook.id}')">
-                ${t.running ? "Pausar" : "Iniciar"} (<span id="timer-${spotlightBook.id}">${formatTime(t.elapsed)}</span>)
-              </button>
-              <button onclick="openZen('${spotlightBook.id}')">Modo Foco</button>
-              <button class="xs" title="Avançar +1 página" onclick="quickIncrementPage('${spotlightBook.id}', 1)">+1 pág</button>
-              <button class="solid" onclick="openLogBookModal('${spotlightBook.id}')">Registrar Páginas</button>
-            </div>
-          </section>
-        `;
+        spotlightHtml = '<section class="card spotlight">' +
+          '<div class="row-between"><span class="card-label" style="color:var(--gold);">Leitura do Dia · ' + dayObj.name + '</span><span class="badge gold">' + esc(spotlightBook.axis || "Psicanálise") + '</span></div>' +
+          '<div class="spotlight-body">' +
+            '<div class="ring-wrap"><svg viewBox="0 0 66 66"><circle class="ring-bg" cx="33" cy="33" r="27"></circle><circle class="ring-fg" cx="33" cy="33" r="27" stroke-dasharray="' + circ + '" stroke-dashoffset="' + offset + '"></circle></svg><div class="ring-text">' + pct + '%</div></div>' +
+            '<div style="flex:1;min-width:0;">' +
+              '<div class="book-title">' + esc(spotlightBook.title) + '</div>' +
+              '<div class="book-author">' + esc(spotlightBook.author) + pubText + ' · Pág. ' + spotlightBook.currentPage + ' de ' + spotlightBook.totalPages + '</div>' +
+              '<div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">Meta diária: ' + spotlightBook.dailyGoal + ' págs · ~' + remSessions + ' sessões restantes</div>' +
+            '</div>' +
+          '</div>' +
+          (spotlightBook.lastNote ? '<div class="bookmark-callout"><strong style="color:var(--gold);">Continuar de onde parei:</strong> ' + esc(spotlightBook.lastNote) + '</div>' : '') +
+          '<div class="btn-row">' +
+            '<button class="gold" onclick="toggleTimer(\'' + spotlightBook.id + '\')">' + (t.running ? "Pausar" : "Iniciar") + ' (<span id="timer-' + spotlightBook.id + '">' + formatTime(t.elapsed) + '</span>)</button>' +
+            '<button onclick="openZen(\'' + spotlightBook.id + '\')">Modo Foco</button>' +
+            '<button class="xs" onclick="quickIncrementPage(\'' + spotlightBook.id + '\', 1)">+1 pág</button>' +
+            '<button class="solid" onclick="openLogBookModal(\'' + spotlightBook.id + '\')">Registrar Páginas</button>' +
+          '</div>' +
+        '</section>';
       } else {
-        spotlightHtml = `
-          <section class="card">
-            <div class="card-label">${dayObj.name}</div>
-            <p class="book-author">Nenhuma obra vinculada a este dia. Adicione um livro ou alterne para a visão Semanal.</p>
-          </section>
-        `;
+        spotlightHtml = '<section class="card"><div class="card-label">' + dayObj.name + '</div><p class="book-author">Nenhuma obra vinculada a este dia. Use o botão <strong>⚙ Gestão & Ajustes</strong> no topo para cadastrar.</p></section>';
       }
 
-      const secondaryBooks = viewMode === "semana" ? dayBooks.slice(1) : dayBooks.slice(1);
-      const otherBooksHtml = secondaryBooks.map((b) => {
+      const otherBooksHtml = dayBooks.slice(1).map(function (b) {
         const pct = Math.min(100, Math.round((b.currentPage / Math.max(1, b.totalPages)) * 100));
-        const dName = DAYS.find((d) => d.key === Number(b.day))?.short || "";
-        return `
-          <div class="card">
-            <div class="row-between">
-              <div style="min-width:0;flex:1;">
-                <div class="book-title" style="font-size:15px;">${esc(b.title)}</div>
-                <div class="book-author">${esc(b.author)} · ${dName} · Pág. ${b.currentPage}/${b.totalPages} (${pct}%)</div>
-              </div>
-              <button class="sm gold" onclick="openLogBookModal('${b.id}')">+ Páginas</button>
-            </div>
-            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
-          </div>
-        `;
+        const foundDay = DAYS.find(function (d) { return d.key === Number(b.day); });
+        const dName = foundDay ? foundDay.short : "";
+        const pubText = b.publisher ? " (" + esc(b.publisher) + ")" : "";
+        return '<div class="card">' +
+          '<div class="row-between">' +
+            '<div style="min-width:0;flex:1;"><div class="book-title" style="font-size:15px;">' + esc(b.title) + '</div><div class="book-author">' + esc(b.author) + pubText + ' · ' + dName + ' · Pág. ' + b.currentPage + '/' + b.totalPages + ' (' + pct + '%)</div></div>' +
+            '<div style="display:flex;gap:5px;">' +
+              (viewMode === "dia" ? '<button class="xs" onclick="prioritizeBook(\'' + b.id + '\')">↑ Priorizar</button>' : '') +
+              '<button class="sm gold" onclick="openLogBookModal(\'' + b.id + '\')">+ Páginas</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="progress-bar"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+        '</div>';
       }).join("");
 
-      const routinesHtml = state.routines.map((r) => {
+      const routinesHtml = state.routines.map(function (r) {
         const t = timers[r.id] || { elapsed: 0, running: false };
         const studiedToday = getRoutineMinutesToday(r.id);
         const pctToday = Math.min(100, Math.round((studiedToday / Math.max(1, r.targetMin)) * 100));
         const isDone = studiedToday >= r.targetMin;
-        return `
-          <div class="card routine-card ${isDone ? "done-today" : ""}">
-            <div class="row-between">
-              <div style="flex:1;min-width:0;">
-                <div class="card-label">Formação · Hoje: ${studiedToday}/${r.targetMin} min ${isDone ? "✓" : ""}</div>
-                <div class="book-title" style="font-size:15px;">${esc(r.name)}</div>
-                <div class="book-author">${esc(r.lastMaterial || "Material de estudo")} ${r.lastLocation ? `(${esc(r.lastLocation)})` : ""}</div>
-              </div>
-              <div class="timer-display" id="timer-${r.id}">${formatTime(t.elapsed)}</div>
-            </div>
-            <div class="progress-bar"><div class="progress-fill ${isDone ? "green" : "blue"}" style="width:${pctToday}%"></div></div>
-            <div class="btn-row">
-              <button class="primary sm" onclick="toggleTimer('${r.id}')">${t.running ? "Pausar" : "Cronometrar"}</button>
-              <button class="sm" onclick="openZen('${r.id}')">Modo Foco</button>
-              <button class="success sm" onclick="openLogRoutineModal('${r.id}')">Registrar Estudo</button>
-            </div>
-          </div>
-        `;
+        return '<div class="card routine-card ' + (isDone ? "done-today" : "") + '">' +
+          '<div class="row-between">' +
+            '<div style="flex:1;min-width:0;"><div class="card-label">Formação · Hoje: ' + studiedToday + '/' + r.targetMin + ' min ' + (isDone ? "✓" : "") + '</div><div class="book-title" style="font-size:15px;">' + esc(r.name) + '</div><div class="book-author">' + esc(r.lastMaterial || "Material de estudo") + (r.lastLocation ? " (" + esc(r.lastLocation) + ")" : "") + '</div></div>' +
+            '<div class="timer-display" id="timer-' + r.id + '">' + formatTime(t.elapsed) + '</div>' +
+          '</div>' +
+          '<div class="progress-bar"><div class="progress-fill ' + (isDone ? "green" : "blue") + '" style="width:' + pctToday + '%"></div></div>' +
+          '<div class="btn-row">' +
+            '<button class="primary sm" onclick="toggleTimer(\'' + r.id + '\')">' + (t.running ? "Pausar" : "Cronometrar") + '</button>' +
+            '<button class="sm" onclick="openZen(\'' + r.id + '\')">Modo Foco</button>' +
+            '<button class="success sm" onclick="openLogRoutineModal(\'' + r.id + '\')">Registrar Estudo</button>' +
+          '</div>' +
+        '</div>';
       }).join("");
 
-      const adhocHtml = state.adhoc.map((a) => `
-        <div class="card">
-          <div class="row-between">
-            <div style="flex:1;min-width:0;">
-              <span class="badge">${esc(a.type)}</span>
-              <div class="book-title" style="font-size:15px;margin-top:4px;">${esc(a.title)}</div>
-              <div class="book-author">${esc(a.note || "Leitura avulsa")}</div>
-            </div>
-            <button class="sm success" onclick="completeAdhoc('${a.id}')">Concluir</button>
-          </div>
-        </div>
-      `).join("");
+      const adhocHtml = state.adhoc.map(function (a) {
+        return '<div class="card"><div class="row-between"><div style="flex:1;min-width:0;"><span class="badge">' + esc(a.type) + '</span><div class="book-title" style="font-size:15px;margin-top:4px;">' + esc(a.title) + '</div><div class="book-author">' + esc(a.note || "Leitura avulsa") + '</div></div><button class="sm success" onclick="completeAdhoc(\'' + a.id + '\')">Concluir</button></div></div>';
+      }).join("");
 
-      return `
-        <section class="card">
-          <div class="row-between">
-            <div>
-              <div class="card-label">Dia Selecionado</div>
-              <h2 style="font-family:var(--font-serif);font-size:18px;">${dayObj.name}${selectedDay === todayIdx ? " · Hoje" : ""}</h2>
-            </div>
-            <div style="display:flex;gap:5px;">
-              <button class="xs ${selectedDay === todayIdx && viewMode === "dia" ? "gold" : ""}" onclick="selectDay(${todayIdx})">Hoje</button>
-              <button class="xs ${viewMode === "dia" ? "gold" : ""}" onclick="setViewMode('dia')">Dia</button>
-              <button class="xs ${viewMode === "semana" ? "gold" : ""}" onclick="setViewMode('semana')">Semana</button>
-            </div>
-          </div>
-
-          <div class="days-strip">${daysBar}</div>
-
-          <div class="btn-row">
-            <button class="sm gold" onclick="openBookForm()">+ Adicionar Livro</button>
-            <button class="sm" onclick="openAdhocForm()">+ Rotina Avulsa</button>
-          </div>
-        </section>
-
-        ${spotlightHtml}
-        ${otherBooksHtml}
-
-        <div class="section-header">
-          <span class="card-label" style="margin:0;">Formação Continuada (2h/dia)</span>
-        </div>
-        ${routinesHtml}
-
-        ${state.adhoc.length ? `<div class="section-header"><span class="card-label" style="margin:0;">Rotinas Avulsas</span></div>${adhocHtml}` : ""}
-      `;
+      return '<section class="card">' +
+        '<div class="row-between">' +
+          '<div><div class="card-label">Dia Selecionado</div><h2 style="font-family:var(--font-serif);font-size:18px;">' + dayObj.name + (selectedDay === todayIdx ? " · Hoje" : "") + '</h2></div>' +
+          '<div style="display:flex;gap:5px;">' +
+            '<button class="xs ' + (selectedDay === todayIdx && viewMode === "dia" ? "gold" : "") + '" onclick="selectDay(' + todayIdx + ')">Hoje</button>' +
+            '<button class="xs ' + (viewMode === "dia" ? "gold" : "") + '" onclick="setViewMode(\'dia\')">Dia</button>' +
+            '<button class="xs ' + (viewMode === "semana" ? "gold" : "") + '" onclick="setViewMode(\'semana\')">Semana</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="days-strip">' + daysBar + '</div>' +
+      '</section>' +
+      spotlightHtml + otherBooksHtml +
+      '<div class="section-header"><span class="card-label" style="margin:0;">Formação Continuada (Diária)</span></div>' +
+      routinesHtml +
+      (state.adhoc.length ? '<div class="section-header"><span class="card-label" style="margin:0;">Rotinas Avulsas</span></div>' + adhocHtml : '');
     }
 
     function renderAcervo() {
-      const books = state.books.filter((b) => !b.completed);
-      return `
-        <div class="row-between" style="margin-bottom:12px;">
-          <div>
-            <div class="card-label">Biblioteca Ativa</div>
-            <h2 style="font-family:var(--font-serif);font-size:18px;">Obras em Andamento (${books.length})</h2>
-          </div>
-          <button class="solid sm" onclick="openBookForm()">+ Novo Livro</button>
-        </div>
-        ${books.map((b) => {
+      const books = state.books.filter(function (b) { return !b.completed; });
+      return '<div class="row-between" style="margin-bottom:12px;"><div><div class="card-label">Biblioteca Ativa</div><h2 style="font-family:var(--font-serif);font-size:18px;">Obras em Andamento (' + books.length + ')</h2></div><button class="gold sm" onclick="switchTab(\'gestao\')">⚙ Gerenciar</button></div>' +
+        (books.map(function (b) {
           const pct = Math.min(100, Math.round((b.currentPage / Math.max(1, b.totalPages)) * 100));
-          const dName = DAYS.find((d) => d.key === Number(b.day))?.name || "";
-          return `
-            <div class="card">
-              <div class="row-between">
-                <span class="badge">${dName}</span>
-                <span class="badge gold">${esc(b.axis || "Psicanálise")}</span>
-              </div>
-              <div class="book-title" style="margin-top:8px;">${esc(b.title)}</div>
-              <div class="book-author">${esc(b.author)} · Pág. ${b.currentPage} de ${b.totalPages} (${pct}%)</div>
-              <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
-              <div class="btn-row">
-                <button class="sm gold" onclick="openLogBookModal('${b.id}')">+ Páginas</button>
-                <button class="sm" onclick="openBookForm('${b.id}')">Editar</button>
-                <button class="sm success" onclick="completeBook('${b.id}')">Concluir</button>
-                <button class="sm danger" onclick="deleteBook('${b.id}')">Excluir</button>
-              </div>
-            </div>
-          `;
-        }).join("") || `<div class="card"><p class="book-author">Nenhum livro ativo no acervo.</p></div>`}
-      `;
+          const foundDay = DAYS.find(function (d) { return d.key === Number(b.day); });
+          const dName = foundDay ? foundDay.name : "";
+          const pubText = b.publisher ? " · " + esc(b.publisher) : "";
+          return '<div class="card">' +
+            '<div class="row-between"><span class="badge">' + dName + '</span><span class="badge gold">' + esc(b.axis || "Psicanálise") + '</span></div>' +
+            '<div class="book-title" style="margin-top:8px;">' + esc(b.title) + '</div>' +
+            '<div class="book-author">' + esc(b.author) + pubText + ' · Pág. ' + b.currentPage + ' de ' + b.totalPages + ' (' + pct + '%)</div>' +
+            '<div class="progress-bar"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+            '<div class="btn-row"><button class="sm gold" onclick="openLogBookModal(\'' + b.id + '\')">+ Páginas</button><button class="sm success" onclick="completeBook(\'' + b.id + '\')">Concluir</button></div>' +
+          '</div>';
+        }).join("") || '<div class="card"><p class="book-author">Nenhum livro ativo no acervo.</p></div>');
     }
 
     function renderFichamento() {
       const q = (window._fichaQuery || "").toLowerCase();
-      const filtered = state.notes.filter((n) =>
-        (n.title || "").toLowerCase().includes(q) || (n.content || "").toLowerCase().includes(q)
-      );
-      return `
-        <div class="row-between" style="margin-bottom:12px;">
-          <div>
-            <div class="card-label">Caderno Teórico</div>
-            <h2 style="font-family:var(--font-serif);font-size:18px;">Fichamento & Citações (${state.notes.length})</h2>
-          </div>
-          <button class="solid sm" onclick="openNoteForm()">+ Nova Ficha</button>
-        </div>
-        <div class="field">
-          <input type="search" placeholder="Pesquisar por autor, conceito ou obra..." value="${esc(window._fichaQuery || "")}" oninput="window._fichaQuery=this.value;render()" />
-        </div>
-        ${filtered.map((n) => `
-          <div class="card">
-            <div class="row-between">
-              <strong style="font-family:var(--font-serif);font-size:14.5px;color:var(--gold);">${esc(n.title)}</strong>
-              <span class="badge">${n.page ? "Pág. " + esc(n.page) : esc(n.date)}</span>
-            </div>
-            <p style="font-size:13px;margin-top:8px;text-align:justify;hyphens:auto;color:#dbe4f3;">${esc(n.content)}</p>
-            <div class="btn-row">
-              <button class="xs" onclick="copyNoteText('${n.id}')">Copiar citação</button>
-              <button class="xs danger" onclick="deleteNote('${n.id}')">Excluir</button>
-            </div>
-          </div>
-        `).join("") || `<div class="card"><p class="book-author">Nenhuma ficha registrada ainda. Suas anotações de leitura aparecem aqui automaticamente.</p></div>`}
-      `;
+      const filtered = state.notes.filter(function (n) {
+        return (n.title || "").toLowerCase().indexOf(q) >= 0 || (n.content || "").toLowerCase().indexOf(q) >= 0;
+      });
+      return '<div class="row-between" style="margin-bottom:12px;"><div><div class="card-label">Caderno Teórico</div><h2 style="font-family:var(--font-serif);font-size:18px;">Fichamento & Citações (' + state.notes.length + ')</h2></div><button class="solid sm" onclick="openNoteForm()">+ Nova Ficha</button></div>' +
+        '<div class="field"><input type="search" placeholder="Pesquisar por autor, conceito ou obra..." value="' + esc(window._fichaQuery || "") + '" oninput="window._fichaQuery=this.value;render()" /></div>' +
+        (filtered.map(function (n) {
+          return '<div class="card"><div class="row-between"><strong style="font-family:var(--font-serif);font-size:14.5px;color:var(--gold);">' + esc(n.title) + '</strong><span class="badge">' + (n.page ? "Pág. " + esc(n.page) : esc(n.date)) + '</span></div><p style="font-size:13px;margin-top:8px;text-align:justify;hyphens:auto;color:#dbe4f3;">' + esc(n.content) + '</p><div class="btn-row"><button class="xs" onclick="copyNoteText(\'' + n.id + '\')">Copiar citação</button><button class="xs danger" onclick="deleteNote(\'' + n.id + '\')">Excluir</button></div></div>';
+        }).join("") || '<div class="card"><p class="book-author">Nenhuma ficha registrada ainda.</p></div>');
     }
 
     function renderHistorico() {
-      const completed = state.books.filter((b) => b.completed);
-      const last28 = Array.from({ length: 28 }, (_, i) => {
+      const completed = state.books.filter(function (b) { return b.completed; });
+      const last28 = Array.from({ length: 28 }, function (_, i) {
         const d = new Date();
         d.setDate(d.getDate() - (27 - i));
         const key = d.toISOString().slice(0, 10);
-        const count = state.sessions.filter((s) => (s.date || "").startsWith(key)).length;
+        const count = state.sessions.filter(function (s) { return (s.date || "").indexOf(key) === 0; }).length;
         const cls = count >= 3 ? "heat-3" : count === 2 ? "heat-2" : count === 1 ? "heat-1" : "";
-        return `<div class="heat-cell ${cls}" title="${key}: ${count} sessões"></div>`;
+        return '<div class="heat-cell ' + cls + '" title="' + key + ': ' + count + ' sessões"></div>';
       }).join("");
 
-      // Equilíbrio por Eixo Teórico
       const axisMap = {};
       let totalPagesRead = 0;
-      state.books.forEach((b) => {
+      state.books.forEach(function (b) {
         const ax = b.axis || "Geral";
         const pages = Number(b.currentPage) || 0;
         axisMap[ax] = (axisMap[ax] || 0) + pages;
         totalPagesRead += pages;
       });
-      const axisEntries = Object.entries(axisMap).sort((a, b) => b[1] - a[1]);
-
-      const axisHtml = axisEntries.map(([ax, pages]) => {
+      const axisHtml = Object.entries(axisMap).sort(function (a, b) { return b[1] - a[1]; }).map(function (entry) {
+        const ax = entry[0];
+        const pages = entry[1];
         const pct = totalPagesRead > 0 ? Math.round((pages / totalPagesRead) * 100) : 0;
-        return `
-          <div class="axis-row">
-            <div class="axis-meta">
-              <span>${esc(ax)}</span>
-              <span style="color:var(--text-muted);">${pages} págs (${pct}%)</span>
-            </div>
-            <div class="progress-bar" style="margin:0;"><div class="progress-fill" style="width:${pct}%"></div></div>
-          </div>
-        `;
+        return '<div class="axis-row"><div class="axis-meta"><span>' + esc(ax) + '</span><span style="color:var(--text-muted);">' + pages + ' págs (' + pct + '%)</span></div><div class="progress-bar" style="margin:0;"><div class="progress-fill" style="width:' + pct + '%"></div></div></div>';
       }).join("");
 
-      return `
-        <div class="card">
-          <div class="card-label">Constância · Últimos 28 dias</div>
-          <div class="row-between">
-            <strong style="font-size:15px;">${state.sessions.length} sessões registradas</strong>
-            <span class="badge gold">${completed.length} obras concluídas</span>
-          </div>
-          <div class="heatmap">${last28}</div>
-        </div>
-
-        <div class="card">
-          <div class="card-label">Equilíbrio por Eixo Teórico</div>
-          <div style="margin-top:10px;">${axisHtml || '<p class="book-author">Sem páginas contabilizadas ainda.</p>'}</div>
-        </div>
-
-        <div class="section-header"><span class="card-label" style="margin:0;">Obras Concluídas</span></div>
-        ${completed.map((b) => `
-          <div class="card">
-            <div class="row-between">
-              <div>
-                <div class="book-title" style="font-size:15px;">${esc(b.title)}</div>
-                <div class="book-author">${esc(b.author)} · ${b.totalPages} páginas</div>
-              </div>
-              <button class="sm" onclick="reopenBook('${b.id}')">Reabrir</button>
-            </div>
-          </div>
-        `).join("") || `<div class="card"><p class="book-author">Nenhuma obra concluída ainda.</p></div>`}
-
-        <div class="section-header"><span class="card-label" style="margin:0;">Histórico Recente</span></div>
-        ${state.sessions.slice().reverse().slice(0, 15).map((s) => `
-          <div class="card">
-            <div class="row-between">
-              <strong style="font-size:13px;">${esc(s.title)}</strong>
-              <span class="badge">${esc(s.detail)}</span>
-            </div>
-            <div class="book-author" style="margin-top:4px;">${new Date(s.date).toLocaleString("pt-BR")} ${s.note ? "· " + esc(s.note) : ""}</div>
-          </div>
-        `).join("") || `<div class="card"><p class="book-author">Nenhuma sessão registrada ainda.</p></div>`}
-      `;
+      return '<div class="card"><div class="card-label">Constância · Últimos 28 dias</div><div class="row-between"><strong style="font-size:15px;">' + state.sessions.length + ' sessões registradas</strong><span class="badge gold">' + completed.length + ' obras concluídas</span></div><div class="heatmap">' + last28 + '</div></div>' +
+        '<div class="card"><div class="card-label">Equilíbrio por Eixo Teórico</div><div style="margin-top:10px;">' + (axisHtml || '<p class="book-author">Sem páginas contabilizadas ainda.</p>') + '</div></div>' +
+        '<div class="section-header"><span class="card-label" style="margin:0;">Obras Concluídas</span></div>' +
+        (completed.map(function (b) { return '<div class="card"><div class="row-between"><div><div class="book-title" style="font-size:15px;">' + esc(b.title) + '</div><div class="book-author">' + esc(b.author) + (b.publisher ? " (" + esc(b.publisher) + ")" : "") + ' · ' + b.totalPages + ' páginas</div></div><button class="sm" onclick="reopenBook(\'' + b.id + '\')">Reabrir</button></div></div>'; }).join("") || '<div class="card"><p class="book-author">Nenhuma obra concluída ainda.</p></div>') +
+        '<div class="section-header"><span class="card-label" style="margin:0;">Histórico Recente</span></div>' +
+        (state.sessions.slice().reverse().slice(0, 15).map(function (s) { return '<div class="card"><div class="row-between"><strong style="font-size:13px;">' + esc(s.title) + '</strong><span class="badge">' + esc(s.detail) + '</span></div><div class="book-author" style="margin-top:4px;">' + new Date(s.date).toLocaleString("pt-BR") + (s.note ? " · " + esc(s.note) : "") + '</div></div>'; }).join("") || '<div class="card"><p class="book-author">Nenhuma sessão registrada ainda.</p></div>');
     }
 
-    function renderAjustes() {
-      return `
-        <div class="card">
-          <div class="card-label">Nuvem & Backup Automático</div>
-          <h3 style="font-family:var(--font-serif);font-size:16px;margin-bottom:6px;">Supabase Tempo Real + Offline-First</h3>
-          <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;">
-            Seus registros são gravados instantaneamente no dispositivo mesmo sem internet e sincronizados automaticamente assim que a conexão volta.
-          </p>
-          <div class="field">
-            <label>Project URL</label>
-            <input id="cfg-url" value="${esc(state.supabaseUrl)}" />
-          </div>
-          <div class="field">
-            <label>Publishable / Anon Key</label>
-            <input id="cfg-key" value="${esc(state.supabaseKey)}" />
-          </div>
-          <div class="btn-row">
-            <button class="solid" onclick="saveSupabaseConfig()">Salvar & Sincronizar</button>
-            <button class="gold" onclick="pushToSupabase()">Enviar Backup Agora</button>
-            <button onclick="pullFromSupabase()">Baixar da Nuvem</button>
-          </div>
-        </div>
+    function renderGestao() {
+      const booksList = state.books.map(function (b) {
+        const foundDay = DAYS.find(function (d) { return d.key === Number(b.day); });
+        const dName = foundDay ? foundDay.short : "";
+        return '<div style="padding:10px 0;border-bottom:1px solid var(--border);"><div class="row-between"><div style="flex:1;min-width:0;"><span class="badge gold">' + dName + '</span> <strong style="font-size:13.5px;">' + esc(b.title) + '</strong><div class="book-author">' + esc(b.author) + (b.publisher ? " · " + esc(b.publisher) : "") + ' · ' + b.currentPage + '/' + b.totalPages + ' págs (Meta: ' + b.dailyGoal + '/dia)</div></div><div style="display:flex;gap:5px;"><button class="xs" onclick="openBookForm(\'' + b.id + '\')">Editar</button><button class="xs danger" onclick="deleteBook(\'' + b.id + '\')">Excluir</button></div></div></div>';
+      }).join("");
 
-        <div class="card">
-          <div class="card-label">Preferências de Uso & Segurança</div>
-          <div class="row-between" style="margin-top:6px;">
-            <div>
-              <div style="font-size:13.5px;font-weight:500;">Segunda confirmação em todos os botões</div>
-              <div style="font-size:12px;color:var(--text-muted);">Atualmente: ${state.confirmAllButtons ? "Ativada para todos os cliques" : "Somente para ações críticas (excluir/concluir)"}</div>
-            </div>
-            <button class="sm ${state.confirmAllButtons ? "gold" : ""}" onclick="toggleConfirmMode()">
-              ${state.confirmAllButtons ? "Ativada" : "Desativada"}
-            </button>
-          </div>
-        </div>
+      const routinesList = state.routines.map(function (r) {
+        return '<div style="padding:10px 0;border-bottom:1px solid var(--border);"><div class="row-between"><div style="flex:1;min-width:0;"><strong style="font-size:13.5px;">' + esc(r.name) + '</strong><div class="book-author">Meta diária: ' + r.targetMin + ' min · ' + esc(r.lastMaterial || "Formação continuada") + '</div></div><div style="display:flex;gap:5px;"><button class="xs" onclick="openRoutineForm(\'' + r.id + '\')">Editar</button><button class="xs danger" onclick="deleteRoutine(\'' + r.id + '\')">Excluir</button></div></div></div>';
+      }).join("");
 
-        <div class="card">
-          <div class="card-label">Aplicativo & Portabilidade</div>
-          <div class="btn-row">
-            <button class="gold" onclick="triggerInstall()">Instalar App (PWA)</button>
-            <button onclick="exportJson()">Exportar Backup JSON</button>
-            <button class="danger" onclick="resetAllData()">Restaurar Padrão</button>
-          </div>
-        </div>
-      `;
+      return '<div class="card" style="border-color:var(--gold-border);">' +
+        '<div class="card-label" style="color:var(--gold);">Central Exclusiva</div>' +
+        '<h2 style="font-family:var(--font-serif);font-size:19px;">Gestão, Cadastros & Ajustes</h2>' +
+        '<p class="book-author">Cadastre novos livros, configure rotinas de estudo, crie leituras avulsas ou ajuste sua sincronização na nuvem.</p>' +
+        '<div class="quick-grid">' +
+          '<button class="quick-tile" onclick="openBookForm()"><strong>+ Novo Livro</strong><span>Vincular obra a um dia</span></button>' +
+          '<button class="quick-tile" onclick="openRoutineForm()"><strong>+ Nova Rotina Diária</strong><span>Criar meta em minutos</span></button>' +
+          '<button class="quick-tile" onclick="openAdhocForm()"><strong>+ Rotina Avulsa</strong><span>Artigo ou seminário</span></button>' +
+          '<button class="quick-tile" onclick="openNoteForm()"><strong>+ Nova Ficha Teórica</strong><span>Registrar citação</span></button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="card"><div class="row-between"><div><div class="card-label">Cronograma Semanal (' + state.books.length + ' obras)</div><h3 style="font-family:var(--font-serif);font-size:16px;">Livros Cadastrados</h3></div><button class="xs gold" onclick="openBookForm()">+ Adicionar</button></div><div style="margin-top:6px;">' + (booksList || '<p class="book-author">Nenhum livro cadastrado.</p>') + '</div></div>' +
+      '<div class="card"><div class="row-between"><div><div class="card-label">Formação Diária (' + state.routines.length + ' rotinas)</div><h3 style="font-family:var(--font-serif);font-size:16px;">Rotinas de Estudo</h3></div><button class="xs primary" onclick="openRoutineForm()">+ Adicionar</button></div><div style="margin-top:6px;">' + (routinesList || '<p class="book-author">Nenhuma rotina cadastrada.</p>') + '</div></div>' +
+      '<div class="card"><div class="card-label">Preferências de Uso</div><div class="row-between" style="margin-top:6px;"><div><div style="font-size:13.5px;font-weight:500;">Segunda confirmação em todos os botões</div><div style="font-size:12px;color:var(--text-muted);">Atualmente: ' + (state.confirmAllButtons ? "Ativada para todos os cliques" : "Somente para ações críticas") + '</div></div><button class="sm ' + (state.confirmAllButtons ? "gold" : "") + '" onclick="toggleConfirmMode()">' + (state.confirmAllButtons ? "Ativada" : "Desativada") + '</button></div></div>' +
+      '<div class="card"><div class="card-label">Nuvem & Backup Automático</div><div class="field"><label>Project URL</label><input id="cfg-url" value="' + esc(state.supabaseUrl) + '" /></div><div class="field"><label>Publishable / Anon Key</label><input id="cfg-key" value="' + esc(state.supabaseKey) + '" /></div><div class="btn-row"><button class="solid" onclick="saveSupabaseConfig()">Salvar & Sincronizar</button><button class="gold" onclick="pushToSupabase()">Enviar Backup Agora</button><button onclick="pullFromSupabase()">Baixar da Nuvem</button></div></div>' +
+      '<div class="card"><div class="card-label">Aplicativo & Manutenção · Versão ativa: ' + APP_VERSION + ' (Cronograma 8 Obras)</div><div class="btn-row"><button class="gold" onclick="triggerInstall()">Instalar App (PWA)</button><button onclick="exportJson()">Exportar Backup JSON</button><button class="danger" onclick="resetAllData()">Restaurar Cronograma Oficial (8 Livros)</button></div></div>';
     }
 
-    // =========================================================================
-    // 5. AÇÕES CRUD E MODAIS
-    // =========================================================================
+    function prioritizeBook(bookId) {
+      const idx = state.books.findIndex(function (x) { return x.id === bookId; });
+      if (idx <= 0) return;
+      const book = state.books.splice(idx, 1)[0];
+      state.books.unshift(book);
+      saveState();
+      render();
+      showToast("Leitura principal do dia atualizada!");
+    }
+
     async function quickIncrementPage(bookId, delta) {
-      const b = state.books.find((x) => x.id === bookId);
+      const b = state.books.find(function (x) { return x.id === bookId; });
       if (!b) return;
-      const ok = await maybeConfirm("Avançar página?", `Registrar +${delta} página em "${b.title}"?`);
+      const ok = await maybeConfirm("Avançar página?", "Registrar +" + delta + " página?");
       if (!ok) return;
       b.currentPage = Math.min(b.totalPages, Math.max(0, b.currentPage + delta));
       if (b.currentPage >= b.totalPages) b.completed = true;
-      state.sessions.push({
-        id: "ses-" + Date.now(),
-        title: b.title,
-        detail: `+${delta} pág (Pág. ${b.currentPage})`,
-        note: "",
-        date: new Date().toISOString()
-      });
+      state.sessions.push({ id: "ses-" + Date.now(), title: b.title, detail: "+" + delta + " pág (Pág. " + b.currentPage + ")", note: "", date: new Date().toISOString() });
       saveState();
       render();
-      showToast(`Pág. ${b.currentPage}/${b.totalPages} salva!`);
+      showToast("Pág. " + b.currentPage + "/" + b.totalPages + " salva!");
     }
 
-    function openLogBookModal(bookId, presetNote = "") {
-      const b = state.books.find((x) => x.id === bookId);
+    function openLogBookModal(bookId, presetNote) {
+      const b = state.books.find(function (x) { return x.id === bookId; });
       if (!b) return;
       const suggested = Math.min(b.totalPages, b.currentPage + (b.dailyGoal || 10));
-      document.getElementById("modal-main-body").innerHTML = `
-        <div class="card-label" style="color:var(--gold);">Registrar Leitura</div>
-        <h3 class="book-title" style="margin-bottom:10px;">${esc(b.title)}</h3>
-        <div class="field">
-          <label>Página atual (Total: ${b.totalPages} págs)</label>
-          <input id="log-page" type="number" min="0" max="${b.totalPages}" value="${suggested}" />
-        </div>
-        <div class="field">
-          <label>Onde parei / Insight da sessão</label>
-          <textarea id="log-note" placeholder="Ex.: Capítulo 3, discussão sobre transferência...">${esc(presetNote || b.lastNote || "")}</textarea>
-        </div>
-        <div class="btn-row" style="justify-content:flex-end;">
-          <button onclick="closeModal('modal-main')">Cancelar</button>
-          <button class="solid" onclick="submitLogBook('${b.id}')">Salvar Progresso</button>
-        </div>
-      `;
+      document.getElementById("modal-main-body").innerHTML =
+        '<div class="card-label" style="color:var(--gold);">Registrar Leitura</div>' +
+        '<h3 class="book-title" style="margin-bottom:10px;">' + esc(b.title) + '</h3>' +
+        '<div class="field"><label>Página atual (Total: ' + b.totalPages + ' págs)</label><input id="log-page" type="number" min="0" max="' + b.totalPages + '" value="' + suggested + '" /></div>' +
+        '<div class="field"><label>Onde parei / Insight da sessão</label><textarea id="log-note">' + esc(presetNote || b.lastNote || "") + '</textarea></div>' +
+        '<div class="btn-row" style="justify-content:flex-end;"><button onclick="closeModal(\'modal-main\')">Cancelar</button><button class="solid" onclick="submitLogBook(\'' + b.id + '\')">Salvar Progresso</button></div>';
       document.getElementById("modal-main").classList.add("open");
     }
 
     function submitLogBook(bookId) {
-      const b = state.books.find((x) => x.id === bookId);
+      const b = state.books.find(function (x) { return x.id === bookId; });
       if (!b) return;
       const newPage = Math.max(0, Math.min(b.totalPages, Number(document.getElementById("log-page").value || b.currentPage)));
       const note = document.getElementById("log-note").value.trim();
@@ -1639,126 +866,65 @@
       b.currentPage = newPage;
       if (note) b.lastNote = note;
       if (b.currentPage >= b.totalPages) b.completed = true;
-
-      const elapsed = timers[bookId]?.elapsed || 0;
-      if (timers[bookId]) {
-        clearInterval(timers[bookId].interval);
-        timers[bookId] = { elapsed: 0, running: false, interval: null };
-      }
-
-      state.sessions.push({
-        id: "ses-" + Date.now(),
-        title: b.title,
-        detail: `${diff >= 0 ? "+" + diff : diff} págs (Pág. ${b.currentPage})${elapsed ? " · " + formatTime(elapsed) : ""}`,
-        note,
-        date: new Date().toISOString()
-      });
-
-      if (note) {
-        state.notes.unshift({
-          id: "nt-" + Date.now(),
-          title: b.title,
-          page: String(b.currentPage),
-          content: note,
-          date: new Date().toLocaleDateString("pt-BR")
-        });
-      }
-
+      const elapsed = timers[bookId] ? timers[bookId].elapsed : 0;
+      if (timers[bookId]) { clearInterval(timers[bookId].interval); timers[bookId] = { elapsed: 0, running: false, interval: null }; }
+      state.sessions.push({ id: "ses-" + Date.now(), title: b.title, detail: (diff >= 0 ? "+" + diff : diff) + " págs (Pág. " + b.currentPage + ")" + (elapsed ? " · " + formatTime(elapsed) : ""), note: note, date: new Date().toISOString() });
+      if (note) state.notes.unshift({ id: "nt-" + Date.now(), title: b.title, page: String(b.currentPage), content: note, date: new Date().toLocaleDateString("pt-BR") });
       saveState();
       closeModal("modal-main");
       render();
       showToast("Progresso salvo e sincronizado!");
     }
 
-    function openLogRoutineModal(routineId, presetNote = "") {
-      const r = state.routines.find((x) => x.id === routineId);
+    function openLogRoutineModal(routineId, presetNote) {
+      const r = state.routines.find(function (x) { return x.id === routineId; });
       if (!r) return;
-      const elapsedMin = Math.max(1, Math.round((timers[routineId]?.elapsed || r.targetMin * 60) / 60));
-      document.getElementById("modal-main-body").innerHTML = `
-        <div class="card-label" style="color:var(--gold);">Registrar Formação</div>
-        <h3 class="book-title" style="margin-bottom:10px;">${esc(r.name)}</h3>
-        <div class="field">
-          <label>Tempo estudado (minutos)</label>
-          <input id="rt-min" type="number" min="1" value="${elapsedMin}" />
-        </div>
-        <div class="field">
-          <label>Material / Aula estudada</label>
-          <input id="rt-mat" value="${esc(r.lastMaterial || "")}" />
-        </div>
-        <div class="field">
-          <label>Ponto onde parou (aula, minuto ou página)</label>
-          <input id="rt-loc" value="${esc(r.lastLocation || "")}" />
-        </div>
-        <div class="field">
-          <label>Anotação clínica / teórica</label>
-          <textarea id="rt-note">${esc(presetNote)}</textarea>
-        </div>
-        <div class="btn-row" style="justify-content:flex-end;">
-          <button onclick="closeModal('modal-main')">Cancelar</button>
-          <button class="solid" onclick="submitLogRoutine('${r.id}')">Concluir Estudo</button>
-        </div>
-      `;
+      const elapsedMin = Math.max(1, Math.round((timers[routineId] ? timers[routineId].elapsed : r.targetMin * 60) / 60));
+      document.getElementById("modal-main-body").innerHTML =
+        '<div class="card-label" style="color:var(--gold);">Registrar Formação</div>' +
+        '<h3 class="book-title" style="margin-bottom:10px;">' + esc(r.name) + '</h3>' +
+        '<div class="field"><label>Tempo estudado (minutos)</label><input id="rt-min" type="number" min="1" value="' + elapsedMin + '" /></div>' +
+        '<div class="field"><label>Material / Aula estudada</label><input id="rt-mat" value="' + esc(r.lastMaterial || "") + '" /></div>' +
+        '<div class="field"><label>Ponto onde parou (aula, minuto ou página)</label><input id="rt-loc" value="' + esc(r.lastLocation || "") + '" /></div>' +
+        '<div class="field"><label>Anotação clínica / teórica</label><textarea id="rt-note">' + esc(presetNote || "") + '</textarea></div>' +
+        '<div class="btn-row" style="justify-content:flex-end;"><button onclick="closeModal(\'modal-main\')">Cancelar</button><button class="solid" onclick="submitLogRoutine(\'' + r.id + '\')">Concluir Estudo</button></div>';
       document.getElementById("modal-main").classList.add("open");
     }
 
     function submitLogRoutine(routineId) {
-      const r = state.routines.find((x) => x.id === routineId);
+      const r = state.routines.find(function (x) { return x.id === routineId; });
       if (!r) return;
       const mins = Math.max(1, Number(document.getElementById("rt-min").value || r.targetMin));
       r.lastMaterial = document.getElementById("rt-mat").value.trim();
       r.lastLocation = document.getElementById("rt-loc").value.trim();
       const note = document.getElementById("rt-note").value.trim();
-      if (timers[routineId]) {
-        clearInterval(timers[routineId].interval);
-        timers[routineId] = { elapsed: 0, running: false, interval: null };
-      }
-      state.sessions.push({
-        id: "ses-" + Date.now(),
-        routineId: r.id,
-        minutes: mins,
-        title: r.name,
-        detail: `${mins} min · ${r.lastLocation || "Concluído"}`,
-        note: note || r.lastMaterial,
-        date: new Date().toISOString()
-      });
-      if (note) {
-        state.notes.unshift({
-          id: "nt-" + Date.now(),
-          title: r.name + (r.lastMaterial ? " — " + r.lastMaterial : ""),
-          page: r.lastLocation,
-          content: note,
-          date: new Date().toLocaleDateString("pt-BR")
-        });
-      }
+      if (timers[routineId]) { clearInterval(timers[routineId].interval); timers[routineId] = { elapsed: 0, running: false, interval: null }; }
+      state.sessions.push({ id: "ses-" + Date.now(), routineId: r.id, minutes: mins, title: r.name, detail: mins + " min · " + (r.lastLocation || "Concluído"), note: note || r.lastMaterial, date: new Date().toISOString() });
+      if (note) state.notes.unshift({ id: "nt-" + Date.now(), title: r.name + (r.lastMaterial ? " : " + r.lastMaterial : ""), page: r.lastLocation, content: note, date: new Date().toLocaleDateString("pt-BR") });
       saveState();
       closeModal("modal-main");
       render();
       showToast("Sessão de estudo registrada!");
     }
 
-    function openBookForm(bookId = null) {
-      const b = bookId ? state.books.find((x) => x.id === bookId) : null;
-      document.getElementById("modal-main-body").innerHTML = `
-        <div class="card-label" style="color:var(--gold);">${b ? "Editar Obra" : "Nova Obra"}</div>
-        <div class="field"><label>Título da Obra</label><input id="bk-title" value="${b ? esc(b.title) : ""}" /></div>
-        <div class="field"><label>Autor(a)</label><input id="bk-author" value="${b ? esc(b.author) : ""}" /></div>
-        <div class="field"><label>Eixo Teórico</label><input id="bk-axis" value="${b ? esc(b.axis) : "Psicanálise"}" /></div>
-        <div class="field">
-          <label>Dia da Semana</label>
-          <select id="bk-day">
-            ${DAYS.map((d) => `<option value="${d.key}" ${(b ? Number(b.day) === d.key : selectedDay === d.key) ? "selected" : ""}>${d.name}</option>`).join("")}
-          </select>
-        </div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
-          <div class="field"><label>Total Págs</label><input id="bk-total" type="number" value="${b ? b.totalPages : 200}" /></div>
-          <div class="field"><label>Pág. Atual</label><input id="bk-curr" type="number" value="${b ? b.currentPage : 0}" /></div>
-          <div class="field"><label>Meta/Dia</label><input id="bk-goal" type="number" value="${b ? b.dailyGoal : 10}" /></div>
-        </div>
-        <div class="btn-row" style="justify-content:flex-end;">
-          <button onclick="closeModal('modal-main')">Cancelar</button>
-          <button class="solid" onclick="saveBook('${b ? b.id : ""}')">Salvar Livro</button>
-        </div>
-      `;
+    function openBookForm(bookId) {
+      const b = bookId ? state.books.find(function (x) { return x.id === bookId; }) : null;
+      const dayOpts = DAYS.map(function (d) { return '<option value="' + d.key + '" ' + ((b ? Number(b.day) === d.key : selectedDay === d.key) ? "selected" : "") + '>' + d.name + '</option>'; }).join("");
+      document.getElementById("modal-main-body").innerHTML =
+        '<div class="card-label" style="color:var(--gold);">' + (b ? "Editar Obra" : "Nova Obra") + '</div>' +
+        '<div class="field"><label>Título da Obra</label><input id="bk-title" value="' + (b ? esc(b.title) : "") + '" /></div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
+          '<div class="field"><label>Autor(a)</label><input id="bk-author" value="' + (b ? esc(b.author) : "") + '" /></div>' +
+          '<div class="field"><label>Editora</label><input id="bk-pub" value="' + (b ? esc(b.publisher || "") : "") + '" /></div>' +
+        '</div>' +
+        '<div class="field"><label>Eixo Teórico</label><input id="bk-axis" value="' + (b ? esc(b.axis) : "Psicanálise") + '" /></div>' +
+        '<div class="field"><label>Dia da Semana</label><select id="bk-day">' + dayOpts + '</select></div>' +
+        '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">' +
+          '<div class="field"><label>Total Págs</label><input id="bk-total" type="number" value="' + (b ? b.totalPages : 200) + '" /></div>' +
+          '<div class="field"><label>Pág. Atual</label><input id="bk-curr" type="number" value="' + (b ? b.currentPage : 0) + '" /></div>' +
+          '<div class="field"><label>Meta/Dia</label><input id="bk-goal" type="number" value="' + (b ? b.dailyGoal : 12) + '" /></div>' +
+        '</div>' +
+        '<div class="btn-row" style="justify-content:flex-end;"><button onclick="closeModal(\'modal-main\')">Cancelar</button><button class="solid" onclick="saveBook(\'' + (b ? b.id : "") + '\')">Salvar Livro</button></div>';
       document.getElementById("modal-main").classList.add("open");
     }
 
@@ -1766,16 +932,17 @@
       const title = document.getElementById("bk-title").value.trim();
       if (!title) return showToast("Informe o título da obra.");
       const payload = {
-        title,
+        title: title,
         author: document.getElementById("bk-author").value.trim() || "Autor",
+        publisher: document.getElementById("bk-pub").value.trim(),
         axis: document.getElementById("bk-axis").value.trim() || "Psicanálise",
         day: Number(document.getElementById("bk-day").value),
         totalPages: Math.max(1, Number(document.getElementById("bk-total").value || 100)),
         currentPage: Math.max(0, Number(document.getElementById("bk-curr").value || 0)),
-        dailyGoal: Math.max(1, Number(document.getElementById("bk-goal").value || 10))
+        dailyGoal: Math.max(1, Number(document.getElementById("bk-goal").value || 12))
       };
       if (bookId) {
-        const idx = state.books.findIndex((x) => x.id === bookId);
+        const idx = state.books.findIndex(function (x) { return x.id === bookId; });
         if (idx >= 0) state.books[idx] = { ...state.books[idx], ...payload };
       } else {
         state.books.push({ id: "bk-" + Date.now(), lastNote: "", completed: false, ...payload });
@@ -1783,135 +950,121 @@
       saveState();
       closeModal("modal-main");
       render();
-      showToast("Obra salva no acervo!");
+      showToast("Obra salva!");
+    }
+
+    function openRoutineForm(routineId) {
+      const r = routineId ? state.routines.find(function (x) { return x.id === routineId; }) : null;
+      document.getElementById("modal-main-body").innerHTML =
+        '<div class="card-label" style="color:var(--gold);">' + (r ? "Editar Rotina" : "Nova Rotina Diária") + '</div>' +
+        '<div class="field"><label>Nome da Rotina / Instituição</label><input id="rf-name" value="' + (r ? esc(r.name) : "") + '" /></div>' +
+        '<div class="field"><label>Meta Diária (minutos)</label><input id="rf-min" type="number" min="5" value="' + (r ? r.targetMin : 30) + '" /></div>' +
+        '<div class="field"><label>Material / Módulo Atual</label><input id="rf-mat" value="' + (r ? esc(r.lastMaterial || "") : "") + '" /></div>' +
+        '<div class="btn-row" style="justify-content:flex-end;"><button onclick="closeModal(\'modal-main\')">Cancelar</button><button class="solid" onclick="saveRoutine(\'' + (r ? r.id : "") + '\')">Salvar Rotina</button></div>';
+      document.getElementById("modal-main").classList.add("open");
+    }
+
+    function saveRoutine(routineId) {
+      const name = document.getElementById("rf-name").value.trim();
+      if (!name) return showToast("Informe o nome da rotina.");
+      const targetMin = Math.max(5, Number(document.getElementById("rf-min").value || 30));
+      const lastMaterial = document.getElementById("rf-mat").value.trim();
+      if (routineId) {
+        const idx = state.routines.findIndex(function (x) { return x.id === routineId; });
+        if (idx >= 0) state.routines[idx] = { ...state.routines[idx], name: name, targetMin: targetMin, lastMaterial: lastMaterial };
+      } else {
+        state.routines.push({ id: "rt-" + Date.now(), name: name, targetMin: targetMin, lastMaterial: lastMaterial, lastLocation: "" });
+      }
+      saveState();
+      closeModal("modal-main");
+      render();
+      showToast("Rotina salva!");
+    }
+
+    async function deleteRoutine(routineId) {
+      if (!(await askConfirm("Excluir rotina?", "Deseja remover esta rotina diária?", true))) return;
+      state.routines = state.routines.filter(function (x) { return x.id !== routineId; });
+      saveState();
+      render();
     }
 
     async function completeBook(bookId) {
-      const ok = await askConfirm("Concluir obra?", "O livro será arquivado na aba Concluídos.");
-      if (!ok) return;
-      const b = state.books.find((x) => x.id === bookId);
-      if (b) {
-        b.completed = true;
-        b.currentPage = b.totalPages;
-        saveState();
-        render();
-        showToast("Obra concluída!");
-      }
+      if (!(await askConfirm("Concluir obra?", "O livro será arquivado em Concluídos."))) return;
+      const b = state.books.find(function (x) { return x.id === bookId; });
+      if (b) { b.completed = true; b.currentPage = b.totalPages; saveState(); render(); }
     }
 
     async function reopenBook(bookId) {
-      const ok = await askConfirm("Reabrir leitura?", "A obra retornará para o seu acervo ativo.");
-      if (!ok) return;
-      const b = state.books.find((x) => x.id === bookId);
-      if (b) {
-        b.completed = false;
-        saveState();
-        render();
-        showToast("Obra reaberta!");
-      }
+      if (!(await askConfirm("Reabrir leitura?", "A obra voltará ao acervo ativo."))) return;
+      const b = state.books.find(function (x) { return x.id === bookId; });
+      if (b) { b.completed = false; saveState(); render(); }
     }
 
     async function deleteBook(bookId) {
-      const ok = await askConfirm("Excluir obra?", "Esta ação removerá o livro permanentemente.", true);
-      if (!ok) return;
-      state.books = state.books.filter((x) => x.id !== bookId);
+      if (!(await askConfirm("Excluir obra?", "Remover este livro permanentemente?", true))) return;
+      state.books = state.books.filter(function (x) { return x.id !== bookId; });
       saveState();
       render();
-      showToast("Livro removido.");
     }
 
     function openAdhocForm() {
-      document.getElementById("modal-main-body").innerHTML = `
-        <div class="card-label" style="color:var(--gold);">Nova Rotina Avulsa</div>
-        <div class="field">
-          <label>Tipo de Leitura</label>
-          <select id="ad-type"><option>Artigo</option><option>Livro</option><option>Seminário / Outro</option></select>
-        </div>
-        <div class="field"><label>Título</label><input id="ad-title" placeholder="Ex.: Artigo PePSIC sobre transferência" /></div>
-        <div class="field"><label>Observação</label><input id="ad-note" placeholder="Referência ou objetivo" /></div>
-        <div class="btn-row" style="justify-content:flex-end;">
-          <button onclick="closeModal('modal-main')">Cancelar</button>
-          <button class="solid" onclick="saveAdhoc()">Adicionar</button>
-        </div>
-      `;
+      document.getElementById("modal-main-body").innerHTML =
+        '<div class="card-label" style="color:var(--gold);">Nova Rotina Avulsa</div>' +
+        '<div class="field"><label>Tipo</label><select id="ad-type"><option>Artigo</option><option>Livro</option><option>Seminário / Outro</option></select></div>' +
+        '<div class="field"><label>Título</label><input id="ad-title" /></div>' +
+        '<div class="field"><label>Observação</label><input id="ad-note" /></div>' +
+        '<div class="btn-row" style="justify-content:flex-end;"><button onclick="closeModal(\'modal-main\')">Cancelar</button><button class="solid" onclick="saveAdhoc()">Adicionar</button></div>';
       document.getElementById("modal-main").classList.add("open");
     }
 
     function saveAdhoc() {
       const title = document.getElementById("ad-title").value.trim();
-      if (!title) return showToast("Informe o título.");
-      state.adhoc.push({
-        id: "ad-" + Date.now(),
-        type: document.getElementById("ad-type").value,
-        title,
-        note: document.getElementById("ad-note").value.trim()
-      });
+      if (!title) return;
+      state.adhoc.push({ id: "ad-" + Date.now(), type: document.getElementById("ad-type").value, title: title, note: document.getElementById("ad-note").value.trim() });
       saveState();
       closeModal("modal-main");
       render();
     }
 
     async function completeAdhoc(id) {
-      const ok = await askConfirm("Concluir rotina avulsa?", "Registrar conclusão no histórico?");
-      if (!ok) return;
-      const item = state.adhoc.find((x) => x.id === id);
-      if (item) {
-        state.sessions.push({
-          id: "ses-" + Date.now(),
-          title: item.title,
-          detail: item.type,
-          note: item.note,
-          date: new Date().toISOString()
-        });
-      }
-      state.adhoc = state.adhoc.filter((x) => x.id !== id);
+      if (!(await askConfirm("Concluir rotina avulsa?", "Registrar conclusão no histórico?"))) return;
+      const item = state.adhoc.find(function (x) { return x.id === id; });
+      if (item) state.sessions.push({ id: "ses-" + Date.now(), title: item.title, detail: item.type, note: item.note, date: new Date().toISOString() });
+      state.adhoc = state.adhoc.filter(function (x) { return x.id !== id; });
       saveState();
       render();
-      showToast("Concluído!");
     }
 
     function openNoteForm() {
-      document.getElementById("modal-main-body").innerHTML = `
-        <div class="card-label" style="color:var(--gold);">Novo Fichamento</div>
-        <div class="field"><label>Obra / Conceito</label><input id="nt-title" /></div>
-        <div class="field"><label>Página ou Referência</label><input id="nt-page" /></div>
-        <div class="field"><label>Texto / Citação</label><textarea id="nt-content"></textarea></div>
-        <div class="btn-row" style="justify-content:flex-end;">
-          <button onclick="closeModal('modal-main')">Cancelar</button>
-          <button class="solid" onclick="saveNote()">Salvar Ficha</button>
-        </div>
-      `;
+      document.getElementById("modal-main-body").innerHTML =
+        '<div class="card-label" style="color:var(--gold);">Novo Fichamento</div>' +
+        '<div class="field"><label>Obra / Conceito</label><input id="nt-title" /></div>' +
+        '<div class="field"><label>Página ou Referência</label><input id="nt-page" /></div>' +
+        '<div class="field"><label>Texto / Citação</label><textarea id="nt-content"></textarea></div>' +
+        '<div class="btn-row" style="justify-content:flex-end;"><button onclick="closeModal(\'modal-main\')">Cancelar</button><button class="solid" onclick="saveNote()">Salvar Ficha</button></div>';
       document.getElementById("modal-main").classList.add("open");
     }
 
     function saveNote() {
       const title = document.getElementById("nt-title").value.trim();
       const content = document.getElementById("nt-content").value.trim();
-      if (!title || !content) return showToast("Preencha o título e o conteúdo.");
-      state.notes.unshift({
-        id: "nt-" + Date.now(),
-        title,
-        page: document.getElementById("nt-page").value.trim(),
-        content,
-        date: new Date().toLocaleDateString("pt-BR")
-      });
+      if (!title || !content) return;
+      state.notes.unshift({ id: "nt-" + Date.now(), title: title, page: document.getElementById("nt-page").value.trim(), content: content, date: new Date().toLocaleDateString("pt-BR") });
       saveState();
       closeModal("modal-main");
       render();
-      showToast("Ficha salva!");
     }
 
     function copyNoteText(id) {
-      const n = state.notes.find((x) => x.id === id);
+      const n = state.notes.find(function (x) { return x.id === id; });
       if (!n) return;
-      const text = `"${n.content}" — ${n.title}${n.page ? ` (p. ${n.page})` : ""}`;
-      navigator.clipboard?.writeText(text).then(() => showToast("Citação copiada!"));
+      const text = '"' + n.content + '" - ' + n.title + (n.page ? " (p. " + n.page + ")" : "");
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { showToast("Citação copiada!"); });
     }
 
     async function deleteNote(id) {
-      const ok = await askConfirm("Excluir ficha?", "Remover esta anotação permanentemente?", true);
-      if (!ok) return;
-      state.notes = state.notes.filter((x) => x.id !== id);
+      if (!(await askConfirm("Excluir ficha?", "Remover esta anotação?", true))) return;
+      state.notes = state.notes.filter(function (x) { return x.id !== id; });
       saveState();
       render();
     }
@@ -1928,24 +1081,23 @@
       state.supabaseKey = document.getElementById("cfg-key").value.trim();
       saveState();
       initSupabase();
-      showToast("Configurações salvas e sincronizadas!");
+      showToast("Configurações salvas!");
     }
 
     function exportJson() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `backup-diario-psicanalise-${new Date().toISOString().slice(0, 10)}.json`;
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+      a.download = "backup-diario-psicanalise-" + new Date().toISOString().slice(0, 10) + ".json";
       a.click();
     }
 
     async function resetAllData() {
-      const ok = await askConfirm("Restaurar dados padrão?", "Isso substituirá seus dados atuais pelos livros iniciais.", true);
-      if (!ok) return;
-      state = structuredClone(DEFAULT_STATE);
+      if (!(await askConfirm("Restaurar cronograma oficial?", "Isso redefinirá os 8 livros oficiais da semana.", true))) return;
+      state.books = clone(OFFICIAL_BOOKS);
+      state.catalogVersion = CURRENT_CATALOG_VERSION;
       saveState();
       render();
-      showToast("Dados restaurados.");
+      showToast("Cronograma oficial restaurado!");
     }
 
     render();
