@@ -1,4 +1,4 @@
-const CACHE_NAME = "diario-psicanalise-v8";
+const CACHE_NAME = "diario-psicanalise-v9";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
