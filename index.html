@@ -59,114 +59,6 @@
       padding: 16px 14px;
     }
 
-    /* Tela de Login */
-    .auth-gate {
-      position: fixed;
-      inset: 0;
-      background: radial-gradient(circle at top, #141a26 0%, #090b0f 72%);
-      z-index: 200;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      overflow-y: auto;
-    }
-
-    .auth-gate.open { display: flex; }
-
-    .auth-card {
-      width: 100%;
-      max-width: 400px;
-      background: var(--surface);
-      border: 1px solid var(--gold-border);
-      border-radius: 18px;
-      padding: 26px 22px 22px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
-    }
-
-    .auth-emblem {
-      width: 54px;
-      height: 54px;
-      margin: 0 auto 14px;
-      border-radius: 15px;
-      background: var(--gold-soft);
-      border: 1px solid var(--gold-border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-serif);
-      font-size: 28px;
-      font-weight: 700;
-      color: var(--gold);
-    }
-
-    .auth-header {
-      text-align: center;
-      margin-bottom: 20px;
-    }
-
-    .auth-kicker {
-      font-size: 10px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 4px;
-    }
-
-    .auth-title {
-      font-family: var(--font-serif);
-      font-size: 20px;
-      font-weight: 600;
-      color: #f6f8fc;
-    }
-
-    .auth-subtitle {
-      font-size: 12.5px;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-
-    .pass-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .pass-wrap input {
-      padding-right: 68px;
-    }
-
-    .pass-toggle {
-      position: absolute;
-      right: 6px;
-      padding: 4px 8px;
-      font-size: 11px;
-      border-radius: 7px;
-      background: var(--surface-3);
-      border-color: var(--border);
-      color: var(--text-muted);
-    }
-
-    .auth-error {
-      display: none;
-      background: var(--danger-soft);
-      border: 1px solid rgba(248, 113, 113, 0.35);
-      color: var(--danger);
-      font-size: 12px;
-      padding: 8px 10px;
-      border-radius: 9px;
-      margin-bottom: 12px;
-    }
-
-    .auth-error.show { display: block; }
-
-    .auth-divider {
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      text-align: center;
-    }
-
     /* Header Editorial */
     header.topbar {
       display: flex;
@@ -363,7 +255,6 @@
 
     button:active { transform: scale(0.98); }
     button:hover { background: var(--surface-3); border-color: var(--border-strong); }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
 
     button.primary {
       background: var(--accent-soft);
@@ -540,8 +431,12 @@
       color: var(--success);
     }
 
-    .badge.clickable { cursor: pointer; }
-    .badge.clickable:hover { filter: brightness(1.12); }
+    .badge.clickable {
+      cursor: pointer;
+    }
+    .badge.clickable:hover {
+      filter: brightness(1.12);
+    }
 
     .progress-bar {
       width: 100%;
@@ -563,8 +458,13 @@
     .progress-fill.green { background: var(--success); }
 
     /* Routines */
-    .routine-card { border-left: 3px solid var(--accent); }
-    .routine-card.done-today { border-left-color: var(--success); }
+    .routine-card {
+      border-left: 3px solid var(--accent);
+    }
+
+    .routine-card.done-today {
+      border-left-color: var(--success);
+    }
 
     .timer-display {
       font-variant-numeric: tabular-nums;
@@ -762,7 +662,7 @@
       padding: 8px 15px;
       border-radius: 999px;
       font-size: 12px;
-      z-index: 250;
+      z-index: 120;
       display: none;
       max-width: 90vw;
       text-align: center;
@@ -775,50 +675,13 @@
   <div id="toast" class="toast"></div>
   <input type="file" id="import-json-input" accept=".json,application/json" style="display:none" onchange="handleImportJson(event)" />
 
-  <!-- Tela de Login / Acesso Restrito -->
-  <div id="auth-gate" class="auth-gate" role="dialog" aria-modal="true" aria-labelledby="auth-dialog-title">
-    <div class="auth-card">
-      <div class="auth-emblem">Ψ</div>
-      <div class="auth-header">
-        <div class="auth-kicker">Clínica & Formação</div>
-        <h2 id="auth-dialog-title" class="auth-title">Diário de Leituras</h2>
-        <p class="auth-subtitle">Autentique-se para sincronizar seu acervo e fichamentos na nuvem.</p>
-      </div>
-
-      <div id="auth-error" class="auth-error"></div>
-
-      <form onsubmit="handleAuthLogin(event)">
-        <div class="field">
-          <label for="auth-email">E-mail</label>
-          <input id="auth-email" type="email" autocomplete="email" value="idpaulovitor@gmail.com" required />
-        </div>
-        <div class="field">
-          <label for="auth-pass">Senha</label>
-          <div class="pass-wrap">
-            <input id="auth-pass" type="password" autocomplete="current-password" placeholder="Digite sua senha" required />
-            <button type="button" class="pass-toggle" onclick="toggleAuthPassword(this)">Mostrar</button>
-          </div>
-        </div>
-        <button id="auth-submit-btn" type="submit" class="solid" style="width:100%;padding:10px 14px;margin-top:4px;">
-          Entrar no Diário
-        </button>
-      </form>
-
-      <div class="auth-divider">
-        <button type="button" class="ghost sm" style="width:100%;font-size:11.5px;" onclick="enterOfflineBypass()">
-          Sem conexão agora? Continuar em modo local
-        </button>
-      </div>
-    </div>
-  </div>
-
   <div class="container">
     <header class="topbar">
       <div class="topbar-meta">
-        <span>Ψ · CLÍNICA & FORMAÇÃO</span>
+        <span>Ψ · CLÍNICA &amp; FORMAÇÃO</span>
         <div class="topbar-right-meta">
           <span id="sync-status" class="sync-badge"><span class="sync-dot"></span><span id="sync-label">Conectando...</span></span>
-          <button id="settings-btn" class="settings-trigger" data-tab="ajustes" onclick="toggleSettingsTab()" title="Ajustes, Conta e Backup" aria-label="Ajustes">⚙</button>
+          <button id="settings-btn" class="settings-trigger" data-tab="ajustes" onclick="toggleSettingsTab()" title="Ajustes, Sincronização e Backup" aria-label="Ajustes">⚙</button>
         </div>
       </div>
       <div class="header-main">
@@ -880,7 +743,7 @@
   <div id="zen-overlay" class="zen-overlay">
     <div class="row-between">
       <div>
-        <div class="card-label" style="color:var(--gold);">Modo Foco · Escuta & Leitura</div>
+        <div class="card-label" style="color:var(--gold);">Modo Foco · Escuta &amp; Leitura</div>
         <div id="zen-title" class="book-title"></div>
       </div>
       <button class="sm" onclick="closeZen()">Sair (Esc)</button>
@@ -934,7 +797,8 @@
       const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
       document.getElementById("pwa-manifest").href = URL.createObjectURL(manifestBlob);
 
-      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      const isLocalHost = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || isLocalHost)) {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       }
     })();
@@ -964,12 +828,11 @@
     }
 
     // =========================================================================
-    // 2. CONFIGURAÇÃO SUPABASE, AUTENTICAÇÃO & ESTADO LOCAL-FIRST
+    // 2. CONFIGURAÇÃO SUPABASE & ESTADO LOCAL-FIRST NÃO-DESTRUTIVO
     // =========================================================================
     const DEFAULT_SUPABASE_URL = "https://ntmmptorujihlbutyplx.supabase.co";
     const DEFAULT_SUPABASE_KEY = "sb_publishable_jzVLMun86HOcBMi25ZVNBA_OZYv0qm2";
     const STORAGE_KEY = "diario_psicanalise_state_v2";
-    const PENDING_SYNC_KEY = "diario_psicanalise_pending_sync_v1";
     const TIMERS_STORAGE_KEY = "diario_psicanalise_timers_v1";
     const USER_RECORD_ID = "idpaulovitor_main";
     const EPOCH_DATE = "1970-01-01T00:00:00.000Z";
@@ -1009,9 +872,9 @@
       confirmAllButtons: false,
       books: [],
       routines: [
-        { id: "rt-ibrapsi", name: "Estudo IBRAPSI", targetMin: 30, lastMaterial: "", description: "", lastLocation: "" },
-        { id: "rt-abrafp", name: "Estudo ABRAFP", targetMin: 30, lastMaterial: "", description: "", lastLocation: "" },
-        { id: "rt-pco", name: "Estudo PCO", targetMin: 60, lastMaterial: "", description: "", lastLocation: "" }
+        { id: "rt-ibrapsi", name: "Estudo IBRAPSI", targetMin: 30, lastMaterial: "Módulo clínico · Escuta e transferência", description: "", lastLocation: "Aula 04" },
+        { id: "rt-abrafp", name: "Estudo ABRAFP", targetMin: 30, lastMaterial: "Seminário teórico · Formação continuada", description: "", lastLocation: "Unidade 02" },
+        { id: "rt-pco", name: "Estudo PCO", targetMin: 60, lastMaterial: "Psicanálise Clínica · AVA PCO", description: "", lastLocation: "Bloco 03" }
       ],
       adhoc: [],
       notes: [],
@@ -1019,7 +882,6 @@
     };
 
     let hasLocalSavedState = false;
-    let pendingSync = localStorage.getItem(PENDING_SYNC_KEY) === "1";
     let state = loadState();
     let currentTab = "hoje";
     let previousTab = "hoje";
@@ -1031,115 +893,9 @@
     let globalTicker = null;
     let zenContext = null;
     let supabaseClient = null;
-    let currentSession = null;
     let realtimeChannel = null;
     let syncTimeout = null;
-    let isPushing = false;
-
-    function openAuthGate() {
-      const gate = document.getElementById("auth-gate");
-      const errEl = document.getElementById("auth-error");
-      if (errEl) errEl.classList.remove("show");
-      if (gate) gate.classList.add("open");
-    }
-
-    function closeAuthGate() {
-      const gate = document.getElementById("auth-gate");
-      if (gate) gate.classList.remove("open");
-    }
-
-    function toggleAuthPassword(btn) {
-      const input = document.getElementById("auth-pass");
-      if (!input) return;
-      const isPass = input.type === "password";
-      input.type = isPass ? "text" : "password";
-      btn.textContent = isPass ? "Ocultar" : "Mostrar";
-    }
-
-    function enterOfflineBypass() {
-      closeAuthGate();
-      updateSyncBadge("offline", "Modo Local (Sem login)");
-      showToast("Usando apenas armazenamento local neste dispositivo.");
-    }
-
-    async function handleAuthLogin(event) {
-      event.preventDefault();
-      const email = document.getElementById("auth-email").value.trim();
-      const password = document.getElementById("auth-pass").value;
-      const errEl = document.getElementById("auth-error");
-      const submitBtn = document.getElementById("auth-submit-btn");
-
-      errEl.classList.remove("show");
-      if (!supabaseClient) {
-        errEl.textContent = "Cliente Supabase não inicializado. Verifique a URL e a chave.";
-        errEl.classList.add("show");
-        return;
-      }
-
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Autenticando...";
-
-      try {
-        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-        if (error) {
-          errEl.textContent = error.message === "Invalid login credentials"
-            ? "E-mail ou senha incorretos."
-            : "Erro ao entrar: " + error.message;
-          errEl.classList.add("show");
-          return;
-        }
-
-        currentSession = data.session;
-        document.getElementById("auth-pass").value = "";
-        closeAuthGate();
-        showToast("Sessão autenticada com sucesso!");
-
-        if (navigator.onLine) {
-          if (pendingSync && hasLocalSavedState && state.updatedAt !== EPOCH_DATE) {
-            await pushToSupabase();
-            setupRealtime();
-          } else {
-            await pullFromSupabase();
-            setupRealtime();
-          }
-        }
-        render();
-      } catch (e) {
-        errEl.textContent = "Falha de rede ao tentar autenticar.";
-        errEl.classList.add("show");
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Entrar no Diário";
-      }
-    }
-
-    async function handleAuthLogout() {
-      const ok = await askConfirm(
-        "Encerrar sessão?",
-        "Você precisará informar sua senha novamente para sincronizar com o Supabase."
-      );
-      if (!ok) return;
-
-      if (supabaseClient) {
-        if (realtimeChannel) {
-          supabaseClient.removeChannel(realtimeChannel);
-          realtimeChannel = null;
-        }
-        await supabaseClient.auth.signOut().catch(() => {});
-      }
-      currentSession = null;
-      updateSyncBadge("offline", "Desconectado");
-      render();
-      openAuthGate();
-    }
-
-    function setPendingFlag(flag) {
-      pendingSync = Boolean(flag);
-      try {
-        if (pendingSync) localStorage.setItem(PENDING_SYNC_KEY, "1");
-        else localStorage.removeItem(PENDING_SYNC_KEY);
-      } catch (e) {}
-    }
+    let pendingSync = false;
 
     function mergePreservingUserData(defaults, incoming) {
       if (!incoming || typeof incoming !== "object") return structuredClone(defaults);
@@ -1182,14 +938,10 @@
       hasLocalSavedState = true;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       if (!skipCloud) {
-        setPendingFlag(true);
-        if (!currentSession) {
-          updateSyncBadge("offline", "Salvo local · Faça login");
-          return;
-        }
-        updateSyncBadge("pending", navigator.onLine ? "Sincronizando..." : "Offline · Na fila");
+        pendingSync = true;
+        updateSyncBadge("pending", "Sincronizando...");
         clearTimeout(syncTimeout);
-        syncTimeout = setTimeout(() => pushToSupabase(), 400);
+        syncTimeout = setTimeout(() => pushToSupabase(), 1100);
       }
     }
 
@@ -1201,40 +953,18 @@
       label.textContent = text;
     }
 
-    async function initSupabase() {
+    function initSupabase() {
       if (!window.supabase || !state.supabaseUrl || !state.supabaseKey) {
         updateSyncBadge("offline", "Modo Local");
-        openAuthGate();
         return;
       }
       try {
         supabaseClient = window.supabase.createClient(state.supabaseUrl, state.supabaseKey);
-
-        supabaseClient.auth.onAuthStateChange((_event, session) => {
-          currentSession = session;
-          if (currentTab === "ajustes") render();
-        });
-
-        const { data: { session } } = await supabaseClient.auth.getSession();
-        currentSession = session;
-
-        if (!session) {
-          updateSyncBadge("offline", "Aguardando login");
-          openAuthGate();
-          return;
-        }
-
-        closeAuthGate();
         if (navigator.onLine) {
-          if (pendingSync && hasLocalSavedState && state.updatedAt !== EPOCH_DATE) {
-            await pushToSupabase();
-            setupRealtime();
-          } else {
-            await pullFromSupabase();
-            setupRealtime();
-          }
+          pullFromSupabase();
+          setupRealtime();
         } else {
-          updateSyncBadge("offline", pendingSync ? "Offline · Na fila" : "Offline · Salvo local");
+          updateSyncBadge("offline", "Offline · Salvo local");
         }
       } catch (e) {
         updateSyncBadge("offline", "Modo Local");
@@ -1243,7 +973,7 @@
 
     function setupRealtime() {
       const isSandboxed = window.self !== window.top;
-      if (isSandboxed || !supabaseClient || !currentSession || !navigator.onLine) return;
+      if (isSandboxed || !supabaseClient || !navigator.onLine) return;
       try {
         if (realtimeChannel) supabaseClient.removeChannel(realtimeChannel);
         realtimeChannel = supabaseClient
@@ -1269,24 +999,20 @@
           })
           .subscribe();
       } catch (e) {
-        // Fallback silencioso para HTTPS
+        // Fallback silencioso para HTTPS polling
       }
     }
 
     async function pushToSupabase() {
-      if (!state.updatedAt || state.updatedAt === EPOCH_DATE) return;
-      if (!currentSession) {
-        setPendingFlag(true);
-        updateSyncBadge("offline", "Salvo local · Faça login");
+      if (!state.updatedAt || state.updatedAt === EPOCH_DATE) {
         return;
       }
       if (!navigator.onLine) {
-        setPendingFlag(true);
+        pendingSync = true;
         updateSyncBadge("offline", "Offline · Na fila");
         return;
       }
-      if (!supabaseClient || isPushing) return;
-      isPushing = true;
+      if (!supabaseClient) return;
       try {
         const { error } = await supabaseClient
           .from("reading_diaries")
@@ -1297,22 +1023,21 @@
           }, { onConflict: "user_id" });
 
         if (error) {
-          setPendingFlag(true);
-          updateSyncBadge("offline", "Pendente (" + (error.code || "DB") + ")");
+          updateSyncBadge("offline", "Erro sync (" + (error.code || "DB") + ")");
         } else {
-          setPendingFlag(false);
+          pendingSync = false;
           updateSyncBadge("ok", "Sincronizado");
         }
       } catch (e) {
-        setPendingFlag(true);
-        updateSyncBadge("offline", "Offline · Na fila");
-      } finally {
-        isPushing = false;
+        updateSyncBadge("offline", "Offline · Pendente");
       }
     }
 
-    async function pullFromSupabase() {
-      if (!navigator.onLine || !supabaseClient || !currentSession) return;
+    async function pullFromSupabase(manualFeedback = false) {
+      if (!navigator.onLine || !supabaseClient) {
+        if (manualFeedback) showToast("Sem conexão para verificar a nuvem.");
+        return;
+      }
       try {
         const { data, error } = await supabaseClient
           .from("reading_diaries")
@@ -1322,6 +1047,7 @@
 
         if (error) {
           updateSyncBadge("offline", "Erro leitura DB");
+          if (manualFeedback) showToast("Erro ao consultar a nuvem.");
           return;
         }
         if (data && data.payload) {
@@ -1336,12 +1062,14 @@
               hasLocalSavedState = true;
               render();
               updateSyncBadge("ok", "Sincronizado");
+              if (manualFeedback) showToast("Dados atualizados a partir da nuvem!");
             }
           } else if (localTime > remoteTime && hasLocalSavedState && state.updatedAt !== EPOCH_DATE) {
             await pushToSupabase();
+            if (manualFeedback) showToast("Dados locais mais recentes enviados para a nuvem.");
           } else {
-            setPendingFlag(false);
             updateSyncBadge("ok", "Sincronizado");
+            if (manualFeedback) showToast("Os registros já estão sincronizados.");
           }
         } else {
           if (hasLocalSavedState && state.updatedAt && state.updatedAt !== EPOCH_DATE) {
@@ -1349,28 +1077,14 @@
           } else {
             updateSyncBadge("ok", "Nuvem pronta");
           }
+          if (manualFeedback) showToast("Nenhum registro anterior encontrado na nuvem.");
         }
       } catch (e) {
         updateSyncBadge("offline", "Modo Offline");
       }
     }
 
-    // Retentativa automática em segundo plano se houver alteração pendente na fila
-    setInterval(() => {
-      if (pendingSync && currentSession && navigator.onLine && supabaseClient && !isPushing) {
-        pushToSupabase();
-      }
-    }, 15000);
-
-    window.addEventListener("pagehide", () => {
-      if (pendingSync && currentSession && navigator.onLine && supabaseClient) {
-        clearTimeout(syncTimeout);
-        pushToSupabase();
-      }
-    });
-
     window.addEventListener("online", () => {
-      if (!currentSession) return;
       showToast("Internet restaurada! Sincronizando backup...");
       if (pendingSync) pushToSupabase();
       else pullFromSupabase();
@@ -1378,13 +1092,13 @@
     });
 
     window.addEventListener("offline", () => {
-      updateSyncBadge("offline", pendingSync ? "Offline · Na fila" : "Sem internet · Salvo local");
+      updateSyncBadge("offline", "Sem internet · Salvo local");
     });
 
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) {
         refreshVisibleTimers();
-        if (navigator.onLine && currentSession) {
+        if (navigator.onLine) {
           if (pendingSync) pushToSupabase();
           else pullFromSupabase();
         }
@@ -1396,11 +1110,11 @@
     // =========================================================================
     function esc(str) {
       return String(str ?? "")
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """)
-        .replace(/'/g, "'");
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
     function getAllAvailableAxes() {
@@ -1737,7 +1451,7 @@
         spotlightHtml = `
           <section class="card">
             <div class="card-label">${dayObj.name}</div>
-            <p class="book-author">Nenhuma obra vinculada a este dia. Adicione um livro no botão "+ Adicionar Livro" acima.</p>
+            <p class="book-author">Nenhuma obra vinculada a este dia. Adicione um livro ou alterne para a visão Semanal.</p>
           </section>
         `;
       }
@@ -1914,7 +1628,7 @@
               </div>
             </div>
           `;
-        }).join("") || `<div class="card"><p class="book-author">Nenhum livro cadastrado no acervo ainda. Toque em "+ Novo Livro" para começar.</p></div>`}
+        }).join("") || `<div class="card"><p class="book-author">Nenhum livro encontrado neste filtro.</p></div>`}
       `;
     }
 
@@ -1929,7 +1643,7 @@
         <div class="row-between" style="margin-bottom:12px;">
           <div>
             <div class="card-label">Caderno Teórico</div>
-            <h2 style="font-family:var(--font-serif);font-size:18px;">Fichamento & Citações (${state.notes.length})</h2>
+            <h2 style="font-family:var(--font-serif);font-size:18px;">Fichamento &amp; Citações (${state.notes.length})</h2>
           </div>
           <button class="solid sm" onclick="openNoteForm()">+ Nova Ficha</button>
         </div>
@@ -2032,35 +1746,20 @@
     }
 
     function renderAjustes() {
-      const userEmail = currentSession?.user?.email || "";
       return `
         <div class="row-between" style="margin-bottom:10px;">
           <div>
             <div class="card-label">Configurações do Sistema</div>
-            <h2 style="font-family:var(--font-serif);font-size:18px;">Conta, Sincronização & Backup</h2>
+            <h2 style="font-family:var(--font-serif);font-size:18px;">Sincronização, Preferências &amp; Backup</h2>
           </div>
           <button class="sm" onclick="switchTab(previousTab || 'hoje')">← Voltar</button>
         </div>
 
         <div class="card">
-          <div class="card-label">Conta & Acesso Protegido</div>
-          <div class="row-between" style="margin-top:6px;">
-            <div>
-              <div style="font-size:13.5px;font-weight:500;">${userEmail ? esc(userEmail) : "Sessão não autenticada"}</div>
-              <div style="font-size:12px;color:var(--text-muted);">${userEmail ? "Sessão ativa com proteção RLS no Supabase" : "Entre para sincronizar seus dados na nuvem"}</div>
-            </div>
-            ${userEmail
-              ? `<button class="sm danger" onclick="handleAuthLogout()">Sair da Conta</button>`
-              : `<button class="sm solid" onclick="openAuthGate()">Fazer Login</button>`
-            }
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-label">Nuvem & Backup Automático</div>
+          <div class="card-label">Nuvem &amp; Backup Automático</div>
           <h3 style="font-family:var(--font-serif);font-size:16px;margin-bottom:6px;">Supabase Tempo Real + Offline-First</h3>
           <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;">
-            Qualquer alteração feita no aplicativo é salva localmente no instante do clique e enviada automaticamente para a nuvem. Se estiver sem internet, a fila sincroniza assim que a conexão voltar.
+            Seus registros são gravados instantaneamente no dispositivo mesmo sem internet e sincronizados automaticamente assim que a conexão volta, preservando seus dados existentes em futuras atualizações.
           </p>
           <div class="field">
             <label>Project URL</label>
@@ -2071,14 +1770,14 @@
             <input id="cfg-key" value="${esc(state.supabaseKey)}" />
           </div>
           <div class="btn-row">
-            <button class="solid" onclick="saveSupabaseConfig()">Salvar & Sincronizar</button>
+            <button class="solid" onclick="saveSupabaseConfig()">Salvar &amp; Sincronizar</button>
             <button class="gold" onclick="pushToSupabase()">Enviar Backup Agora</button>
-            <button onclick="pullFromSupabase()">Baixar da Nuvem</button>
+            <button onclick="pullFromSupabase(true)">Baixar da Nuvem</button>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-label">Preferências de Uso & Segurança</div>
+          <div class="card-label">Preferências de Uso &amp; Segurança</div>
           <div class="row-between" style="margin-top:6px;">
             <div>
               <div style="font-size:13.5px;font-weight:500;">Segunda confirmação em todos os botões</div>
@@ -2091,7 +1790,7 @@
         </div>
 
         <div class="card">
-          <div class="card-label">Aplicativo & Portabilidade</div>
+          <div class="card-label">Aplicativo &amp; Portabilidade</div>
           <div class="btn-row">
             <button class="gold" onclick="triggerInstall()">Instalar App (PWA)</button>
             <button onclick="exportJson()">Exportar Backup JSON</button>
@@ -2187,7 +1886,7 @@
       saveState();
       closeModal("modal-main");
       render();
-      showToast("Progresso salvo!");
+      showToast("Progresso salvo e sincronizado!");
     }
 
     function openLogRoutineModal(routineId, presetNote = "") {
@@ -2541,7 +2240,7 @@
     function saveSupabaseConfig() {
       state.supabaseUrl = document.getElementById("cfg-url").value.trim();
       state.supabaseKey = document.getElementById("cfg-key").value.trim();
-      saveState(true);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       initSupabase();
       showToast("Configurações salvas! Verificando nuvem...");
     }
@@ -2585,6 +2284,9 @@
     async function resetAllData() {
       const ok = await askConfirm("Restaurar dados padrão?", "Isso limpará os registros atuais locais e na nuvem, deixando apenas as frentes de formação iniciais.", true);
       if (!ok) return;
+      timers = {};
+      saveTimers();
+      ensureGlobalTicker();
       state = structuredClone(DEFAULT_STATE);
       saveState();
       render();
