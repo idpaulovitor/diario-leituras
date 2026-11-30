@@ -390,6 +390,13 @@
 
     .book-author { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
 
+    .routine-desc {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 4px;
+      line-height: 1.45;
+    }
+
     .bookmark-callout {
       margin-top: 11px;
       padding: 9px 11px;
@@ -422,6 +429,13 @@
       background: var(--success-soft);
       border-color: rgba(52, 211, 153, 0.35);
       color: var(--success);
+    }
+
+    .badge.clickable {
+      cursor: pointer;
+    }
+    .badge.clickable:hover {
+      filter: brightness(1.12);
     }
 
     .progress-bar {
@@ -607,10 +621,21 @@
       gap: 6px;
       overflow-x: auto;
       padding-bottom: 4px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       scrollbar-width: none;
     }
     .filter-chips::-webkit-scrollbar { display: none; }
+
+    .filter-select-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .filter-select-row select {
+      font-size: 12.5px;
+      padding: 7px 10px;
+    }
 
     /* Install Banner & Toast */
     .install-banner {
@@ -774,7 +799,7 @@
 
       if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
         const swCode = `
-          const CACHE_NAME = 'diario-psicanalise-v5';
+          const CACHE_NAME = 'diario-psicanalise-v6';
           self.addEventListener('install', (e) => {
             self.skipWaiting();
             e.waitUntil(
@@ -847,6 +872,24 @@
       { key: 0, short: "Dom", name: "Domingo" }
     ];
 
+    const THEORETICAL_AXES = [
+      "Freud · Fundamentos",
+      "Lacan · Clínica",
+      "Winnicott · Relações Objetais",
+      "Klein & Pós-Kleinianos",
+      "Bion · Pensamento Clínico",
+      "Ferenczi · Técnica e Trauma",
+      "Metapsicologia",
+      "Psicopatologia e Diagnóstico",
+      "Estruturação e Édipo",
+      "Neuropsicanálise · Trauma",
+      "Clínica da Infância e Adolescência",
+      "Psicanálise e Cultura",
+      "Psicanálise Decolonial",
+      "Psicanálise Contemporânea",
+      "Psicanálise"
+    ];
+
     const DEFAULT_STATE = {
       updatedAt: new Date().toISOString(),
       supabaseUrl: DEFAULT_SUPABASE_URL,
@@ -857,6 +900,7 @@
           id: "bk-1",
           title: "Estudos sobre a Histeria (Vol. 2)",
           author: "Sigmund Freud",
+          publisher: "Companhia das Letras",
           axis: "Freud · Fundamentos",
           day: 1,
           totalPages: 384,
@@ -869,6 +913,7 @@
           id: "bk-2",
           title: "Introdução Clínica à Psicanálise Lacaniana",
           author: "Bruce Fink",
+          publisher: "Zahar",
           axis: "Lacan · Clínica",
           day: 2,
           totalPages: 312,
@@ -881,6 +926,7 @@
           id: "bk-3",
           title: "O Corpo Guarda as Marcas",
           author: "Bessel van der Kolk",
+          publisher: "Sextante",
           axis: "Neuropsicanálise · Trauma",
           day: 3,
           totalPages: 460,
@@ -893,7 +939,8 @@
           id: "bk-4",
           title: "Introdução à Psicanálise de Crianças",
           author: "Michele Roman Faria",
-          axis: "Clínica da Infância",
+          publisher: "Toro Editora",
+          axis: "Clínica da Infância e Adolescência",
           day: 4,
           totalPages: 192,
           currentPage: 64,
@@ -905,6 +952,7 @@
           id: "bk-5",
           title: "O Prazer de Ler Freud",
           author: "J.-D. Nasio",
+          publisher: "Zahar",
           axis: "Metapsicologia",
           day: 5,
           totalPages: 168,
@@ -917,7 +965,8 @@
           id: "bk-6",
           title: "Édipo: O Complexo do Qual Nenhuma Criança Escapa",
           author: "J.-D. Nasio",
-          axis: "Estruturação",
+          publisher: "Zahar",
+          axis: "Estruturação e Édipo",
           day: 6,
           totalPages: 176,
           currentPage: 52,
@@ -929,6 +978,7 @@
           id: "bk-7",
           title: "Totem e Tabu",
           author: "Sigmund Freud",
+          publisher: "Companhia das Letras",
           axis: "Psicanálise e Cultura",
           day: 0,
           totalPages: 240,
@@ -939,9 +989,9 @@
         }
       ],
       routines: [
-        { id: "rt-ibrapsi", name: "Estudo IBRAPSI", targetMin: 30, lastMaterial: "Módulo clínico · Escuta e transferência", lastLocation: "Aula 04" },
-        { id: "rt-abrafp", name: "Estudo ABRAFP", targetMin: 30, lastMaterial: "Seminário teórico · Formação continuada", lastLocation: "Unidade 02" },
-        { id: "rt-pco", name: "Estudo PCO", targetMin: 60, lastMaterial: "Psicanálise Clínica · AVA PCO", lastLocation: "Bloco 03" }
+        { id: "rt-ibrapsi", name: "Estudo IBRAPSI", targetMin: 30, lastMaterial: "Módulo clínico · Escuta e transferência", description: "", lastLocation: "Aula 04" },
+        { id: "rt-abrafp", name: "Estudo ABRAFP", targetMin: 30, lastMaterial: "Seminário teórico · Formação continuada", description: "", lastLocation: "Unidade 02" },
+        { id: "rt-pco", name: "Estudo PCO", targetMin: 60, lastMaterial: "Psicanálise Clínica · AVA PCO", description: "", lastLocation: "Bloco 03" }
       ],
       adhoc: [],
       notes: [],
@@ -954,6 +1004,7 @@
     let selectedDay = new Date().getDay();
     let viewMode = "dia";
     let acervoFilterDay = "all";
+    let acervoFilterAxis = "all";
     let timers = loadTimers();
     let globalTicker = null;
     let zenContext = null;
@@ -1136,6 +1187,14 @@
         .replace(/'/g, "&#39;");
     }
 
+    function getAllAvailableAxes() {
+      const set = new Set(THEORETICAL_AXES);
+      state.books.forEach((b) => {
+        if (b.axis && b.axis.trim()) set.add(b.axis.trim());
+      });
+      return Array.from(set);
+    }
+
     function getLocalDateKey(dateObj = new Date()) {
       const y = dateObj.getFullYear();
       const m = String(dateObj.getMonth() + 1).padStart(2, "0");
@@ -1188,7 +1247,6 @@
       document.getElementById(id).classList.remove("open");
     }
 
-    // Cronômetro baseado em timestamp real (imune a bloqueio de tela e troca de aba)
     function loadTimers() {
       try {
         const raw = localStorage.getItem(TIMERS_STORAGE_KEY);
@@ -1423,6 +1481,7 @@
         const remSessions = Math.ceil(remPages / Math.max(1, spotlightBook.dailyGoal || 10));
         const elapsed = getElapsedSeconds(spotlightBook.id);
         const isRunning = Boolean(timers[spotlightBook.id]?.running);
+        const pubText = spotlightBook.publisher ? ` · ${esc(spotlightBook.publisher)}` : "";
 
         spotlightHtml = `
           <section class="card spotlight">
@@ -1440,7 +1499,7 @@
               </div>
               <div style="flex:1;min-width:0;">
                 <div class="book-title">${esc(spotlightBook.title)}</div>
-                <div class="book-author">${esc(spotlightBook.author)} · Pág. ${spotlightBook.currentPage} de ${spotlightBook.totalPages}</div>
+                <div class="book-author">${esc(spotlightBook.author)}${pubText} · Pág. ${spotlightBook.currentPage} de ${spotlightBook.totalPages}</div>
                 <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">
                   Meta diária: ${spotlightBook.dailyGoal} págs · ~${remSessions} sessões restantes
                 </div>
@@ -1471,12 +1530,13 @@
       const otherBooksHtml = secondaryBooks.map((b) => {
         const pct = Math.min(100, Math.round((b.currentPage / Math.max(1, b.totalPages)) * 100));
         const dName = DAYS.find((d) => d.key === Number(b.day))?.short || "";
+        const pubText = b.publisher ? ` · ${esc(b.publisher)}` : "";
         return `
           <div class="card">
             <div class="row-between">
               <div style="min-width:0;flex:1;">
                 <div class="book-title" style="font-size:15px;">${esc(b.title)}</div>
-                <div class="book-author">${esc(b.author)} · ${dName} · Pág. ${b.currentPage}/${b.totalPages} (${pct}%)</div>
+                <div class="book-author">${esc(b.author)}${pubText} · ${dName} · Pág. ${b.currentPage}/${b.totalPages} (${pct}%)</div>
               </div>
               <button class="sm gold" onclick="openLogBookModal('${b.id}')">+ Páginas</button>
             </div>
@@ -1498,6 +1558,7 @@
                 <div class="card-label">Formação · Hoje: ${studiedToday}/${r.targetMin} min ${isDone ? "✓" : ""}</div>
                 <div class="book-title" style="font-size:15px;">${esc(r.name)}</div>
                 <div class="book-author">${esc(r.lastMaterial || "Material de estudo")} ${r.lastLocation ? `(${esc(r.lastLocation)})` : ""}</div>
+                ${r.description ? `<div class="routine-desc">${esc(r.description)}</div>` : ""}
               </div>
               <div style="display:flex;align-items:center;gap:5px;">
                 <div class="timer-display ${isRunning ? "running" : ""}" id="timer-${r.id}">${formatTime(elapsed)}</div>
@@ -1568,11 +1629,20 @@
       `;
     }
 
+    function toggleAxisFilter(axis) {
+      acervoFilterAxis = acervoFilterAxis === axis ? "all" : axis;
+      render();
+    }
+
     function renderAcervo() {
       const activeBooks = state.books.filter((b) => !b.completed);
-      const filteredBooks = acervoFilterDay === "all"
-        ? activeBooks
-        : activeBooks.filter((b) => Number(b.day) === Number(acervoFilterDay));
+      const allAxes = getAllAvailableAxes();
+
+      const filteredBooks = activeBooks.filter((b) => {
+        const matchDay = acervoFilterDay === "all" || Number(b.day) === Number(acervoFilterDay);
+        const matchAxis = acervoFilterAxis === "all" || (b.axis || "Psicanálise") === acervoFilterAxis;
+        return matchDay && matchAxis;
+      });
 
       const filterBar = `
         <div class="filter-chips">
@@ -1582,13 +1652,25 @@
             return `<button class="xs ${String(acervoFilterDay) === String(d.key) ? "gold" : ""}" onclick="acervoFilterDay=${d.key};render()">${d.short} (${c})</button>`;
           }).join("")}
         </div>
+        <div class="filter-select-row">
+          <select aria-label="Filtrar por eixo teórico" onchange="acervoFilterAxis=this.value;render()">
+            <option value="all" ${acervoFilterAxis === "all" ? "selected" : ""}>Eixo Teórico: Todos (${activeBooks.length})</option>
+            ${allAxes.map((ax) => {
+              const count = activeBooks.filter((b) => (b.axis || "Psicanálise") === ax).length;
+              return `<option value="${esc(ax)}" ${acervoFilterAxis === ax ? "selected" : ""}>${esc(ax)} (${count})</option>`;
+            }).join("")}
+          </select>
+          ${(acervoFilterDay !== "all" || acervoFilterAxis !== "all")
+            ? `<button class="xs" onclick="acervoFilterDay='all';acervoFilterAxis='all';render()">Limpar</button>`
+            : ""}
+        </div>
       `;
 
       return `
         <div class="row-between" style="margin-bottom:10px;">
           <div>
             <div class="card-label">Biblioteca Ativa</div>
-            <h2 style="font-family:var(--font-serif);font-size:18px;">Obras em Andamento (${activeBooks.length})</h2>
+            <h2 style="font-family:var(--font-serif);font-size:18px;">Obras em Andamento (${filteredBooks.length}${filteredBooks.length !== activeBooks.length ? ` de ${activeBooks.length}` : ""})</h2>
           </div>
           <button class="solid sm" onclick="openBookForm()">+ Novo Livro</button>
         </div>
@@ -1596,14 +1678,16 @@
         ${filteredBooks.map((b) => {
           const pct = Math.min(100, Math.round((b.currentPage / Math.max(1, b.totalPages)) * 100));
           const dName = DAYS.find((d) => d.key === Number(b.day))?.name || "";
+          const pubText = b.publisher ? ` · ${esc(b.publisher)}` : "";
+          const axisLabel = b.axis || "Psicanálise";
           return `
             <div class="card">
               <div class="row-between">
                 <span class="badge">${dName}</span>
-                <span class="badge gold">${esc(b.axis || "Psicanálise")}</span>
+                <span class="badge gold clickable" title="Filtrar por este eixo teórico" onclick="toggleAxisFilter('${esc(axisLabel)}')">${esc(axisLabel)}</span>
               </div>
               <div class="book-title" style="margin-top:8px;">${esc(b.title)}</div>
-              <div class="book-author">${esc(b.author)} · Pág. ${b.currentPage} de ${b.totalPages} (${pct}%)</div>
+              <div class="book-author">${esc(b.author)}${pubText} · Pág. ${b.currentPage} de ${b.totalPages} (${pct}%)</div>
               ${b.lastNote ? `<div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;font-style:italic;">“${esc(b.lastNote)}”</div>` : ""}
               <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
               <div class="btn-row">
@@ -1703,17 +1787,20 @@
         </div>
 
         <div class="section-header"><span class="card-label" style="margin:0;">Obras Concluídas</span></div>
-        ${completed.map((b) => `
-          <div class="card">
-            <div class="row-between">
-              <div>
-                <div class="book-title" style="font-size:15px;">${esc(b.title)}</div>
-                <div class="book-author">${esc(b.author)} · ${b.totalPages} páginas</div>
+        ${completed.map((b) => {
+          const pubText = b.publisher ? ` · ${esc(b.publisher)}` : "";
+          return `
+            <div class="card">
+              <div class="row-between">
+                <div>
+                  <div class="book-title" style="font-size:15px;">${esc(b.title)}</div>
+                  <div class="book-author">${esc(b.author)}${pubText} · ${b.totalPages} páginas</div>
+                </div>
+                <button class="sm" onclick="reopenBook('${b.id}')">Reabrir</button>
               </div>
-              <button class="sm" onclick="reopenBook('${b.id}')">Reabrir</button>
             </div>
-          </div>
-        `).join("") || `<div class="card"><p class="book-author">Nenhuma obra concluída ainda.</p></div>`}
+          `;
+        }).join("") || `<div class="card"><p class="book-author">Nenhuma obra concluída ainda.</p></div>`}
 
         <div class="section-header"><span class="card-label" style="margin:0;">Histórico Recente</span></div>
         ${state.sessions.slice().reverse().slice(0, 15).map((s) => `
@@ -1879,7 +1966,8 @@
       const elapsedMin = elapsedSec > 0 ? Math.max(1, Math.round(elapsedSec / 60)) : r.targetMin;
       document.getElementById("modal-main-body").innerHTML = `
         <div class="card-label" style="color:var(--gold);">Registrar Formação</div>
-        <h3 class="book-title" style="margin-bottom:10px;">${esc(r.name)}</h3>
+        <h3 class="book-title" style="margin-bottom:4px;">${esc(r.name)}</h3>
+        ${r.description ? `<p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">${esc(r.description)}</p>` : `<div style="margin-bottom:8px;"></div>`}
         <div class="field">
           <label>Tempo estudado (minutos)</label>
           <input id="rt-min" type="number" min="1" value="${elapsedMin}" />
@@ -1945,6 +2033,7 @@
         <div class="field"><label>Nome (ex.: Estudo IBRAPSI)</label><input id="rtf-name" value="${r ? esc(r.name) : ""}" /></div>
         <div class="field"><label>Meta diária (minutos)</label><input id="rtf-target" type="number" min="5" value="${r ? r.targetMin : 30}" /></div>
         <div class="field"><label>Material atual</label><input id="rtf-mat" value="${r ? esc(r.lastMaterial || "") : ""}" /></div>
+        <div class="field"><label>Descrição (opcional)</label><textarea id="rtf-desc" style="min-height:64px;" placeholder="Ementa, foco clínico ou observações sobre esta frente...">${r ? esc(r.description || "") : ""}</textarea></div>
         <div class="field"><label>Ponto atual (Aula / Módulo)</label><input id="rtf-loc" value="${r ? esc(r.lastLocation || "") : ""}" /></div>
         <div class="btn-row" style="justify-content:space-between;">
           ${r ? `<button class="danger sm" onclick="deleteRoutine('${r.id}')">Excluir</button>` : `<span></span>`}
@@ -1964,6 +2053,7 @@
         name,
         targetMin: Math.max(5, Number(document.getElementById("rtf-target").value || 30)),
         lastMaterial: document.getElementById("rtf-mat").value.trim(),
+        description: document.getElementById("rtf-desc").value.trim(),
         lastLocation: document.getElementById("rtf-loc").value.trim()
       };
       if (routineId) {
@@ -1989,13 +2079,36 @@
       showToast("Rotina removida.");
     }
 
+    function onAxisSelectChange(sel) {
+      const customWrap = document.getElementById("bk-axis-custom-wrap");
+      if (!customWrap) return;
+      customWrap.style.display = sel.value === "__custom__" ? "block" : "none";
+      if (sel.value === "__custom__") {
+        document.getElementById("bk-axis-custom")?.focus();
+      }
+    }
+
     function openBookForm(bookId = null) {
       const b = bookId ? state.books.find((x) => x.id === bookId) : null;
+      const currentAxis = b ? (b.axis || "Psicanálise") : THEORETICAL_AXES[0];
+      const allAxes = getAllAvailableAxes();
+
       document.getElementById("modal-main-body").innerHTML = `
         <div class="card-label" style="color:var(--gold);">${b ? "Editar Obra" : "Nova Obra"}</div>
         <div class="field"><label>Título da Obra</label><input id="bk-title" value="${b ? esc(b.title) : ""}" /></div>
         <div class="field"><label>Autor(a)</label><input id="bk-author" value="${b ? esc(b.author) : ""}" /></div>
-        <div class="field"><label>Eixo Teórico</label><input id="bk-axis" value="${b ? esc(b.axis) : "Psicanálise"}" /></div>
+        <div class="field">
+          <label>Eixo Teórico</label>
+          <select id="bk-axis" onchange="onAxisSelectChange(this)">
+            ${allAxes.map((ax) => `<option value="${esc(ax)}" ${currentAxis === ax ? "selected" : ""}>${esc(ax)}</option>`).join("")}
+            <option value="__custom__">+ Outro eixo personalizado...</option>
+          </select>
+        </div>
+        <div class="field" id="bk-axis-custom-wrap" style="display:none;">
+          <label>Nome do Eixo Personalizado</label>
+          <input id="bk-axis-custom" placeholder="Ex.: Clínica das Psicoses" />
+        </div>
+        <div class="field"><label>Editora</label><input id="bk-publisher" placeholder="Ex.: Zahar, Imago, Companhia das Letras..." value="${b ? esc(b.publisher || "") : ""}" /></div>
         <div class="field">
           <label>Dia da Semana</label>
           <select id="bk-day">
@@ -2018,12 +2131,17 @@
     function saveBook(bookId) {
       const title = document.getElementById("bk-title").value.trim();
       if (!title) return showToast("Informe o título da obra.");
+      const axisSelect = document.getElementById("bk-axis").value;
+      const customAxis = document.getElementById("bk-axis-custom")?.value.trim() || "";
+      const axis = axisSelect === "__custom__" ? (customAxis || "Psicanálise") : axisSelect;
       const totalPages = Math.max(1, Number(document.getElementById("bk-total").value || 100));
       const currentPage = Math.min(totalPages, Math.max(0, Number(document.getElementById("bk-curr").value || 0)));
+
       const payload = {
         title,
         author: document.getElementById("bk-author").value.trim() || "Autor",
-        axis: document.getElementById("bk-axis").value.trim() || "Psicanálise",
+        axis,
+        publisher: document.getElementById("bk-publisher").value.trim(),
         day: Number(document.getElementById("bk-day").value),
         totalPages,
         currentPage,
