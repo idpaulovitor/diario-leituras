@@ -22,7 +22,6 @@
       --border-strong: #313e57;
       --text: #eaeff8;
       --text-muted: #8a96ad;
-      --text-dim: #5e6a80;
       --gold: #d4af6a;
       --gold-soft: rgba(212, 175, 106, 0.13);
       --gold-border: rgba(212, 175, 106, 0.36);
@@ -51,7 +50,7 @@
       min-height: 100vh;
     }
 
-    body { padding-bottom: 86px; }
+    body { padding-bottom: 84px; }
 
     .container {
       max-width: 840px;
@@ -118,44 +117,27 @@
 
     h1.app-title {
       font-family: var(--font-serif);
-      font-size: 21px;
+      font-size: 20px;
       font-weight: 600;
       letter-spacing: -0.01em;
       color: #f6f8fc;
     }
 
-    /* Desktop Top Icon Nav */
-    .top-nav-desktop {
-      display: none;
-      align-items: center;
-      gap: 4px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 4px;
-      border-radius: 12px;
-    }
-
-    @media (min-width: 680px) {
-      .top-nav-desktop { display: inline-flex; }
-      nav.bottom-nav { display: none !important; }
-      body { padding-bottom: 28px; }
-    }
-
-    .top-nav-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      padding: 6px 11px;
-      border-radius: 8px;
-      font-size: 12px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .top-nav-btn.active {
+    /* Botão Exclusivo de Gestão e Ajustes */
+    .btn-exclusive-manage {
       background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
       color: var(--gold);
+      font-weight: 600;
+      font-size: 12px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-exclusive-manage.active {
+      background: var(--gold);
+      color: #090b0f;
     }
 
     /* Cards & Layout */
@@ -421,7 +403,7 @@
       backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
       z-index: 40;
     }
@@ -445,6 +427,32 @@
     }
 
     .nav-icon { font-size: 15px; line-height: 1.1; }
+
+    /* Quick Registration Grid inside Exclusive Manage View */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .quick-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      text-align: left;
+    }
+    .quick-tile:hover {
+      border-color: var(--gold-border);
+      background: var(--gold-soft);
+    }
+    .quick-tile strong { font-size: 13px; color: var(--gold); }
+    .quick-tile span { font-size: 11.5px; color: var(--text-muted); }
 
     /* Modals */
     .modal-backdrop {
@@ -537,9 +545,7 @@
     .heat-2 { background: rgba(212, 175, 106, 0.58); }
     .heat-3 { background: rgba(212, 175, 106, 0.92); }
 
-    .axis-row {
-      margin-bottom: 10px;
-    }
+    .axis-row { margin-bottom: 10px; }
     .axis-meta {
       display: flex;
       justify-content: space-between;
@@ -587,18 +593,12 @@
   <div class="container">
     <header class="topbar">
       <div class="topbar-meta">
-        <span>Ψ · CLÍNICA &amp; FORMAÇÃO</span>
+        <span>Ψ · CLÍNICA & FORMAÇÃO</span>
         <span id="sync-status" class="sync-badge"><span class="sync-dot"></span><span id="sync-label">Conectando...</span></span>
       </div>
       <div class="header-main">
         <h1 class="app-title">Diário de Leituras Psicanalíticas</h1>
-        <div class="top-nav-desktop" role="navigation" aria-label="Menu superior">
-          <button class="top-nav-btn active" data-tab="hoje" title="Agenda do Dia" onclick="switchTab('hoje')">◫ Hoje</button>
-          <button class="top-nav-btn" data-tab="acervo" title="Acervo de Livros" onclick="switchTab('acervo')">▤ Acervo</button>
-          <button class="top-nav-btn" data-tab="fichamento" title="Fichamento Teórico" onclick="switchTab('fichamento')">✎ Fichas</button>
-          <button class="top-nav-btn" data-tab="historico" title="Estatísticas e Concluídos" onclick="switchTab('historico')">✓ Concluídos</button>
-          <button class="top-nav-btn" data-tab="ajustes" title="Sincronização e Backup" onclick="switchTab('ajustes')">⚙ Ajustes</button>
-        </div>
+        <button id="btn-gestao" class="btn-exclusive-manage" onclick="toggleManageView()">⚙ Gestão & Ajustes</button>
       </div>
     </header>
 
@@ -626,9 +626,6 @@
     <button class="nav-item" data-tab="historico" onclick="switchTab('historico')">
       <span class="nav-icon">✓</span><span>Concluídos</span>
     </button>
-    <button class="nav-item" data-tab="ajustes" onclick="switchTab('ajustes')">
-      <span class="nav-icon">⚙</span><span>Ajustes</span>
-    </button>
   </nav>
 
   <!-- Modal Formulário / Sessão -->
@@ -653,7 +650,7 @@
   <div id="zen-overlay" class="zen-overlay">
     <div class="row-between">
       <div>
-        <div class="card-label" style="color:var(--gold);">Modo Foco · Escuta &amp; Leitura</div>
+        <div class="card-label" style="color:var(--gold);">Modo Foco · Escuta & Leitura</div>
         <div id="zen-title" class="book-title"></div>
       </div>
       <button class="sm" onclick="closeZen()">Sair (Esc)</button>
@@ -709,7 +706,7 @@
 
       if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
         const swCode = `
-          const CACHE_NAME = 'diario-psicanalise-v4';
+          const CACHE_NAME = 'diario-psicanalise-v5';
           self.addEventListener('install', (e) => {
             self.skipWaiting();
             e.waitUntil(
@@ -764,12 +761,13 @@
     }
 
     // =========================================================================
-    // 2. CONFIGURAÇÃO SUPABASE & ESTADO LOCAL-FIRST
+    // 2. CONFIGURAÇÃO SUPABASE & CRONOGRAMA OFICIAL (8 LIVROS)
     // =========================================================================
     const DEFAULT_SUPABASE_URL = "https://ntmmptorujihlbutyplx.supabase.co";
     const DEFAULT_SUPABASE_KEY = "sb_publishable_jzVLMun86HOcBMi25ZVNBA_OZYv0qm2";
     const STORAGE_KEY = "diario_psicanalise_state_v2";
     const USER_RECORD_ID = "idpaulovitor_main";
+    const CURRENT_CATALOG_VERSION = 3;
 
     const DAYS = [
       { key: 1, short: "Seg", name: "Segunda-feira" },
@@ -781,101 +779,124 @@
       { key: 0, short: "Dom", name: "Domingo" }
     ];
 
+    const OFFICIAL_BOOKS = [
+      {
+        id: "bk-seg-sonhos",
+        title: "A Interpretação dos Sonhos",
+        author: "S. Freud",
+        publisher: "Companhia das Letras",
+        axis: "Freud · Fundamentos",
+        day: 1,
+        totalPages: 736,
+        currentPage: 0,
+        dailyGoal: 14,
+        lastNote: "",
+        completed: false
+      },
+      {
+        id: "bk-ter-fink",
+        title: "Introdução Clínica à Psicanálise Lacaniana",
+        author: "Bruce Fink",
+        publisher: "Zahar",
+        axis: "Lacan · Clínica",
+        day: 2,
+        totalPages: 328,
+        currentPage: 0,
+        dailyGoal: 12,
+        lastNote: "",
+        completed: false
+      },
+      {
+        id: "bk-qua-neurose",
+        title: "Neurose, Psicose e Perversão",
+        author: "S. Freud",
+        publisher: "Autêntica",
+        axis: "Freud · Estruturas Clínicas",
+        day: 3,
+        totalPages: 225,
+        currentPage: 0,
+        dailyGoal: 10,
+        lastNote: "",
+        completed: false
+      },
+      {
+        id: "bk-qua-prazer",
+        title: "Além do Princípio do Prazer",
+        author: "S. Freud",
+        publisher: "Autêntica",
+        axis: "Freud · Metapsicologia",
+        day: 3,
+        totalPages: 512,
+        currentPage: 0,
+        dailyGoal: 10,
+        lastNote: "",
+        completed: false
+      },
+      {
+        id: "bk-qui-minerbo",
+        title: "Neurose e Não Neurose",
+        author: "Marion Minerbo",
+        publisher: "Blucher",
+        axis: "Psicopatologia · Clínica",
+        day: 4,
+        totalPages: 320,
+        currentPage: 0,
+        dailyGoal: 12,
+        lastNote: "",
+        completed: false
+      },
+      {
+        id: "bk-sex-sexualidade",
+        title: "Três Ensaios sobre a Teoria da Sexualidade",
+        author: "S. Freud",
+        publisher: "Companhia das Letras",
+        axis: "Freud · Sexualidade e Pulsão",
+        day: 5,
+        totalPages: 408,
+        currentPage: 0,
+        dailyGoal: 12,
+        lastNote: "",
+        completed: false
+      },
+      {
+        id: "bk-sab-corpo",
+        title: "O Corpo Guarda as Marcas",
+        author: "Bessel van der Kolk",
+        publisher: "Sextante",
+        axis: "Trauma · Neuropsicanálise",
+        day: 6,
+        totalPages: 480,
+        currentPage: 0,
+        dailyGoal: 15,
+        lastNote: "",
+        completed: false
+      },
+      {
+        id: "bk-dom-historias",
+        title: "Histórias Clínicas",
+        author: "S. Freud",
+        publisher: "Autêntica",
+        axis: "Freud · Casos Clínicos",
+        day: 0,
+        totalPages: 784,
+        currentPage: 0,
+        dailyGoal: 15,
+        lastNote: "",
+        completed: false
+      }
+    ];
+
     const DEFAULT_STATE = {
+      catalogVersion: CURRENT_CATALOG_VERSION,
       updatedAt: new Date().toISOString(),
       supabaseUrl: DEFAULT_SUPABASE_URL,
       supabaseKey: DEFAULT_SUPABASE_KEY,
       confirmAllButtons: false,
-      books: [
-        {
-          id: "bk-1",
-          title: "Estudos sobre a Histeria (Vol. 2)",
-          author: "Sigmund Freud",
-          axis: "Freud · Fundamentos",
-          day: 1,
-          totalPages: 384,
-          currentPage: 96,
-          dailyGoal: 12,
-          lastNote: "Caso Anna O. e o método catártico.",
-          completed: false
-        },
-        {
-          id: "bk-2",
-          title: "Introdução Clínica à Psicanálise Lacaniana",
-          author: "Bruce Fink",
-          axis: "Lacan · Clínica",
-          day: 2,
-          totalPages: 312,
-          currentPage: 110,
-          dailyGoal: 10,
-          lastNote: "Diagnóstico diferencial: neurose, psicose e perversão.",
-          completed: false
-        },
-        {
-          id: "bk-3",
-          title: "O Corpo Guarda as Marcas",
-          author: "Bessel van der Kolk",
-          axis: "Neuropsicanálise · Trauma",
-          day: 3,
-          totalPages: 460,
-          currentPage: 140,
-          dailyGoal: 15,
-          lastNote: "Memória somática e regulação autonômica.",
-          completed: false
-        },
-        {
-          id: "bk-4",
-          title: "Introdução à Psicanálise de Crianças",
-          author: "Michele Roman Faria",
-          axis: "Clínica da Infância",
-          day: 4,
-          totalPages: 192,
-          currentPage: 64,
-          dailyGoal: 10,
-          lastNote: "O lugar dos pais na estruturação subjetiva.",
-          completed: false
-        },
-        {
-          id: "bk-5",
-          title: "O Prazer de Ler Freud",
-          author: "J.-D. Nasio",
-          axis: "Metapsicologia",
-          day: 5,
-          totalPages: 168,
-          currentPage: 84,
-          dailyGoal: 12,
-          lastNote: "Inconsciente, recalque e pulsão.",
-          completed: false
-        },
-        {
-          id: "bk-6",
-          title: "Édipo: O Complexo do Qual Nenhuma Criança Escapa",
-          author: "J.-D. Nasio",
-          axis: "Estruturação",
-          day: 6,
-          totalPages: 176,
-          currentPage: 52,
-          dailyGoal: 10,
-          lastNote: "Atravessamento edípico e castração simbólica.",
-          completed: false
-        },
-        {
-          id: "bk-7",
-          title: "Totem e Tabu",
-          author: "Sigmund Freud",
-          axis: "Psicanálise e Cultura",
-          day: 0,
-          totalPages: 240,
-          currentPage: 72,
-          dailyGoal: 12,
-          lastNote: "Ambivalência afetiva e origem da lei.",
-          completed: false
-        }
-      ],
+      books: structuredClone(OFFICIAL_BOOKS),
       routines: [
-        { id: "rt-ibrapsi", name: "Estudo IBRAPSI", targetMin: 30, lastMaterial: "Módulo clínico · Escuta e transferência", lastLocation: "Aula 04" },
-        { id: "rt-abrafp", name: "Estudo ABRAFP", targetMin: 30, lastMaterial: "Seminário teórico · Formação continuada", lastLocation: "Unidade 02" },
-        { id: "rt-pco", name: "Estudo PCO", targetMin: 60, lastMaterial: "Psicanálise Clínica · AVA PCO", lastLocation: "Bloco 03" }
+        { id: "rt-pco", name: "Estudo PCO", targetMin: 60, lastMaterial: "Psicanálise Clínica · AVA PCO", lastLocation: "" },
+        { id: "rt-ibrapsi", name: "Estudo IBRAPSI", targetMin: 30, lastMaterial: "Formação Contínua · Módulo Clínico", lastLocation: "" },
+        { id: "rt-abrafp", name: "Estudo ABRAFP", targetMin: 30, lastMaterial: "Seminário Teórico · Formação", lastLocation: "" }
       ],
       adhoc: [],
       notes: [],
@@ -884,6 +905,7 @@
 
     let state = loadState();
     let currentTab = "hoje";
+    let previousTab = "hoje";
     let selectedDay = new Date().getDay();
     let viewMode = "dia";
     let timers = {};
@@ -893,17 +915,29 @@
     let syncTimeout = null;
     let pendingSync = false;
 
+    function migrateIfNeeded(parsed) {
+      const merged = {
+        ...structuredClone(DEFAULT_STATE),
+        ...parsed,
+        supabaseUrl: parsed.supabaseUrl || DEFAULT_SUPABASE_URL,
+        supabaseKey: parsed.supabaseKey || DEFAULT_SUPABASE_KEY
+      };
+      if (!parsed.catalogVersion || parsed.catalogVersion < CURRENT_CATALOG_VERSION) {
+        merged.books = structuredClone(OFFICIAL_BOOKS);
+        merged.catalogVersion = CURRENT_CATALOG_VERSION;
+        merged.updatedAt = new Date().toISOString();
+      }
+      return merged;
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(DEFAULT_STATE);
         const parsed = JSON.parse(raw);
-        return {
-          ...structuredClone(DEFAULT_STATE),
-          ...parsed,
-          supabaseUrl: parsed.supabaseUrl || DEFAULT_SUPABASE_URL,
-          supabaseKey: parsed.supabaseKey || DEFAULT_SUPABASE_KEY
-        };
+        const migrated = migrateIfNeeded(parsed);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+        return migrated;
       } catch (e) {
         return structuredClone(DEFAULT_STATE);
       }
@@ -961,19 +995,18 @@
           }, (payload) => {
             const remote = payload.new;
             if (!remote || !remote.payload) return;
+            if ((remote.payload.catalogVersion || 0) < CURRENT_CATALOG_VERSION) return;
             const remoteTime = new Date(remote.updated_at || remote.payload.updatedAt || 0).getTime();
             const localTime = new Date(state.updatedAt || 0).getTime();
             if (remoteTime > localTime + 800 && !pendingSync) {
-              state = { ...structuredClone(DEFAULT_STATE), ...remote.payload };
+              state = migrateIfNeeded(remote.payload);
               localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
               render();
               updateSyncBadge("ok", "Sincronizado");
             }
           })
           .subscribe();
-      } catch (e) {
-        // Fallback silencioso para HTTPS polling
-      }
+      } catch (e) {}
     }
 
     async function pushToSupabase() {
@@ -1016,11 +1049,11 @@
           updateSyncBadge("offline", "Erro leitura DB");
           return;
         }
-        if (data && data.payload) {
+        if (data && data.payload && (data.payload.catalogVersion || 0) >= CURRENT_CATALOG_VERSION) {
           const remoteTime = new Date(data.updated_at || data.payload.updatedAt || 0).getTime();
           const localTime = new Date(state.updatedAt || 0).getTime();
           if (remoteTime > localTime && !pendingSync) {
-            state = { ...structuredClone(DEFAULT_STATE), ...data.payload };
+            state = migrateIfNeeded(data.payload);
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             render();
             updateSyncBadge("ok", "Sincronizado");
@@ -1057,11 +1090,11 @@
     // =========================================================================
     function esc(str) {
       return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """)
+        .replace(/'/g, "'");
     }
 
     let confirmResolver = null;
@@ -1163,8 +1196,8 @@
       } else {
         t.running = true;
         t.interval = setInterval(() => {
-          t.elapsed++;
-          document.getElementById("zen-clock").textContent = formatTime(t.elapsed);
+          timers[zenContext.id].elapsed++;
+          document.getElementById("zen-clock").textContent = formatTime(timers[zenContext.id].elapsed);
         }, 1000);
       }
       document.getElementById("zen-toggle-btn").textContent = t.running ? "Pausar (Espaço)" : "Retomar (Espaço)";
@@ -1196,14 +1229,28 @@
     });
 
     // =========================================================================
-    // 4. NAVEGAÇÃO E RENDERIZAÇÃO
+    // 4. NAVEGAÇÃO (INCLUINDO BOTÃO EXCLUSIVO DE GESTÃO & AJUSTES)
     // =========================================================================
     function switchTab(tab) {
+      if (tab !== "gestao") previousTab = tab;
       currentTab = tab;
-      document.querySelectorAll(".nav-item, .top-nav-btn").forEach((b) => {
+      document.querySelectorAll(".nav-item").forEach((b) => {
         b.classList.toggle("active", b.dataset.tab === tab);
       });
+      const btnGestao = document.getElementById("btn-gestao");
+      if (btnGestao) {
+        btnGestao.classList.toggle("active", tab === "gestao");
+        btnGestao.textContent = tab === "gestao" ? "← Voltar" : "⚙ Gestão & Ajustes";
+      }
       render();
+    }
+
+    function toggleManageView() {
+      if (currentTab === "gestao") {
+        switchTab(previousTab || "hoje");
+      } else {
+        switchTab("gestao");
+      }
     }
 
     function selectDay(dayKey) {
@@ -1230,7 +1277,7 @@
       else if (currentTab === "acervo") view.innerHTML = renderAcervo();
       else if (currentTab === "fichamento") view.innerHTML = renderFichamento();
       else if (currentTab === "historico") view.innerHTML = renderHistorico();
-      else if (currentTab === "ajustes") view.innerHTML = renderAjustes();
+      else if (currentTab === "gestao") view.innerHTML = renderGestao();
     }
 
     function renderHoje() {
@@ -1263,6 +1310,7 @@
         const remPages = Math.max(0, spotlightBook.totalPages - spotlightBook.currentPage);
         const remSessions = Math.ceil(remPages / Math.max(1, spotlightBook.dailyGoal || 10));
         const t = timers[spotlightBook.id] || { elapsed: 0, running: false };
+        const pubText = spotlightBook.publisher ? ` (${esc(spotlightBook.publisher)})` : "";
 
         spotlightHtml = `
           <section class="card spotlight">
@@ -1280,7 +1328,7 @@
               </div>
               <div style="flex:1;min-width:0;">
                 <div class="book-title">${esc(spotlightBook.title)}</div>
-                <div class="book-author">${esc(spotlightBook.author)} · Pág. ${spotlightBook.currentPage} de ${spotlightBook.totalPages}</div>
+                <div class="book-author">${esc(spotlightBook.author)}${pubText} · Pág. ${spotlightBook.currentPage} de ${spotlightBook.totalPages}</div>
                 <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">
                   Meta diária: ${spotlightBook.dailyGoal} págs · ~${remSessions} sessões restantes
                 </div>
@@ -1301,23 +1349,27 @@
         spotlightHtml = `
           <section class="card">
             <div class="card-label">${dayObj.name}</div>
-            <p class="book-author">Nenhuma obra vinculada a este dia. Adicione um livro ou alterne para a visão Semanal.</p>
+            <p class="book-author">Nenhuma obra vinculada a este dia. Use o botão <strong>⚙ Gestão & Ajustes</strong> no topo para cadastrar.</p>
           </section>
         `;
       }
 
-      const secondaryBooks = viewMode === "semana" ? dayBooks.slice(1) : dayBooks.slice(1);
+      const secondaryBooks = dayBooks.slice(1);
       const otherBooksHtml = secondaryBooks.map((b) => {
         const pct = Math.min(100, Math.round((b.currentPage / Math.max(1, b.totalPages)) * 100));
         const dName = DAYS.find((d) => d.key === Number(b.day))?.short || "";
+        const pubText = b.publisher ? ` (${esc(b.publisher)})` : "";
         return `
           <div class="card">
             <div class="row-between">
               <div style="min-width:0;flex:1;">
                 <div class="book-title" style="font-size:15px;">${esc(b.title)}</div>
-                <div class="book-author">${esc(b.author)} · ${dName} · Pág. ${b.currentPage}/${b.totalPages} (${pct}%)</div>
+                <div class="book-author">${esc(b.author)}${pubText} · ${dName} · Pág. ${b.currentPage}/${b.totalPages} (${pct}%)</div>
               </div>
-              <button class="sm gold" onclick="openLogBookModal('${b.id}')">+ Páginas</button>
+              <div style="display:flex;gap:5px;">
+                ${viewMode === "dia" ? `<button class="xs" title="Colocar como leitura principal do dia" onclick="prioritizeBook('${b.id}')">↑ Priorizar</button>` : ""}
+                <button class="sm gold" onclick="openLogBookModal('${b.id}')">+ Páginas</button>
+              </div>
             </div>
             <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
           </div>
@@ -1377,18 +1429,13 @@
           </div>
 
           <div class="days-strip">${daysBar}</div>
-
-          <div class="btn-row">
-            <button class="sm gold" onclick="openBookForm()">+ Adicionar Livro</button>
-            <button class="sm" onclick="openAdhocForm()">+ Rotina Avulsa</button>
-          </div>
         </section>
 
         ${spotlightHtml}
         ${otherBooksHtml}
 
         <div class="section-header">
-          <span class="card-label" style="margin:0;">Formação Continuada (2h/dia)</span>
+          <span class="card-label" style="margin:0;">Formação Continuada (Diária)</span>
         </div>
         ${routinesHtml}
 
@@ -1404,11 +1451,12 @@
             <div class="card-label">Biblioteca Ativa</div>
             <h2 style="font-family:var(--font-serif);font-size:18px;">Obras em Andamento (${books.length})</h2>
           </div>
-          <button class="solid sm" onclick="openBookForm()">+ Novo Livro</button>
+          <button class="gold sm" onclick="switchTab('gestao')">⚙ Gerenciar no Painel</button>
         </div>
         ${books.map((b) => {
           const pct = Math.min(100, Math.round((b.currentPage / Math.max(1, b.totalPages)) * 100));
           const dName = DAYS.find((d) => d.key === Number(b.day))?.name || "";
+          const pubText = b.publisher ? ` · ${esc(b.publisher)}` : "";
           return `
             <div class="card">
               <div class="row-between">
@@ -1416,13 +1464,11 @@
                 <span class="badge gold">${esc(b.axis || "Psicanálise")}</span>
               </div>
               <div class="book-title" style="margin-top:8px;">${esc(b.title)}</div>
-              <div class="book-author">${esc(b.author)} · Pág. ${b.currentPage} de ${b.totalPages} (${pct}%)</div>
+              <div class="book-author">${esc(b.author)}${pubText} · Pág. ${b.currentPage} de ${b.totalPages} (${pct}%)</div>
               <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
               <div class="btn-row">
                 <button class="sm gold" onclick="openLogBookModal('${b.id}')">+ Páginas</button>
-                <button class="sm" onclick="openBookForm('${b.id}')">Editar</button>
                 <button class="sm success" onclick="completeBook('${b.id}')">Concluir</button>
-                <button class="sm danger" onclick="deleteBook('${b.id}')">Excluir</button>
               </div>
             </div>
           `;
@@ -1439,7 +1485,7 @@
         <div class="row-between" style="margin-bottom:12px;">
           <div>
             <div class="card-label">Caderno Teórico</div>
-            <h2 style="font-family:var(--font-serif);font-size:18px;">Fichamento &amp; Citações (${state.notes.length})</h2>
+            <h2 style="font-family:var(--font-serif);font-size:18px;">Fichamento & Citações (${state.notes.length})</h2>
           </div>
           <button class="solid sm" onclick="openNoteForm()">+ Nova Ficha</button>
         </div>
@@ -1473,7 +1519,6 @@
         return `<div class="heat-cell ${cls}" title="${key}: ${count} sessões"></div>`;
       }).join("");
 
-      // Equilíbrio por Eixo Teórico
       const axisMap = {};
       let totalPagesRead = 0;
       state.books.forEach((b) => {
@@ -1518,7 +1563,7 @@
             <div class="row-between">
               <div>
                 <div class="book-title" style="font-size:15px;">${esc(b.title)}</div>
-                <div class="book-author">${esc(b.author)} · ${b.totalPages} páginas</div>
+                <div class="book-author">${esc(b.author)}${b.publisher ? " (" + esc(b.publisher) + ")" : ""} · ${b.totalPages} páginas</div>
               </div>
               <button class="sm" onclick="reopenBook('${b.id}')">Reabrir</button>
             </div>
@@ -1538,31 +1583,94 @@
       `;
     }
 
-    function renderAjustes() {
+    // =========================================================================
+    // VIEW EXCLUSIVA: GESTÃO, CADASTROS & AJUSTES
+    // =========================================================================
+    function renderGestao() {
+      const booksList = state.books.map((b) => {
+        const dName = DAYS.find((d) => d.key === Number(b.day))?.short || "";
+        return `
+          <div style="padding:10px 0;border-bottom:1px solid var(--border);">
+            <div class="row-between">
+              <div style="flex:1;min-width:0;">
+                <span class="badge gold">${dName}</span>
+                <strong style="font-size:13.5px;margin-left:4px;">${esc(b.title)}</strong>
+                <div class="book-author">${esc(b.author)}${b.publisher ? " · " + esc(b.publisher) : ""} · ${b.currentPage}/${b.totalPages} págs (Meta: ${b.dailyGoal}/dia)</div>
+              </div>
+              <div style="display:flex;gap:5px;">
+                <button class="xs" onclick="openBookForm('${b.id}')">Editar</button>
+                <button class="xs danger" onclick="deleteBook('${b.id}')">Excluir</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const routinesList = state.routines.map((r) => `
+        <div style="padding:10px 0;border-bottom:1px solid var(--border);">
+          <div class="row-between">
+            <div style="flex:1;min-width:0;">
+              <strong style="font-size:13.5px;">${esc(r.name)}</strong>
+              <div class="book-author">Meta diária: ${r.targetMin} min · ${esc(r.lastMaterial || "Formação continuada")}</div>
+            </div>
+            <div style="display:flex;gap:5px;">
+              <button class="xs" onclick="openRoutineForm('${r.id}')">Editar</button>
+              <button class="xs danger" onclick="deleteRoutine('${r.id}')">Excluir</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
       return `
-        <div class="card">
-          <div class="card-label">Nuvem &amp; Backup Automático</div>
-          <h3 style="font-family:var(--font-serif);font-size:16px;margin-bottom:6px;">Supabase Tempo Real + Offline-First</h3>
-          <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;">
-            Seus registros são gravados instantaneamente no dispositivo mesmo sem internet e sincronizados automaticamente assim que a conexão volta.
-          </p>
-          <div class="field">
-            <label>Project URL</label>
-            <input id="cfg-url" value="${esc(state.supabaseUrl)}" />
-          </div>
-          <div class="field">
-            <label>Publishable / Anon Key</label>
-            <input id="cfg-key" value="${esc(state.supabaseKey)}" />
-          </div>
-          <div class="btn-row">
-            <button class="solid" onclick="saveSupabaseConfig()">Salvar &amp; Sincronizar</button>
-            <button class="gold" onclick="pushToSupabase()">Enviar Backup Agora</button>
-            <button onclick="pullFromSupabase()">Baixar da Nuvem</button>
+        <div class="card" style="border-color:var(--gold-border);">
+          <div class="card-label" style="color:var(--gold);">Central Exclusiva</div>
+          <h2 style="font-family:var(--font-serif);font-size:19px;">Gestão, Cadastros & Ajustes</h2>
+          <p class="book-author">Adicione novos livros, configure rotinas de formação, crie leituras avulsas ou ajuste sua sincronização na nuvem.</p>
+
+          <div class="quick-grid">
+            <button class="quick-tile" onclick="openBookForm()">
+              <strong>+ Novo Livro</strong>
+              <span>Vincular obra a um dia da semana</span>
+            </button>
+            <button class="quick-tile" onclick="openRoutineForm()">
+              <strong>+ Nova Rotina Diária</strong>
+              <span>Criar meta de estudo em minutos</span>
+            </button>
+            <button class="quick-tile" onclick="openAdhocForm()">
+              <strong>+ Rotina Avulsa</strong>
+              <span>Artigo, seminário ou leitura extra</span>
+            </button>
+            <button class="quick-tile" onclick="openNoteForm()">
+              <strong>+ Nova Ficha Teórica</strong>
+              <span>Registrar citação no fichamento</span>
+            </button>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-label">Preferências de Uso &amp; Segurança</div>
+          <div class="row-between">
+            <div>
+              <div class="card-label">Cronograma Semanal (${state.books.length} obras)</div>
+              <h3 style="font-family:var(--font-serif);font-size:16px;">Livros Cadastrados</h3>
+            </div>
+            <button class="xs gold" onclick="openBookForm()">+ Adicionar</button>
+          </div>
+          <div style="margin-top:6px;">${booksList || '<p class="book-author">Nenhum livro cadastrado.</p>'}</div>
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <div class="card-label">Formação Diária (${state.routines.length} rotinas)</div>
+              <h3 style="font-family:var(--font-serif);font-size:16px;">Rotinas de Estudo</h3>
+            </div>
+            <button class="xs primary" onclick="openRoutineForm()">+ Adicionar</button>
+          </div>
+          <div style="margin-top:6px;">${routinesList || '<p class="book-author">Nenhuma rotina cadastrada.</p>'}</div>
+        </div>
+
+        <div class="card">
+          <div class="card-label">Preferências de Uso</div>
           <div class="row-between" style="margin-top:6px;">
             <div>
               <div style="font-size:13.5px;font-weight:500;">Segunda confirmação em todos os botões</div>
@@ -1575,11 +1683,29 @@
         </div>
 
         <div class="card">
-          <div class="card-label">Aplicativo &amp; Portabilidade</div>
+          <div class="card-label">Nuvem & Backup Automático</div>
+          <h3 style="font-family:var(--font-serif);font-size:16px;margin-bottom:6px;">Supabase Tempo Real + Offline-First</h3>
+          <div class="field">
+            <label>Project URL</label>
+            <input id="cfg-url" value="${esc(state.supabaseUrl)}" />
+          </div>
+          <div class="field">
+            <label>Publishable / Anon Key</label>
+            <input id="cfg-key" value="${esc(state.supabaseKey)}" />
+          </div>
+          <div class="btn-row">
+            <button class="solid" onclick="saveSupabaseConfig()">Salvar & Sincronizar</button>
+            <button class="gold" onclick="pushToSupabase()">Enviar Backup Agora</button>
+            <button onclick="pullFromSupabase()">Baixar da Nuvem</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-label">Aplicativo & Manutenção</div>
           <div class="btn-row">
             <button class="gold" onclick="triggerInstall()">Instalar App (PWA)</button>
             <button onclick="exportJson()">Exportar Backup JSON</button>
-            <button class="danger" onclick="resetAllData()">Restaurar Padrão</button>
+            <button class="danger" onclick="resetAllData()">Restaurar Cronograma Oficial (8 Livros)</button>
           </div>
         </div>
       `;
@@ -1588,6 +1714,16 @@
     // =========================================================================
     // 5. AÇÕES CRUD E MODAIS
     // =========================================================================
+    async function prioritizeBook(bookId) {
+      const idx = state.books.findIndex((x) => x.id === bookId);
+      if (idx <= 0) return;
+      const [book] = state.books.splice(idx, 1);
+      state.books.unshift(book);
+      saveState();
+      render();
+      showToast(`"${book.title}" definida como leitura principal do dia!`);
+    }
+
     async function quickIncrementPage(bookId, delta) {
       const b = state.books.find((x) => x.id === bookId);
       if (!b) return;
@@ -1724,7 +1860,7 @@
       if (note) {
         state.notes.unshift({
           id: "nt-" + Date.now(),
-          title: r.name + (r.lastMaterial ? " — " + r.lastMaterial : ""),
+          title: r.name + (r.lastMaterial ? " : " + r.lastMaterial : ""),
           page: r.lastLocation,
           content: note,
           date: new Date().toLocaleDateString("pt-BR")
@@ -1739,9 +1875,12 @@
     function openBookForm(bookId = null) {
       const b = bookId ? state.books.find((x) => x.id === bookId) : null;
       document.getElementById("modal-main-body").innerHTML = `
-        <div class="card-label" style="color:var(--gold);">${b ? "Editar Obra" : "Nova Obra"}</div>
+        <div class="card-label" style="color:var(--gold);">${b ? "Editar Obra" : "Nova Obra no Cronograma"}</div>
         <div class="field"><label>Título da Obra</label><input id="bk-title" value="${b ? esc(b.title) : ""}" /></div>
-        <div class="field"><label>Autor(a)</label><input id="bk-author" value="${b ? esc(b.author) : ""}" /></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="field"><label>Autor(a)</label><input id="bk-author" value="${b ? esc(b.author) : ""}" /></div>
+          <div class="field"><label>Editora</label><input id="bk-pub" placeholder="Ex.: Autêntica, Zahar..." value="${b ? esc(b.publisher || "") : ""}" /></div>
+        </div>
         <div class="field"><label>Eixo Teórico</label><input id="bk-axis" value="${b ? esc(b.axis) : "Psicanálise"}" /></div>
         <div class="field">
           <label>Dia da Semana</label>
@@ -1752,7 +1891,7 @@
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
           <div class="field"><label>Total Págs</label><input id="bk-total" type="number" value="${b ? b.totalPages : 200}" /></div>
           <div class="field"><label>Pág. Atual</label><input id="bk-curr" type="number" value="${b ? b.currentPage : 0}" /></div>
-          <div class="field"><label>Meta/Dia</label><input id="bk-goal" type="number" value="${b ? b.dailyGoal : 10}" /></div>
+          <div class="field"><label>Meta/Dia</label><input id="bk-goal" type="number" value="${b ? b.dailyGoal : 12}" /></div>
         </div>
         <div class="btn-row" style="justify-content:flex-end;">
           <button onclick="closeModal('modal-main')">Cancelar</button>
@@ -1768,11 +1907,12 @@
       const payload = {
         title,
         author: document.getElementById("bk-author").value.trim() || "Autor",
+        publisher: document.getElementById("bk-pub").value.trim(),
         axis: document.getElementById("bk-axis").value.trim() || "Psicanálise",
         day: Number(document.getElementById("bk-day").value),
         totalPages: Math.max(1, Number(document.getElementById("bk-total").value || 100)),
         currentPage: Math.max(0, Number(document.getElementById("bk-curr").value || 0)),
-        dailyGoal: Math.max(1, Number(document.getElementById("bk-goal").value || 10))
+        dailyGoal: Math.max(1, Number(document.getElementById("bk-goal").value || 12))
       };
       if (bookId) {
         const idx = state.books.findIndex((x) => x.id === bookId);
@@ -1784,6 +1924,47 @@
       closeModal("modal-main");
       render();
       showToast("Obra salva no acervo!");
+    }
+
+    function openRoutineForm(routineId = null) {
+      const r = routineId ? state.routines.find((x) => x.id === routineId) : null;
+      document.getElementById("modal-main-body").innerHTML = `
+        <div class="card-label" style="color:var(--gold);">${r ? "Editar Rotina Diária" : "Nova Rotina Diária"}</div>
+        <div class="field"><label>Nome da Rotina / Instituição</label><input id="rf-name" placeholder="Ex.: Grupo de Estudos Lacan" value="${r ? esc(r.name) : ""}" /></div>
+        <div class="field"><label>Meta Diária (minutos)</label><input id="rf-min" type="number" min="5" value="${r ? r.targetMin : 30}" /></div>
+        <div class="field"><label>Material / Módulo Atual</label><input id="rf-mat" value="${r ? esc(r.lastMaterial || "") : ""}" /></div>
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button onclick="closeModal('modal-main')">Cancelar</button>
+          <button class="solid" onclick="saveRoutine('${r ? r.id : ""}')">Salvar Rotina</button>
+        </div>
+      `;
+      document.getElementById("modal-main").classList.add("open");
+    }
+
+    function saveRoutine(routineId) {
+      const name = document.getElementById("rf-name").value.trim();
+      if (!name) return showToast("Informe o nome da rotina.");
+      const targetMin = Math.max(5, Number(document.getElementById("rf-min").value || 30));
+      const lastMaterial = document.getElementById("rf-mat").value.trim();
+      if (routineId) {
+        const idx = state.routines.findIndex((x) => x.id === routineId);
+        if (idx >= 0) state.routines[idx] = { ...state.routines[idx], name, targetMin, lastMaterial };
+      } else {
+        state.routines.push({ id: "rt-" + Date.now(), name, targetMin, lastMaterial, lastLocation: "" });
+      }
+      saveState();
+      closeModal("modal-main");
+      render();
+      showToast("Rotina salva!");
+    }
+
+    async function deleteRoutine(routineId) {
+      const ok = await askConfirm("Excluir rotina diária?", "Deseja remover esta rotina da lista diária?", true);
+      if (!ok) return;
+      state.routines = state.routines.filter((x) => x.id !== routineId);
+      saveState();
+      render();
+      showToast("Rotina removida.");
     }
 
     async function completeBook(bookId) {
@@ -1849,6 +2030,7 @@
       saveState();
       closeModal("modal-main");
       render();
+      showToast("Rotina avulsa adicionada!");
     }
 
     async function completeAdhoc(id) {
@@ -1904,7 +2086,7 @@
     function copyNoteText(id) {
       const n = state.notes.find((x) => x.id === id);
       if (!n) return;
-      const text = `"${n.content}" — ${n.title}${n.page ? ` (p. ${n.page})` : ""}`;
+      const text = `"${n.content}" - ${n.title}${n.page ? ` (p. ${n.page})` : ""}`;
       navigator.clipboard?.writeText(text).then(() => showToast("Citação copiada!"));
     }
 
@@ -1940,12 +2122,13 @@
     }
 
     async function resetAllData() {
-      const ok = await askConfirm("Restaurar dados padrão?", "Isso substituirá seus dados atuais pelos livros iniciais.", true);
+      const ok = await askConfirm("Restaurar cronograma oficial?", "Isso redefinirá os 8 livros oficiais da semana e sincronizará com a nuvem.", true);
       if (!ok) return;
-      state = structuredClone(DEFAULT_STATE);
+      state.books = structuredClone(OFFICIAL_BOOKS);
+      state.catalogVersion = CURRENT_CATALOG_VERSION;
       saveState();
       render();
-      showToast("Dados restaurados.");
+      showToast("Cronograma oficial restaurado!");
     }
 
     render();
