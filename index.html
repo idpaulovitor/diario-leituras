@@ -123,28 +123,28 @@
       </div>
       <div class="header-main">
         <h1 class="app-title">Diário de Leituras Psicanalíticas</h1>
-        <button id="btn-gestao" class="btn-exclusive-manage" onclick="toggleManageView()">⚙ Gestão & Ajustes</button>
+        <button id="btn-gestao" class="btn-exclusive-manage" data-act="toggle-gestao">⚙ Gestão & Ajustes</button>
       </div>
     </header>
     <div id="install-banner" class="install-banner">
       <div><div style="font-size:13px;font-weight:600;color:var(--gold);">Instalar Diário Ψ</div><div style="font-size:11.5px;color:var(--text-muted);">Acesso direto em tela cheia e leitura offline.</div></div>
-      <button class="solid sm" onclick="triggerInstall()">Instalar</button>
+      <button class="solid sm" data-act="install">Instalar</button>
     </div>
     <main id="app-view"></main>
   </div>
 
   <nav class="bottom-nav">
-    <button class="nav-item active" data-tab="hoje" onclick="switchTab('hoje')"><span class="nav-icon">◫</span><span>Hoje</span></button>
-    <button class="nav-item" data-tab="acervo" onclick="switchTab('acervo')"><span class="nav-icon">▤</span><span>Acervo</span></button>
-    <button class="nav-item" data-tab="fichamento" onclick="switchTab('fichamento')"><span class="nav-icon">✎</span><span>Fichas</span></button>
-    <button class="nav-item" data-tab="historico" onclick="switchTab('historico')"><span class="nav-icon">✓</span><span>Concluídos</span></button>
+    <button class="nav-item active" data-tab="hoje" data-act="tab" data-id="hoje"><span class="nav-icon">◫</span><span>Hoje</span></button>
+    <button class="nav-item" data-tab="acervo" data-act="tab" data-id="acervo"><span class="nav-icon">▤</span><span>Acervo</span></button>
+    <button class="nav-item" data-tab="fichamento" data-act="tab" data-id="fichamento"><span class="nav-icon">✎</span><span>Fichas</span></button>
+    <button class="nav-item" data-tab="historico" data-act="tab" data-id="historico"><span class="nav-icon">✓</span><span>Concluídos</span></button>
   </nav>
 
-  <div id="modal-main" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-main')"><div class="modal-box" id="modal-main-body"></div></div>
-  <div id="modal-confirm" class="modal-backdrop"><div class="modal-box" style="max-width:390px"><div class="card-label" style="color:var(--gold);">Confirmação</div><h3 id="confirm-title" style="font-size:16px;margin-bottom:6px;"></h3><p id="confirm-desc" style="font-size:13px;color:var(--text-muted);margin-bottom:14px;"></p><div class="btn-row" style="justify-content:flex-end"><button onclick="resolveConfirm(false)">Cancelar</button><button id="confirm-ok-btn" class="solid" onclick="resolveConfirm(true)">Confirmar</button></div></div></div>
+  <div id="modal-main" class="modal-backdrop" data-act="backdrop"><div class="modal-box" id="modal-main-body"></div></div>
+  <div id="modal-confirm" class="modal-backdrop"><div class="modal-box" style="max-width:390px"><div class="card-label" style="color:var(--gold);">Confirmação</div><h3 id="confirm-title" style="font-size:16px;margin-bottom:6px;"></h3><p id="confirm-desc" style="font-size:13px;color:var(--text-muted);margin-bottom:14px;"></p><div class="btn-row" style="justify-content:flex-end"><button data-act="confirm-no">Cancelar</button><button id="confirm-ok-btn" class="solid" data-act="confirm-yes">Confirmar</button></div></div></div>
   <div id="zen-overlay" class="zen-overlay">
-    <div class="row-between"><div><div class="card-label" style="color:var(--gold);">Modo Foco · Escuta & Leitura</div><div id="zen-title" class="book-title"></div></div><button class="sm" onclick="closeZen()">Sair (Esc)</button></div>
-    <div><div id="zen-clock" class="zen-clock">00:00</div><div class="btn-row" style="justify-content:center"><button id="zen-toggle-btn" class="gold" onclick="toggleZenTimer()">Pausar</button><button class="solid" onclick="finishZenSession()">Concluir Sessão</button></div></div>
+    <div class="row-between"><div><div class="card-label" style="color:var(--gold);">Modo Foco · Escuta & Leitura</div><div id="zen-title" class="book-title"></div></div><button class="sm" data-act="zen-close">Sair (Esc)</button></div>
+    <div><div id="zen-clock" class="zen-clock">00:00</div><div class="btn-row" style="justify-content:center"><button id="zen-toggle-btn" class="gold" data-act="zen-toggle">Pausar</button><button class="solid" data-act="zen-finish">Concluir Sessão</button></div></div>
     <div class="field" style="max-width:620px;width:100%;margin:0 auto;"><label for="zen-note">Insight, citação ou articulação clínica</label><textarea id="zen-note" placeholder="Registre aqui um conceito, página ou associação teórica..."></textarea></div>
   </div>
 
@@ -152,16 +152,16 @@
     window.addEventListener("error", function (e) {
       var v = document.getElementById("app-view");
       if (v && !v.innerHTML.trim()) {
-        v.innerHTML = '<div class="card" style="border-color:#f87171"><div class="card-label" style="color:#f87171">Diagnóstico</div><p style="font-size:13px">' + (e.message || "Falha ao carregar") + ' (Linha ' + (e.lineno || "?") + ')</p></div>';
+        v.innerHTML = '<div class="card" style="border-color:#f87171"><div class="card-label" style="color:#f87171">Aviso</div><p style="font-size:13px">' + (e.message || "Erro ao iniciar") + '</p></div>';
       }
     });
   </script>
 
   <script>
-    var APP_VERSION = "v6.0";
+    var APP_VERSION = "v7.0";
     var STORAGE_KEY = "diario_psicanalise_state_v2";
     var USER_ID = "idpaulovitor_main";
-    var CATALOG_VER = 6;
+    var CATALOG_VER = 7;
     var SB_URL = "https://ntmmptorujihlbutyplx.supabase.co";
     var SB_KEY = "sb_publishable_jzVLMun86HOcBMi25ZVNBA_OZYv0qm2";
 
@@ -210,27 +210,47 @@
       return (m.length < 2 ? "0" + m : m) + ":" + (s.length < 2 ? "0" + s : s);
     }
 
+    function getDayObj(key) {
+      for (var i = 0; i < DAYS.length; i++) {
+        if (DAYS[i].key === Number(key)) return DAYS[i];
+      }
+      return DAYS[0];
+    }
+
+    function findItem(arr, id) {
+      for (var i = 0; i < arr.length; i++) {
+        if (arr[i].id === id) return arr[i];
+      }
+      return null;
+    }
+
     function sanitize(raw) {
       var p = (raw && typeof raw === "object" && !Array.isArray(raw)) ? raw : {};
       var resetCatalog = !p.catalogVersion || Number(p.catalogVersion) < CATALOG_VER;
-      var books = (!resetCatalog && Array.isArray(p.books) && p.books.length)
-        ? p.books.map(function (b, i) {
-            return {
-              id: String(b.id || "bk-" + i),
-              title: String(b.title || "Obra"),
-              author: String(b.author || "Autor"),
-              publisher: String(b.publisher || ""),
-              axis: String(b.axis || "Psicanálise"),
-              day: isFinite(Number(b.day)) ? Number(b.day) : 1,
-              totalPages: Math.max(1, Number(b.totalPages) || 100),
-              currentPage: Math.max(0, Number(b.currentPage) || 0),
-              dailyGoal: Math.max(1, Number(b.dailyGoal) || 10),
-              lastNote: String(b.lastNote || ""),
-              completed: Boolean(b.completed)
-            };
-          })
-        : clone(OFFICIAL_BOOKS);
-      var routines = (Array.isArray(p.routines) && p.routines.length) ? p.routines : clone(DEFAULT_ROUTINES);
+      var books = [];
+      if (!resetCatalog && Array.isArray(p.books) && p.books.length > 0) {
+        for (var i = 0; i < p.books.length; i++) {
+          var b = p.books[i] || {};
+          books.push({
+            id: String(b.id || "bk-" + i),
+            title: String(b.title || "Obra"),
+            author: String(b.author || "Autor"),
+            publisher: String(b.publisher || ""),
+            axis: String(b.axis || "Psicanálise"),
+            day: isFinite(Number(b.day)) ? Number(b.day) : 1,
+            totalPages: Math.max(1, Number(b.totalPages) || 100),
+            currentPage: Math.max(0, Number(b.currentPage) || 0),
+            dailyGoal: Math.max(1, Number(b.dailyGoal) || 10),
+            lastNote: String(b.lastNote || ""),
+            completed: Boolean(b.completed)
+          });
+        }
+      } else {
+        books = clone(OFFICIAL_BOOKS);
+      }
+
+      var routines = (Array.isArray(p.routines) && p.routines.length > 0) ? p.routines : clone(DEFAULT_ROUTINES);
+
       return {
         catalogVersion: CATALOG_VER,
         updatedAt: p.updatedAt || new Date().toISOString(),
@@ -257,6 +277,7 @@
     var prevTab = "hoje";
     var selectedDay = new Date().getDay();
     var viewMode = "dia";
+    var fichaQuery = "";
     var timers = {};
     var zenCtx = null;
     var sb = null;
@@ -390,6 +411,11 @@
       if (confirmCb) { confirmCb(v); confirmCb = null; }
     }
 
+    function openModal(html) {
+      document.getElementById("modal-main-body").innerHTML = html;
+      document.getElementById("modal-main").classList.add("open");
+    }
+
     function closeModal(id) {
       document.getElementById(id).classList.remove("open");
     }
@@ -424,7 +450,7 @@
     }
 
     function openZen(id) {
-      var item = state.books.find(function (b) { return b.id === id; }) || state.routines.find(function (r) { return r.id === id; });
+      var item = findItem(state.books, id) || findItem(state.routines, id);
       var title = item ? (item.title || item.name) : "Sessão de Leitura";
       if (!timers[id]) timers[id] = { elapsed: 0, running: false, iv: null };
       zenCtx = { id: id, title: title };
@@ -476,27 +502,13 @@
     function switchTab(tab) {
       if (tab !== "gestao") prevTab = tab;
       currentTab = tab;
-      document.querySelectorAll(".nav-item").forEach(function (b) {
-        b.classList.toggle("active", b.dataset.tab === tab);
-      });
+      var navs = document.querySelectorAll(".nav-item");
+      for (var i = 0; i < navs.length; i++) {
+        navs[i].classList.toggle("active", navs[i].dataset.tab === tab);
+      }
       var bg = document.getElementById("btn-gestao");
       bg.classList.toggle("active", tab === "gestao");
       bg.textContent = tab === "gestao" ? "← Voltar" : "⚙ Gestão & Ajustes";
-      render();
-    }
-
-    function toggleManageView() {
-      switchTab(currentTab === "gestao" ? (prevTab || "hoje") : "gestao");
-    }
-
-    function selectDay(d) {
-      selectedDay = d;
-      viewMode = "dia";
-      render();
-    }
-
-    function setViewMode(m) {
-      viewMode = m;
       render();
     }
 
@@ -512,17 +524,31 @@
 
     function viewHoje() {
       var today = new Date().getDay();
-      var dayObj = DAYS.find(function (d) { return d.key === selectedDay; }) || DAYS[0];
-      var active = state.books.filter(function (b) { return !b.completed; });
-      var list = viewMode === "semana" ? active : active.filter(function (b) { return Number(b.day) === Number(selectedDay); });
+      var dayObj = getDayObj(selectedDay);
+      var active = [];
+      var list = [];
+      for (var i = 0; i < state.books.length; i++) {
+        if (!state.books[i].completed) {
+          active.push(state.books[i]);
+          if (viewMode === "semana" || Number(state.books[i].day) === Number(selectedDay)) {
+            list.push(state.books[i]);
+          }
+        }
+      }
+
+      var strip = "";
+      for (var d = 0; d < DAYS.length; d++) {
+        var dayItem = DAYS[d];
+        var cnt = 0;
+        for (var j = 0; j < active.length; j++) {
+          if (Number(active[j].day) === dayItem.key) cnt++;
+        }
+        var sel = (dayItem.key === selectedDay && viewMode === "dia") ? "active " : "";
+        var td = (dayItem.key === today) ? "today-mark" : "";
+        strip += '<button class="day-pill ' + sel + td + '" data-act="day" data-id="' + dayItem.key + '"><span>' + dayItem.short + '</span><span class="day-count">' + cnt + '</span></button>';
+      }
+
       var spot = list[0];
-
-      var strip = DAYS.map(function (d) {
-        var cnt = active.filter(function (b) { return Number(b.day) === d.key; }).length;
-        var sel = d.key === selectedDay && viewMode === "dia";
-        return '<button class="day-pill ' + (sel ? "active " : "") + (d.key === today ? "today-mark" : "") + '" onclick="selectDay(' + d.key + ')"><span>' + d.short + '</span><span class="day-count">' + cnt + '</span></button>';
-      }).join("");
-
       var spotHtml = '<section class="card"><div class="card-label">' + dayObj.name + '</div><p class="book-author">Nenhuma obra vinculada a este dia. Use <strong>⚙ Gestão & Ajustes</strong> para cadastrar.</p></section>';
       if (spot) {
         var pct = Math.min(100, Math.round((spot.currentPage / Math.max(1, spot.totalPages)) * 100));
@@ -530,133 +556,197 @@
         var off = circ - (pct / 100) * circ;
         var rem = Math.ceil(Math.max(0, spot.totalPages - spot.currentPage) / Math.max(1, spot.dailyGoal || 10));
         var t = timers[spot.id] || { elapsed: 0, running: false };
+        var pubStr = spot.publisher ? " (" + esc(spot.publisher) + ")" : "";
+        var noteBox = spot.lastNote ? '<div class="bookmark-callout"><strong style="color:var(--gold)">Continuar de onde parei:</strong> ' + esc(spot.lastNote) + '</div>' : '';
+
         spotHtml = '<section class="card spotlight">' +
           '<div class="row-between"><span class="card-label" style="color:var(--gold)">Leitura do Dia · ' + dayObj.name + '</span><span class="badge gold">' + esc(spot.axis) + '</span></div>' +
           '<div class="spotlight-body">' +
             '<div class="ring-wrap"><svg viewBox="0 0 66 66"><circle class="ring-bg" cx="33" cy="33" r="27"></circle><circle class="ring-fg" cx="33" cy="33" r="27" stroke-dasharray="' + circ + '" stroke-dashoffset="' + off + '"></circle></svg><div class="ring-text">' + pct + '%</div></div>' +
-            '<div style="flex:1;min-width:0"><div class="book-title">' + esc(spot.title) + '</div><div class="book-author">' + esc(spot.author) + (spot.publisher ? " (" + esc(spot.publisher) + ")" : "") + ' · Pág. ' + spot.currentPage + ' de ' + spot.totalPages + '</div><div style="font-size:11.5px;color:var(--text-muted);margin-top:3px">Meta diária: ' + spot.dailyGoal + ' págs · ~' + rem + ' sessões restantes</div></div>' +
+            '<div style="flex:1;min-width:0"><div class="book-title">' + esc(spot.title) + '</div><div class="book-author">' + esc(spot.author) + pubStr + ' · Pág. ' + spot.currentPage + ' de ' + spot.totalPages + '</div><div style="font-size:11.5px;color:var(--text-muted);margin-top:3px">Meta diária: ' + spot.dailyGoal + ' págs · ~' + rem + ' sessões restantes</div></div>' +
           '</div>' +
-          (spot.lastNote ? '<div class="bookmark-callout"><strong style="color:var(--gold)">Continuar de onde parei:</strong> ' + esc(spot.lastNote) + '</div>' : '') +
+          noteBox +
           '<div class="btn-row">' +
-            '<button class="gold" onclick="toggleTimer(\'' + spot.id + '\')">' + (t.running ? "Pausar" : "Iniciar") + ' (<span id="timer-' + spot.id + '">' + fmtTime(t.elapsed) + '</span>)</button>' +
-            '<button onclick="openZen(\'' + spot.id + '\')">Modo Foco</button>' +
-            '<button class="xs" onclick="quickPage(\'' + spot.id + '\',1)">+1 pág</button>' +
-            '<button class="solid" onclick="openLogBookModal(\'' + spot.id + '\')">Registrar Páginas</button>' +
+            '<button class="gold" data-act="timer" data-id="' + spot.id + '">' + (t.running ? "Pausar" : "Iniciar") + ' (<span id="timer-' + spot.id + '">' + fmtTime(t.elapsed) + '</span>)</button>' +
+            '<button data-act="zen" data-id="' + spot.id + '">Modo Foco</button>' +
+            '<button class="xs" data-act="quick-page" data-id="' + spot.id + '">+1 pág</button>' +
+            '<button class="solid" data-act="log-book" data-id="' + spot.id + '">Registrar Páginas</button>' +
           '</div>' +
         '</section>';
       }
 
-      var others = list.slice(1).map(function (b) {
-        var pct = Math.min(100, Math.round((b.currentPage / Math.max(1, b.totalPages)) * 100));
-        var found = DAYS.find(function (d) { return d.key === Number(b.day); });
-        var dShort = found ? found.short : "";
-        return '<div class="card"><div class="row-between"><div style="flex:1;min-width:0"><div class="book-title" style="font-size:15px">' + esc(b.title) + '</div><div class="book-author">' + esc(b.author) + (b.publisher ? " (" + esc(b.publisher) + ")" : "") + ' · ' + dShort + ' · Pág. ' + b.currentPage + '/' + b.totalPages + ' (' + pct + '%)</div></div><div style="display:flex;gap:5px">' + (viewMode === "dia" ? '<button class="xs" onclick="prioritizeBook(\'' + b.id + '\')">↑ Priorizar</button>' : '') + '<button class="sm gold" onclick="openLogBookModal(\'' + b.id + '\')">+ Páginas</button></div></div><div class="progress-bar"><div class="progress-fill" style="width:' + pct + '%"></div></div></div>';
-      }).join("");
+      var others = "";
+      for (var k = 1; k < list.length; k++) {
+        var b = list[k];
+        var pctB = Math.min(100, Math.round((b.currentPage / Math.max(1, b.totalPages)) * 100));
+        var dShort = getDayObj(b.day).short;
+        var pubB = b.publisher ? " (" + esc(b.publisher) + ")" : "";
+        var prioBtn = viewMode === "dia" ? '<button class="xs" data-act="prioritize" data-id="' + b.id + '">↑ Priorizar</button>' : '';
+        others += '<div class="card"><div class="row-between"><div style="flex:1;min-width:0"><div class="book-title" style="font-size:15px">' + esc(b.title) + '</div><div class="book-author">' + esc(b.author) + pubB + ' · ' + dShort + ' · Pág. ' + b.currentPage + '/' + b.totalPages + ' (' + pctB + '%)</div></div><div style="display:flex;gap:5px">' + prioBtn + '<button class="sm gold" data-act="log-book" data-id="' + b.id + '">+ Páginas</button></div></div><div class="progress-bar"><div class="progress-fill" style="width:' + pctB + '%"></div></div></div>';
+      }
 
       var todayPrefix = new Date().toISOString().slice(0, 10);
-      var routines = state.routines.map(function (r) {
-        var t = timers[r.id] || { elapsed: 0, running: false };
-        var studied = state.sessions.filter(function (s) {
-          return s.routineId === r.id && (s.date || "").indexOf(todayPrefix) === 0;
-        }).reduce(function (a, s) { return a + (Number(s.minutes) || 0); }, 0);
-        var pct = Math.min(100, Math.round((studied / Math.max(1, r.targetMin)) * 100));
+      var routines = "";
+      for (var rIdx = 0; rIdx < state.routines.length; rIdx++) {
+        var r = state.routines[rIdx];
+        var tr = timers[r.id] || { elapsed: 0, running: false };
+        var studied = 0;
+        for (var sIdx = 0; sIdx < state.sessions.length; sIdx++) {
+          var s = state.sessions[sIdx];
+          if (s.routineId === r.id && (s.date || "").indexOf(todayPrefix) === 0) {
+            studied += (Number(s.minutes) || 0);
+          }
+        }
+        var pctR = Math.min(100, Math.round((studied / Math.max(1, r.targetMin)) * 100));
         var done = studied >= r.targetMin;
-        return '<div class="card routine-card ' + (done ? "done-today" : "") + '"><div class="row-between"><div style="flex:1;min-width:0"><div class="card-label">Formação · Hoje: ' + studied + '/' + r.targetMin + ' min ' + (done ? "✓" : "") + '</div><div class="book-title" style="font-size:15px">' + esc(r.name) + '</div><div class="book-author">' + esc(r.lastMaterial || "Material") + (r.lastLocation ? " (" + esc(r.lastLocation) + ")" : "") + '</div></div><div class="timer-display" id="timer-' + r.id + '">' + fmtTime(t.elapsed) + '</div></div><div class="progress-bar"><div class="progress-fill ' + (done ? "green" : "blue") + '" style="width:' + pct + '%"></div></div><div class="btn-row"><button class="primary sm" onclick="toggleTimer(\'' + r.id + '\')">' + (t.running ? "Pausar" : "Cronometrar") + '</button><button class="sm" onclick="openZen(\'' + r.id + '\')">Modo Foco</button><button class="success sm" onclick="openLogRoutineModal(\'' + r.id + '\')">Registrar Estudo</button></div></div>';
-      }).join("");
+        var locStr = r.lastLocation ? " (" + esc(r.lastLocation) + ")" : "";
+        routines += '<div class="card routine-card ' + (done ? "done-today" : "") + '"><div class="row-between"><div style="flex:1;min-width:0"><div class="card-label">Formação · Hoje: ' + studied + '/' + r.targetMin + ' min ' + (done ? "✓" : "") + '</div><div class="book-title" style="font-size:15px">' + esc(r.name) + '</div><div class="book-author">' + esc(r.lastMaterial || "Material") + locStr + '</div></div><div class="timer-display" id="timer-' + r.id + '">' + fmtTime(tr.elapsed) + '</div></div><div class="progress-bar"><div class="progress-fill ' + (done ? "green" : "blue") + '" style="width:' + pctR + '%"></div></div><div class="btn-row"><button class="primary sm" data-act="timer" data-id="' + r.id + '">' + (tr.running ? "Pausar" : "Cronometrar") + '</button><button class="sm" data-act="zen" data-id="' + r.id + '">Modo Foco</button><button class="success sm" data-act="log-routine" data-id="' + r.id + '">Registrar Estudo</button></div></div>';
+      }
 
-      var adhoc = state.adhoc.map(function (a) {
-        return '<div class="card"><div class="row-between"><div style="flex:1;min-width:0"><span class="badge">' + esc(a.type) + '</span><div class="book-title" style="font-size:15px;margin-top:4px">' + esc(a.title) + '</div><div class="book-author">' + esc(a.note || "Leitura avulsa") + '</div></div><button class="sm success" onclick="completeAdhoc(\'' + a.id + '\')">Concluir</button></div></div>';
-      }).join("");
+      var adhoc = "";
+      for (var aIdx = 0; aIdx < state.adhoc.length; aIdx++) {
+        var a = state.adhoc[aIdx];
+        adhoc += '<div class="card"><div class="row-between"><div style="flex:1;min-width:0"><span class="badge">' + esc(a.type) + '</span><div class="book-title" style="font-size:15px;margin-top:4px">' + esc(a.title) + '</div><div class="book-author">' + esc(a.note || "Leitura avulsa") + '</div></div><button class="sm success" data-act="done-adhoc" data-id="' + a.id + '">Concluir</button></div></div>';
+      }
 
-      return '<section class="card"><div class="row-between"><div><div class="card-label">Dia Selecionado</div><h2 style="font-family:var(--font-serif);font-size:18px">' + dayObj.name + (selectedDay === today ? " · Hoje" : "") + '</h2></div><div style="display:flex;gap:5px"><button class="xs ' + (selectedDay === today && viewMode === "dia" ? "gold" : "") + '" onclick="selectDay(' + today + ')">Hoje</button><button class="xs ' + (viewMode === "dia" ? "gold" : "") + '" onclick="setViewMode(\'dia\')">Dia</button><button class="xs ' + (viewMode === "semana" ? "gold" : "") + '" onclick="setViewMode(\'semana\')">Semana</button></div></div><div class="days-strip">' + strip + '</div></section>' +
+      var btnTodayCls = (selectedDay === today && viewMode === "dia") ? "gold" : "";
+      var btnDiaCls = (viewMode === "dia") ? "gold" : "";
+      var btnSemCls = (viewMode === "semana") ? "gold" : "";
+      var adhocSection = state.adhoc.length ? '<div class="section-header"><span class="card-label" style="margin:0">Rotinas Avulsas</span></div>' + adhoc : '';
+
+      return '<section class="card"><div class="row-between"><div><div class="card-label">Dia Selecionado</div><h2 style="font-family:var(--font-serif);font-size:18px">' + dayObj.name + (selectedDay === today ? " · Hoje" : "") + '</h2></div><div style="display:flex;gap:5px"><button class="xs ' + btnTodayCls + '" data-act="day" data-id="' + today + '">Hoje</button><button class="xs ' + btnDiaCls + '" data-act="mode" data-id="dia">Dia</button><button class="xs ' + btnSemCls + '" data-act="mode" data-id="semana">Semana</button></div></div><div class="days-strip">' + strip + '</div></section>' +
         spotHtml + others +
         '<div class="section-header"><span class="card-label" style="margin:0">Formação Continuada (Diária)</span></div>' +
-        routines +
-        (state.adhoc.length ? '<div class="section-header"><span class="card-label" style="margin:0">Rotinas Avulsas</span></div>' + adhoc : '');
+        routines + adhocSection;
     }
 
     function viewAcervo() {
-      var books = state.books.filter(function (b) { return !b.completed; });
-      return '<div class="row-between" style="margin-bottom:12px"><div><div class="card-label">Biblioteca Ativa</div><h2 style="font-family:var(--font-serif);font-size:18px">Obras em Andamento (' + books.length + ')</h2></div><button class="gold sm" onclick="switchTab(\'gestao\')">⚙ Gerenciar</button></div>' +
-        (books.map(function (b) {
-          var pct = Math.min(100, Math.round((b.currentPage / Math.max(1, b.totalPages)) * 100));
-          var found = DAYS.find(function (d) { return d.key === Number(b.day); });
-          var dName = found ? found.name : "";
-          return '<div class="card"><div class="row-between"><span class="badge">' + dName + '</span><span class="badge gold">' + esc(b.axis) + '</span></div><div class="book-title" style="margin-top:8px">' + esc(b.title) + '</div><div class="book-author">' + esc(b.author) + (b.publisher ? " · " + esc(b.publisher) : "") + ' · Pág. ' + b.currentPage + ' de ' + b.totalPages + ' (' + pct + '%)</div><div class="progress-bar"><div class="progress-fill" style="width:' + pct + '%"></div></div><div class="btn-row"><button class="sm gold" onclick="openLogBookModal(\'' + b.id + '\')">+ Páginas</button><button class="sm success" onclick="completeBook(\'' + b.id + '\')">Concluir</button></div></div>';
-        }).join("") || '<div class="card"><p class="book-author">Nenhum livro ativo.</p></div>');
+      var cards = "";
+      var count = 0;
+      for (var i = 0; i < state.books.length; i++) {
+        var b = state.books[i];
+        if (b.completed) continue;
+        count++;
+        var pct = Math.min(100, Math.round((b.currentPage / Math.max(1, b.totalPages)) * 100));
+        var dName = getDayObj(b.day).name;
+        var pubStr = b.publisher ? " · " + esc(b.publisher) : "";
+        cards += '<div class="card"><div class="row-between"><span class="badge">' + dName + '</span><span class="badge gold">' + esc(b.axis) + '</span></div><div class="book-title" style="margin-top:8px">' + esc(b.title) + '</div><div class="book-author">' + esc(b.author) + pubStr + ' · Pág. ' + b.currentPage + ' de ' + b.totalPages + ' (' + pct + '%)</div><div class="progress-bar"><div class="progress-fill" style="width:' + pct + '%"></div></div><div class="btn-row"><button class="sm gold" data-act="log-book" data-id="' + b.id + '">+ Páginas</button><button class="sm success" data-act="done-book" data-id="' + b.id + '">Concluir</button></div></div>';
+      }
+      if (!cards) cards = '<div class="card"><p class="book-author">Nenhum livro ativo.</p></div>';
+      return '<div class="row-between" style="margin-bottom:12px"><div><div class="card-label">Biblioteca Ativa</div><h2 style="font-family:var(--font-serif);font-size:18px">Obras em Andamento (' + count + ')</h2></div><button class="gold sm" data-act="tab" data-id="gestao">⚙ Gerenciar</button></div>' + cards;
     }
 
     function viewFichas() {
-      var q = (window._fq || "").toLowerCase();
-      var list = state.notes.filter(function (n) {
-        return (n.title || "").toLowerCase().indexOf(q) >= 0 || (n.content || "").toLowerCase().indexOf(q) >= 0;
-      });
-      return '<div class="row-between" style="margin-bottom:12px"><div><div class="card-label">Caderno Teórico</div><h2 style="font-family:var(--font-serif);font-size:18px">Fichamento & Citações (' + state.notes.length + ')</h2></div><button class="solid sm" onclick="openNoteForm()">+ Nova Ficha</button></div><div class="field"><input type="search" placeholder="Pesquisar por autor, conceito ou obra..." value="' + esc(window._fq || "") + '" oninput="window._fq=this.value;render()" /></div>' +
-        (list.map(function (n) {
-          return '<div class="card"><div class="row-between"><strong style="font-family:var(--font-serif);font-size:14.5px;color:var(--gold)">' + esc(n.title) + '</strong><span class="badge">' + (n.page ? "Pág. " + esc(n.page) : esc(n.date)) + '</span></div><p style="font-size:13px;margin-top:8px;text-align:justify;hyphens:auto;color:#dbe4f3">' + esc(n.content) + '</p><div class="btn-row"><button class="xs" onclick="copyNote(\'' + n.id + '\')">Copiar citação</button><button class="xs danger" onclick="deleteNote(\'' + n.id + '\')">Excluir</button></div></div>';
-        }).join("") || '<div class="card"><p class="book-author">Nenhuma ficha registrada.</p></div>');
+      var q = fichaQuery.toLowerCase();
+      var cards = "";
+      for (var i = 0; i < state.notes.length; i++) {
+        var n = state.notes[i];
+        if ((n.title || "").toLowerCase().indexOf(q) < 0 && (n.content || "").toLowerCase().indexOf(q) < 0) continue;
+        var badge = n.page ? "Pág. " + esc(n.page) : esc(n.date);
+        cards += '<div class="card"><div class="row-between"><strong style="font-family:var(--font-serif);font-size:14.5px;color:var(--gold)">' + esc(n.title) + '</strong><span class="badge">' + badge + '</span></div><p style="font-size:13px;margin-top:8px;text-align:justify;hyphens:auto;color:#dbe4f3">' + esc(n.content) + '</p><div class="btn-row"><button class="xs" data-act="copy-note" data-id="' + n.id + '">Copiar citação</button><button class="xs danger" data-act="del-note" data-id="' + n.id + '">Excluir</button></div></div>';
+      }
+      if (!cards) cards = '<div class="card"><p class="book-author">Nenhuma ficha registrada.</p></div>';
+      return '<div class="row-between" style="margin-bottom:12px"><div><div class="card-label">Caderno Teórico</div><h2 style="font-family:var(--font-serif);font-size:18px">Fichamento & Citações (' + state.notes.length + ')</h2></div><button class="solid sm" data-act="new-note">+ Nova Ficha</button></div><div class="field"><input id="ficha-search" type="search" placeholder="Pesquisar por autor, conceito ou obra..." value="' + esc(fichaQuery) + '" /></div>' + cards;
     }
 
     function viewHistorico() {
-      var done = state.books.filter(function (b) { return b.completed; });
-      var cells = [];
-      for (var i = 0; i < 28; i++) {
-        var d = new Date();
-        d.setDate(d.getDate() - (27 - i));
-        var k = d.toISOString().slice(0, 10);
-        var c = state.sessions.filter(function (s) { return (s.date || "").indexOf(k) === 0; }).length;
-        cells.push('<div class="heat-cell ' + (c >= 3 ? "heat-3" : c === 2 ? "heat-2" : c === 1 ? "heat-1" : "") + '" title="' + k + ': ' + c + ' sessões"></div>');
-      }
+      var doneCards = "";
+      var doneCount = 0;
       var axMap = {};
       var tot = 0;
-      state.books.forEach(function (b) {
+
+      for (var i = 0; i < state.books.length; i++) {
+        var b = state.books[i];
         var p = Number(b.currentPage) || 0;
         var ax = b.axis || "Geral";
         axMap[ax] = (axMap[ax] || 0) + p;
         tot += p;
-      });
-      var axHtml = Object.keys(axMap).sort(function (a, b) { return axMap[b] - axMap[a]; }).map(function (k) {
-        var v = axMap[k];
-        var pct = tot > 0 ? Math.round((v / tot) * 100) : 0;
-        return '<div class="axis-row"><div class="axis-meta"><span>' + esc(k) + '</span><span style="color:var(--text-muted)">' + v + ' págs (' + pct + '%)</span></div><div class="progress-bar" style="margin:0"><div class="progress-fill" style="width:' + pct + '%"></div></div></div>';
-      }).join("");
-      return '<div class="card"><div class="card-label">Constância · Últimos 28 dias</div><div class="row-between"><strong style="font-size:15px">' + state.sessions.length + ' sessões registradas</strong><span class="badge gold">' + done.length + ' obras concluídas</span></div><div class="heatmap">' + cells.join("") + '</div></div>' +
+        if (b.completed) {
+          doneCount++;
+          doneCards += '<div class="card"><div class="row-between"><div><div class="book-title" style="font-size:15px">' + esc(b.title) + '</div><div class="book-author">' + esc(b.author) + ' · ' + b.totalPages + ' págs</div></div><button class="sm" data-act="reopen-book" data-id="' + b.id + '">Reabrir</button></div></div>';
+        }
+      }
+      if (!doneCards) doneCards = '<div class="card"><p class="book-author">Nenhuma obra concluída.</p></div>';
+
+      var cells = "";
+      for (var d = 0; d < 28; d++) {
+        var dt = new Date();
+        dt.setDate(dt.getDate() - (27 - d));
+        var k = dt.toISOString().slice(0, 10);
+        var c = 0;
+        for (var s = 0; s < state.sessions.length; s++) {
+          if ((state.sessions[s].date || "").indexOf(k) === 0) c++;
+        }
+        var cls = c >= 3 ? "heat-3" : (c === 2 ? "heat-2" : (c === 1 ? "heat-1" : ""));
+        cells += '<div class="heat-cell ' + cls + '" title="' + k + ': ' + c + ' sessões"></div>';
+      }
+
+      var axKeys = Object.keys(axMap).sort(function (a, b) { return axMap[b] - axMap[a]; });
+      var axHtml = "";
+      for (var a = 0; a < axKeys.length; a++) {
+        var key = axKeys[a];
+        var val = axMap[key];
+        var pct = tot > 0 ? Math.round((val / tot) * 100) : 0;
+        axHtml += '<div class="axis-row"><div class="axis-meta"><span>' + esc(key) + '</span><span style="color:var(--text-muted)">' + val + ' págs (' + pct + '%)</span></div><div class="progress-bar" style="margin:0"><div class="progress-fill" style="width:' + pct + '%"></div></div></div>';
+      }
+
+      var recCards = "";
+      var start = Math.max(0, state.sessions.length - 15);
+      for (var r = state.sessions.length - 1; r >= start; r--) {
+        var ses = state.sessions[r];
+        var noteTxt = ses.note ? " · " + esc(ses.note) : "";
+        recCards += '<div class="card"><div class="row-between"><strong style="font-size:13px">' + esc(ses.title) + '</strong><span class="badge">' + esc(ses.detail) + '</span></div><div class="book-author" style="margin-top:4px">' + new Date(ses.date).toLocaleString("pt-BR") + noteTxt + '</div></div>';
+      }
+      if (!recCards) recCards = '<div class="card"><p class="book-author">Nenhuma sessão registrada.</p></div>';
+
+      return '<div class="card"><div class="card-label">Constância · Últimos 28 dias</div><div class="row-between"><strong style="font-size:15px">' + state.sessions.length + ' sessões registradas</strong><span class="badge gold">' + doneCount + ' obras concluídas</span></div><div class="heatmap">' + cells + '</div></div>' +
         '<div class="card"><div class="card-label">Equilíbrio por Eixo Teórico</div><div style="margin-top:10px">' + axHtml + '</div></div>' +
-        '<div class="section-header"><span class="card-label" style="margin:0">Obras Concluídas</span></div>' +
-        (done.map(function (b) { return '<div class="card"><div class="row-between"><div><div class="book-title" style="font-size:15px">' + esc(b.title) + '</div><div class="book-author">' + esc(b.author) + ' · ' + b.totalPages + ' págs</div></div><button class="sm" onclick="reopenBook(\'' + b.id + '\')">Reabrir</button></div></div>'; }).join("") || '<div class="card"><p class="book-author">Nenhuma obra concluída.</p></div>') +
-        '<div class="section-header"><span class="card-label" style="margin:0">Histórico Recente</span></div>' +
-        (state.sessions.slice().reverse().slice(0, 15).map(function (s) { return '<div class="card"><div class="row-between"><strong style="font-size:13px">' + esc(s.title) + '</strong><span class="badge">' + esc(s.detail) + '</span></div><div class="book-author" style="margin-top:4px">' + new Date(s.date).toLocaleString("pt-BR") + (s.note ? " · " + esc(s.note) : "") + '</div></div>'; }).join("") || '<div class="card"><p class="book-author">Nenhuma sessão registrada.</p></div>');
+        '<div class="section-header"><span class="card-label" style="margin:0">Obras Concluídas</span></div>' + doneCards +
+        '<div class="section-header"><span class="card-label" style="margin:0">Histórico Recente</span></div>' + recCards;
     }
 
     function viewGestao() {
-      var bList = state.books.map(function (b) {
-        var found = DAYS.find(function (d) { return d.key === Number(b.day); });
-        var dShort = found ? found.short : "";
-        return '<div style="padding:10px 0;border-bottom:1px solid var(--border)"><div class="row-between"><div style="flex:1;min-width:0"><span class="badge gold">' + dShort + '</span> <strong style="font-size:13.5px">' + esc(b.title) + '</strong><div class="book-author">' + esc(b.author) + (b.publisher ? " · " + esc(b.publisher) : "") + ' · ' + b.currentPage + '/' + b.totalPages + ' págs (' + b.dailyGoal + '/dia)</div></div><div style="display:flex;gap:5px"><button class="xs" onclick="openBookForm(\'' + b.id + '\')">Editar</button><button class="xs danger" onclick="deleteBook(\'' + b.id + '\')">Excluir</button></div></div></div>';
-      }).join("");
-      var rList = state.routines.map(function (r) {
-        return '<div style="padding:10px 0;border-bottom:1px solid var(--border)"><div class="row-between"><div style="flex:1;min-width:0"><strong style="font-size:13.5px">' + esc(r.name) + '</strong><div class="book-author">Meta: ' + r.targetMin + ' min · ' + esc(r.lastMaterial || "") + '</div></div><div style="display:flex;gap:5px"><button class="xs" onclick="openRoutineForm(\'' + r.id + '\')">Editar</button><button class="xs danger" onclick="deleteRoutine(\'' + r.id + '\')">Excluir</button></div></div></div>';
-      }).join("");
-      return '<div class="card" style="border-color:var(--gold-border)"><div class="card-label" style="color:var(--gold)">Central Exclusiva</div><h2 style="font-family:var(--font-serif);font-size:19px">Gestão, Cadastros & Ajustes</h2><div class="quick-grid"><button class="quick-tile" onclick="openBookForm()"><strong>+ Novo Livro</strong><span>Vincular obra a um dia</span></button><button class="quick-tile" onclick="openRoutineForm()"><strong>+ Nova Rotina Diária</strong><span>Meta em minutos</span></button><button class="quick-tile" onclick="openAdhocForm()"><strong>+ Rotina Avulsa</strong><span>Artigo ou seminário</span></button><button class="quick-tile" onclick="openNoteForm()"><strong>+ Nova Ficha Teórica</strong><span>Registrar citação</span></button></div></div>' +
-        '<div class="card"><div class="row-between"><div><div class="card-label">Cronograma (' + state.books.length + ' obras)</div><h3 style="font-family:var(--font-serif);font-size:16px">Livros Cadastrados</h3></div><button class="xs gold" onclick="openBookForm()">+ Adicionar</button></div><div style="margin-top:6px">' + bList + '</div></div>' +
-        '<div class="card"><div class="row-between"><div><div class="card-label">Formação (' + state.routines.length + ' rotinas)</div><h3 style="font-family:var(--font-serif);font-size:16px">Rotinas Diárias</h3></div><button class="xs primary" onclick="openRoutineForm()">+ Adicionar</button></div><div style="margin-top:6px">' + rList + '</div></div>' +
-        '<div class="card"><div class="card-label">Preferências</div><div class="row-between" style="margin-top:6px"><div><div style="font-size:13.5px;font-weight:500">Segunda confirmação em todos os botões</div><div style="font-size:12px;color:var(--text-muted)">' + (state.confirmAllButtons ? "Ativada para todos os cliques" : "Somente em ações críticas") + '</div></div><button class="sm ' + (state.confirmAllButtons ? "gold" : "") + '" onclick="toggleConfirmMode()">' + (state.confirmAllButtons ? "Ativada" : "Desativada") + '</button></div></div>' +
-        '<div class="card"><div class="card-label">Nuvem & Backup Automático</div><div class="field"><label>Project URL</label><input id="cfg-url" value="' + esc(state.supabaseUrl) + '" /></div><div class="field"><label>Publishable / Anon Key</label><input id="cfg-key" value="' + esc(state.supabaseKey) + '" /></div><div class="btn-row"><button class="solid" onclick="saveSupabaseConfig()">Salvar & Sincronizar</button><button class="gold" onclick="pushCloud()">Enviar Backup</button><button onclick="pullCloud()">Baixar da Nuvem</button></div></div>' +
-        '<div class="card"><div class="card-label">Manutenção · ' + APP_VERSION + '</div><div class="btn-row"><button class="gold" onclick="triggerInstall()">Instalar App</button><button onclick="exportJson()">Exportar JSON</button><button class="danger" onclick="resetAllData()">Restaurar 8 Livros Oficiais</button></div></div>';
+      var bList = "";
+      for (var i = 0; i < state.books.length; i++) {
+        var b = state.books[i];
+        var dShort = getDayObj(b.day).short;
+        var pubStr = b.publisher ? " · " + esc(b.publisher) : "";
+        bList += '<div style="padding:10px 0;border-bottom:1px solid var(--border)"><div class="row-between"><div style="flex:1;min-width:0"><span class="badge gold">' + dShort + '</span> <strong style="font-size:13.5px">' + esc(b.title) + '</strong><div class="book-author">' + esc(b.author) + pubStr + ' · ' + b.currentPage + '/' + b.totalPages + ' págs (' + b.dailyGoal + '/dia)</div></div><div style="display:flex;gap:5px"><button class="xs" data-act="edit-book" data-id="' + b.id + '">Editar</button><button class="xs danger" data-act="del-book" data-id="' + b.id + '">Excluir</button></div></div></div>';
+      }
+
+      var rList = "";
+      for (var j = 0; j < state.routines.length; j++) {
+        var r = state.routines[j];
+        rList += '<div style="padding:10px 0;border-bottom:1px solid var(--border)"><div class="row-between"><div style="flex:1;min-width:0"><strong style="font-size:13.5px">' + esc(r.name) + '</strong><div class="book-author">Meta: ' + r.targetMin + ' min · ' + esc(r.lastMaterial || "") + '</div></div><div style="display:flex;gap:5px"><button class="xs" data-act="edit-routine" data-id="' + r.id + '">Editar</button><button class="xs danger" data-act="del-routine" data-id="' + r.id + '">Excluir</button></div></div></div>';
+      }
+
+      var confTxt = state.confirmAllButtons ? "Ativada para todos os cliques" : "Somente em ações críticas";
+      var confBtnCls = state.confirmAllButtons ? "gold" : "";
+      var confBtnLbl = state.confirmAllButtons ? "Ativada" : "Desativada";
+
+      return '<div class="card" style="border-color:var(--gold-border)"><div class="card-label" style="color:var(--gold)">Central Exclusiva</div><h2 style="font-family:var(--font-serif);font-size:19px">Gestão, Cadastros & Ajustes</h2><div class="quick-grid"><button class="quick-tile" data-act="new-book"><strong>+ Novo Livro</strong><span>Vincular obra a um dia</span></button><button class="quick-tile" data-act="new-routine"><strong>+ Nova Rotina Diária</strong><span>Meta em minutos</span></button><button class="quick-tile" data-act="new-adhoc"><strong>+ Rotina Avulsa</strong><span>Artigo ou seminário</span></button><button class="quick-tile" data-act="new-note"><strong>+ Nova Ficha Teórica</strong><span>Registrar citação</span></button></div></div>' +
+        '<div class="card"><div class="row-between"><div><div class="card-label">Cronograma (' + state.books.length + ' obras)</div><h3 style="font-family:var(--font-serif);font-size:16px">Livros Cadastrados</h3></div><button class="xs gold" data-act="new-book">+ Adicionar</button></div><div style="margin-top:6px">' + bList + '</div></div>' +
+        '<div class="card"><div class="row-between"><div><div class="card-label">Formação (' + state.routines.length + ' rotinas)</div><h3 style="font-family:var(--font-serif);font-size:16px">Rotinas Diárias</h3></div><button class="xs primary" data-act="new-routine">+ Adicionar</button></div><div style="margin-top:6px">' + rList + '</div></div>' +
+        '<div class="card"><div class="card-label">Preferências</div><div class="row-between" style="margin-top:6px"><div><div style="font-size:13.5px;font-weight:500">Segunda confirmação em todos os botões</div><div style="font-size:12px;color:var(--text-muted)">' + confTxt + '</div></div><button class="sm ' + confBtnCls + '" data-act="toggle-confirm">' + confBtnLbl + '</button></div></div>' +
+        '<div class="card"><div class="card-label">Nuvem & Backup Automático</div><div class="field"><label>Project URL</label><input id="cfg-url" value="' + esc(state.supabaseUrl) + '" /></div><div class="field"><label>Publishable / Anon Key</label><input id="cfg-key" value="' + esc(state.supabaseKey) + '" /></div><div class="btn-row"><button class="solid" data-act="save-sb">Salvar & Sincronizar</button><button class="gold" data-act="push-sb">Enviar Backup</button><button data-act="pull-sb">Baixar da Nuvem</button></div></div>' +
+        '<div class="card"><div class="card-label">Manutenção · ' + APP_VERSION + '</div><div class="btn-row"><button class="gold" data-act="install">Instalar App</button><button data-act="export">Exportar JSON</button><button class="danger" data-act="reset-books">Restaurar 8 Livros Oficiais</button></div></div>';
     }
 
     function prioritizeBook(id) {
-      var i = state.books.findIndex(function (x) { return x.id === id; });
-      if (i > 0) {
-        state.books.unshift(state.books.splice(i, 1)[0]);
-        saveState();
-        render();
-        toast("Leitura principal atualizada!");
+      for (var i = 1; i < state.books.length; i++) {
+        if (state.books[i].id === id) {
+          var item = state.books.splice(i, 1)[0];
+          state.books.unshift(item);
+          saveState();
+          render();
+          toast("Leitura principal atualizada!");
+          return;
+        }
       }
     }
 
     function quickPage(id, d) {
-      var b = state.books.find(function (x) { return x.id === id; });
+      var b = findItem(state.books, id);
       if (!b) return;
       maybeConfirm("Avançar página?", "Registrar +" + d + " página?").then(function (ok) {
         if (!ok) return;
@@ -669,20 +759,15 @@
       });
     }
 
-    function openModal(html) {
-      document.getElementById("modal-main-body").innerHTML = html;
-      document.getElementById("modal-main").classList.add("open");
-    }
-
     function openLogBookModal(id, note) {
-      var b = state.books.find(function (x) { return x.id === id; });
+      var b = findItem(state.books, id);
       if (!b) return;
       var sug = Math.min(b.totalPages, b.currentPage + (b.dailyGoal || 10));
-      openModal('<div class="card-label" style="color:var(--gold)">Registrar Leitura</div><h3 class="book-title" style="margin-bottom:10px">' + esc(b.title) + '</h3><div class="field"><label>Página atual (Total: ' + b.totalPages + ')</label><input id="log-page" type="number" min="0" max="' + b.totalPages + '" value="' + sug + '" /></div><div class="field"><label>Onde parei / Insight</label><textarea id="log-note">' + esc(note || b.lastNote || "") + '</textarea></div><div class="btn-row" style="justify-content:flex-end"><button onclick="closeModal(\'modal-main\')">Cancelar</button><button class="solid" onclick="submitLogBook(\'' + b.id + '\')">Salvar</button></div>');
+      openModal('<div class="card-label" style="color:var(--gold)">Registrar Leitura</div><h3 class="book-title" style="margin-bottom:10px">' + esc(b.title) + '</h3><div class="field"><label>Página atual (Total: ' + b.totalPages + ')</label><input id="log-page" type="number" min="0" max="' + b.totalPages + '" value="' + sug + '" /></div><div class="field"><label>Onde parei / Insight</label><textarea id="log-note">' + esc(note || b.lastNote || "") + '</textarea></div><div class="btn-row" style="justify-content:flex-end"><button data-act="close-modal">Cancelar</button><button class="solid" data-act="submit-log-book" data-id="' + b.id + '">Salvar</button></div>');
     }
 
     function submitLogBook(id) {
-      var b = state.books.find(function (x) { return x.id === id; });
+      var b = findItem(state.books, id);
       if (!b) return;
       var np = Math.max(0, Math.min(b.totalPages, Number(document.getElementById("log-page").value || b.currentPage)));
       var note = document.getElementById("log-note").value.trim();
@@ -692,7 +777,8 @@
       if (b.currentPage >= b.totalPages) b.completed = true;
       var el = timers[id] ? timers[id].elapsed : 0;
       if (timers[id]) { clearInterval(timers[id].iv); timers[id] = { elapsed: 0, running: false, iv: null }; }
-      state.sessions.push({ id: "ses-" + Date.now(), title: b.title, detail: (diff >= 0 ? "+" + diff : diff) + " págs (Pág. " + b.currentPage + ")" + (el ? " · " + fmtTime(el) : ""), note: note, date: new Date().toISOString() });
+      var diffStr = (diff >= 0 ? "+" + diff : diff) + " págs (Pág. " + b.currentPage + ")" + (el ? " · " + fmtTime(el) : "");
+      state.sessions.push({ id: "ses-" + Date.now(), title: b.title, detail: diffStr, note: note, date: new Date().toISOString() });
       if (note) state.notes.unshift({ id: "nt-" + Date.now(), title: b.title, page: String(b.currentPage), content: note, date: new Date().toLocaleDateString("pt-BR") });
       saveState();
       closeModal("modal-main");
@@ -701,14 +787,14 @@
     }
 
     function openLogRoutineModal(id, note) {
-      var r = state.routines.find(function (x) { return x.id === id; });
+      var r = findItem(state.routines, id);
       if (!r) return;
       var mins = Math.max(1, Math.round(((timers[id] ? timers[id].elapsed : 0) || r.targetMin * 60) / 60));
-      openModal('<div class="card-label" style="color:var(--gold)">Registrar Formação</div><h3 class="book-title" style="margin-bottom:10px">' + esc(r.name) + '</h3><div class="field"><label>Minutos estudados</label><input id="rt-min" type="number" min="1" value="' + mins + '" /></div><div class="field"><label>Material / Aula</label><input id="rt-mat" value="' + esc(r.lastMaterial || "") + '" /></div><div class="field"><label>Onde parou</label><input id="rt-loc" value="' + esc(r.lastLocation || "") + '" /></div><div class="field"><label>Anotação</label><textarea id="rt-note">' + esc(note || "") + '</textarea></div><div class="btn-row" style="justify-content:flex-end"><button onclick="closeModal(\'modal-main\')">Cancelar</button><button class="solid" onclick="submitLogRoutine(\'' + r.id + '\')">Concluir</button></div>');
+      openModal('<div class="card-label" style="color:var(--gold)">Registrar Formação</div><h3 class="book-title" style="margin-bottom:10px">' + esc(r.name) + '</h3><div class="field"><label>Minutos estudados</label><input id="rt-min" type="number" min="1" value="' + mins + '" /></div><div class="field"><label>Material / Aula</label><input id="rt-mat" value="' + esc(r.lastMaterial || "") + '" /></div><div class="field"><label>Onde parou</label><input id="rt-loc" value="' + esc(r.lastLocation || "") + '" /></div><div class="field"><label>Anotação</label><textarea id="rt-note">' + esc(note || "") + '</textarea></div><div class="btn-row" style="justify-content:flex-end"><button data-act="close-modal">Cancelar</button><button class="solid" data-act="submit-log-routine" data-id="' + r.id + '">Concluir</button></div>');
     }
 
     function submitLogRoutine(id) {
-      var r = state.routines.find(function (x) { return x.id === id; });
+      var r = findItem(state.routines, id);
       if (!r) return;
       var mins = Math.max(1, Number(document.getElementById("rt-min").value || r.targetMin));
       r.lastMaterial = document.getElementById("rt-mat").value.trim();
@@ -724,11 +810,15 @@
     }
 
     function openBookForm(id) {
-      var b = id ? state.books.find(function (x) { return x.id === id; }) : null;
-      var opts = DAYS.map(function (d) {
-        return '<option value="' + d.key + '" ' + ((b ? Number(b.day) === d.key : selectedDay === d.key) ? "selected" : "") + '>' + d.name + '</option>';
-      }).join("");
-      openModal('<div class="card-label" style="color:var(--gold)">' + (b ? "Editar Obra" : "Nova Obra") + '</div><div class="field"><label>Título</label><input id="bk-title" value="' + (b ? esc(b.title) : "") + '" /></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="field"><label>Autor(a)</label><input id="bk-author" value="' + (b ? esc(b.author) : "") + '" /></div><div class="field"><label>Editora</label><input id="bk-pub" value="' + (b ? esc(b.publisher || "") : "") + '" /></div></div><div class="field"><label>Eixo Teórico</label><input id="bk-axis" value="' + (b ? esc(b.axis) : "Psicanálise") + '" /></div><div class="field"><label>Dia da Semana</label><select id="bk-day">' + opts + '</select></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><div class="field"><label>Total Págs</label><input id="bk-total" type="number" value="' + (b ? b.totalPages : 200) + '" /></div><div class="field"><label>Atual</label><input id="bk-curr" type="number" value="' + (b ? b.currentPage : 0) + '" /></div><div class="field"><label>Meta/Dia</label><input id="bk-goal" type="number" value="' + (b ? b.dailyGoal : 12) + '" /></div></div><div class="btn-row" style="justify-content:flex-end"><button onclick="closeModal(\'modal-main\')">Cancelar</button><button class="solid" onclick="saveBook(\'' + (b ? b.id : "") + '\')">Salvar</button></div>');
+      var b = id ? findItem(state.books, id) : null;
+      var opts = "";
+      for (var i = 0; i < DAYS.length; i++) {
+        var d = DAYS[i];
+        var sel = (b ? Number(b.day) === d.key : selectedDay === d.key) ? "selected" : "";
+        opts += '<option value="' + d.key + '" ' + sel + '>' + d.name + '</option>';
+      }
+      var bid = b ? b.id : "";
+      openModal('<div class="card-label" style="color:var(--gold)">' + (b ? "Editar Obra" : "Nova Obra") + '</div><div class="field"><label>Título</label><input id="bk-title" value="' + (b ? esc(b.title) : "") + '" /></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="field"><label>Autor(a)</label><input id="bk-author" value="' + (b ? esc(b.author) : "") + '" /></div><div class="field"><label>Editora</label><input id="bk-pub" value="' + (b ? esc(b.publisher || "") : "") + '" /></div></div><div class="field"><label>Eixo Teórico</label><input id="bk-axis" value="' + (b ? esc(b.axis) : "Psicanálise") + '" /></div><div class="field"><label>Dia da Semana</label><select id="bk-day">' + opts + '</select></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><div class="field"><label>Total Págs</label><input id="bk-total" type="number" value="' + (b ? b.totalPages : 200) + '" /></div><div class="field"><label>Atual</label><input id="bk-curr" type="number" value="' + (b ? b.currentPage : 0) + '" /></div><div class="field"><label>Meta/Dia</label><input id="bk-goal" type="number" value="' + (b ? b.dailyGoal : 12) + '" /></div></div><div class="btn-row" style="justify-content:flex-end"><button data-act="close-modal">Cancelar</button><button class="solid" data-act="save-book" data-id="' + bid + '">Salvar</button></div>');
     }
 
     function saveBook(id) {
@@ -741,18 +831,16 @@
       var totalPages = Math.max(1, Number(document.getElementById("bk-total").value) || 100);
       var currentPage = Math.max(0, Number(document.getElementById("bk-curr").value) || 0);
       var dailyGoal = Math.max(1, Number(document.getElementById("bk-goal").value) || 12);
-      if (id) {
-        var i = state.books.findIndex(function (x) { return x.id === id; });
-        if (i >= 0) {
-          state.books[i].title = title;
-          state.books[i].author = author;
-          state.books[i].publisher = publisher;
-          state.books[i].axis = axis;
-          state.books[i].day = day;
-          state.books[i].totalPages = totalPages;
-          state.books[i].currentPage = currentPage;
-          state.books[i].dailyGoal = dailyGoal;
-        }
+      var existing = id ? findItem(state.books, id) : null;
+      if (existing) {
+        existing.title = title;
+        existing.author = author;
+        existing.publisher = publisher;
+        existing.axis = axis;
+        existing.day = day;
+        existing.totalPages = totalPages;
+        existing.currentPage = currentPage;
+        existing.dailyGoal = dailyGoal;
       } else {
         state.books.push({ id: "bk-" + Date.now(), title: title, author: author, publisher: publisher, axis: axis, day: day, totalPages: totalPages, currentPage: currentPage, dailyGoal: dailyGoal, lastNote: "", completed: false });
       }
@@ -763,8 +851,9 @@
     }
 
     function openRoutineForm(id) {
-      var r = id ? state.routines.find(function (x) { return x.id === id; }) : null;
-      openModal('<div class="card-label" style="color:var(--gold)">' + (r ? "Editar Rotina" : "Nova Rotina") + '</div><div class="field"><label>Nome</label><input id="rf-name" value="' + (r ? esc(r.name) : "") + '" /></div><div class="field"><label>Meta Diária (min)</label><input id="rf-min" type="number" min="5" value="' + (r ? r.targetMin : 30) + '" /></div><div class="field"><label>Material</label><input id="rf-mat" value="' + (r ? esc(r.lastMaterial || "") : "") + '" /></div><div class="btn-row" style="justify-content:flex-end"><button onclick="closeModal(\'modal-main\')">Cancelar</button><button class="solid" onclick="saveRoutine(\'' + (r ? r.id : "") + '\')">Salvar</button></div>');
+      var r = id ? findItem(state.routines, id) : null;
+      var rid = r ? r.id : "";
+      openModal('<div class="card-label" style="color:var(--gold)">' + (r ? "Editar Rotina" : "Nova Rotina") + '</div><div class="field"><label>Nome</label><input id="rf-name" value="' + (r ? esc(r.name) : "") + '" /></div><div class="field"><label>Meta Diária (min)</label><input id="rf-min" type="number" min="5" value="' + (r ? r.targetMin : 30) + '" /></div><div class="field"><label>Material</label><input id="rf-mat" value="' + (r ? esc(r.lastMaterial || "") : "") + '" /></div><div class="btn-row" style="justify-content:flex-end"><button data-act="close-modal">Cancelar</button><button class="solid" data-act="save-routine" data-id="' + rid + '">Salvar</button></div>');
     }
 
     function saveRoutine(id) {
@@ -772,13 +861,11 @@
       if (!name) return toast("Informe o nome.");
       var targetMin = Math.max(5, Number(document.getElementById("rf-min").value) || 30);
       var lastMaterial = document.getElementById("rf-mat").value.trim();
-      if (id) {
-        var i = state.routines.findIndex(function (x) { return x.id === id; });
-        if (i >= 0) {
-          state.routines[i].name = name;
-          state.routines[i].targetMin = targetMin;
-          state.routines[i].lastMaterial = lastMaterial;
-        }
+      var existing = id ? findItem(state.routines, id) : null;
+      if (existing) {
+        existing.name = name;
+        existing.targetMin = targetMin;
+        existing.lastMaterial = lastMaterial;
       } else {
         state.routines.push({ id: "rt-" + Date.now(), name: name, targetMin: targetMin, lastMaterial: lastMaterial, lastLocation: "" });
       }
@@ -788,128 +875,146 @@
       toast("Rotina salva!");
     }
 
-    function deleteRoutine(id) {
-      askConfirm("Excluir rotina?", "Remover esta rotina?", true).then(function (ok) {
-        if (!ok) return;
-        state.routines = state.routines.filter(function (x) { return x.id !== id; });
-        saveState();
-        render();
-      });
-    }
-
-    function completeBook(id) {
-      askConfirm("Concluir obra?", "Arquivar em Concluídos?").then(function (ok) {
-        if (!ok) return;
-        var b = state.books.find(function (x) { return x.id === id; });
-        if (b) { b.completed = true; b.currentPage = b.totalPages; saveState(); render(); }
-      });
-    }
-
-    function reopenBook(id) {
-      askConfirm("Reabrir leitura?", "Voltar ao acervo ativo?").then(function (ok) {
-        if (!ok) return;
-        var b = state.books.find(function (x) { return x.id === id; });
-        if (b) { b.completed = false; saveState(); render(); }
-      });
-    }
-
-    function deleteBook(id) {
-      askConfirm("Excluir obra?", "Remover permanentemente?", true).then(function (ok) {
-        if (!ok) return;
-        state.books = state.books.filter(function (x) { return x.id !== id; });
-        saveState();
-        render();
-      });
-    }
-
     function openAdhocForm() {
-      openModal('<div class="card-label" style="color:var(--gold)">Nova Rotina Avulsa</div><div class="field"><label>Tipo</label><select id="ad-type"><option>Artigo</option><option>Livro</option><option>Seminário / Outro</option></select></div><div class="field"><label>Título</label><input id="ad-title" /></div><div class="field"><label>Observação</label><input id="ad-note" /></div><div class="btn-row" style="justify-content:flex-end"><button onclick="closeModal(\'modal-main\')">Cancelar</button><button class="solid" onclick="saveAdhoc()">Adicionar</button></div>');
-    }
-
-    function saveAdhoc() {
-      var title = document.getElementById("ad-title").value.trim();
-      if (!title) return;
-      state.adhoc.push({ id: "ad-" + Date.now(), type: document.getElementById("ad-type").value, title: title, note: document.getElementById("ad-note").value.trim() });
-      saveState();
-      closeModal("modal-main");
-      render();
-    }
-
-    function completeAdhoc(id) {
-      askConfirm("Concluir rotina?", "Registrar no histórico?").then(function (ok) {
-        if (!ok) return;
-        var it = state.adhoc.find(function (x) { return x.id === id; });
-        if (it) state.sessions.push({ id: "ses-" + Date.now(), title: it.title, detail: it.type, note: it.note, date: new Date().toISOString() });
-        state.adhoc = state.adhoc.filter(function (x) { return x.id !== id; });
-        saveState();
-        render();
-      });
+      openModal('<div class="card-label" style="color:var(--gold)">Nova Rotina Avulsa</div><div class="field"><label>Tipo</label><select id="ad-type"><option>Artigo</option><option>Livro</option><option>Seminário / Outro</option></select></div><div class="field"><label>Título</label><input id="ad-title" /></div><div class="field"><label>Observação</label><input id="ad-note" /></div><div class="btn-row" style="justify-content:flex-end"><button data-act="close-modal">Cancelar</button><button class="solid" data-act="save-adhoc">Adicionar</button></div>');
     }
 
     function openNoteForm() {
-      openModal('<div class="card-label" style="color:var(--gold)">Novo Fichamento</div><div class="field"><label>Obra / Conceito</label><input id="nt-title" /></div><div class="field"><label>Página / Ref.</label><input id="nt-page" /></div><div class="field"><label>Texto / Citação</label><textarea id="nt-content"></textarea></div><div class="btn-row" style="justify-content:flex-end"><button onclick="closeModal(\'modal-main\')">Cancelar</button><button class="solid" onclick="saveNote()">Salvar</button></div>');
+      openModal('<div class="card-label" style="color:var(--gold)">Novo Fichamento</div><div class="field"><label>Obra / Conceito</label><input id="nt-title" /></div><div class="field"><label>Página / Ref.</label><input id="nt-page" /></div><div class="field"><label>Texto / Citação</label><textarea id="nt-content"></textarea></div><div class="btn-row" style="justify-content:flex-end"><button data-act="close-modal">Cancelar</button><button class="solid" data-act="save-note">Salvar</button></div>');
     }
 
-    function saveNote() {
-      var title = document.getElementById("nt-title").value.trim();
-      var content = document.getElementById("nt-content").value.trim();
-      if (!title || !content) return;
-      state.notes.unshift({ id: "nt-" + Date.now(), title: title, page: document.getElementById("nt-page").value.trim(), content: content, date: new Date().toLocaleDateString("pt-BR") });
-      saveState();
-      closeModal("modal-main");
-      render();
-    }
+    document.addEventListener("input", function (e) {
+      if (e.target && e.target.id === "ficha-search") {
+        fichaQuery = e.target.value;
+        render();
+      }
+    });
 
-    function copyNote(id) {
-      var n = state.notes.find(function (x) { return x.id === id; });
-      if (n && navigator.clipboard) {
-        navigator.clipboard.writeText('"' + n.content + '" - ' + n.title + (n.page ? " (p. " + n.page + ")" : "")).then(function () {
-          toast("Citação copiada!");
+    document.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-act]");
+      if (!btn) return;
+      var act = btn.getAttribute("data-act");
+      var id = btn.getAttribute("data-id") || "";
+
+      if (act === "backdrop" && e.target === btn) closeModal("modal-main");
+      else if (act === "close-modal") closeModal("modal-main");
+      else if (act === "confirm-no") resolveConfirm(false);
+      else if (act === "confirm-yes") resolveConfirm(true);
+      else if (act === "toggle-gestao") switchTab(currentTab === "gestao" ? (prevTab || "hoje") : "gestao");
+      else if (act === "tab") switchTab(id);
+      else if (act === "day") { selectedDay = Number(id); viewMode = "dia"; render(); }
+      else if (act === "mode") { viewMode = id; render(); }
+      else if (act === "timer") toggleTimer(id);
+      else if (act === "zen") openZen(id);
+      else if (act === "zen-close") closeZen();
+      else if (act === "zen-toggle") toggleZenTimer();
+      else if (act === "zen-finish") finishZenSession();
+      else if (act === "quick-page") quickPage(id, 1);
+      else if (act === "prioritize") prioritizeBook(id);
+      else if (act === "log-book") openLogBookModal(id);
+      else if (act === "submit-log-book") submitLogBook(id);
+      else if (act === "log-routine") openLogRoutineModal(id);
+      else if (act === "submit-log-routine") submitLogRoutine(id);
+      else if (act === "new-book") openBookForm("");
+      else if (act === "edit-book") openBookForm(id);
+      else if (act === "save-book") saveBook(id);
+      else if (act === "done-book") {
+        askConfirm("Concluir obra?", "Arquivar em Concluídos?").then(function (ok) {
+          if (!ok) return;
+          var b = findItem(state.books, id);
+          if (b) { b.completed = true; b.currentPage = b.totalPages; saveState(); render(); }
+        });
+      } else if (act === "reopen-book") {
+        askConfirm("Reabrir leitura?", "Voltar ao acervo ativo?").then(function (ok) {
+          if (!ok) return;
+          var b = findItem(state.books, id);
+          if (b) { b.completed = false; saveState(); render(); }
+        });
+      } else if (act === "del-book") {
+        askConfirm("Excluir obra?", "Remover permanentemente?", true).then(function (ok) {
+          if (!ok) return;
+          state.books = state.books.filter(function (x) { return x.id !== id; });
+          saveState();
+          render();
+        });
+      } else if (act === "new-routine") openRoutineForm("");
+      else if (act === "edit-routine") openRoutineForm(id);
+      else if (act === "save-routine") saveRoutine(id);
+      else if (act === "del-routine") {
+        askConfirm("Excluir rotina?", "Remover esta rotina?", true).then(function (ok) {
+          if (!ok) return;
+          state.routines = state.routines.filter(function (x) { return x.id !== id; });
+          saveState();
+          render();
+        });
+      } else if (act === "new-adhoc") openAdhocForm();
+      else if (act === "save-adhoc") {
+        var title = document.getElementById("ad-title").value.trim();
+        if (!title) return;
+        state.adhoc.push({ id: "ad-" + Date.now(), type: document.getElementById("ad-type").value, title: title, note: document.getElementById("ad-note").value.trim() });
+        saveState();
+        closeModal("modal-main");
+        render();
+      } else if (act === "done-adhoc") {
+        askConfirm("Concluir rotina?", "Registrar no histórico?").then(function (ok) {
+          if (!ok) return;
+          var it = findItem(state.adhoc, id);
+          if (it) state.sessions.push({ id: "ses-" + Date.now(), title: it.title, detail: it.type, note: it.note, date: new Date().toISOString() });
+          state.adhoc = state.adhoc.filter(function (x) { return x.id !== id; });
+          saveState();
+          render();
+        });
+      } else if (act === "new-note") openNoteForm();
+      else if (act === "save-note") {
+        var nTitle = document.getElementById("nt-title").value.trim();
+        var nContent = document.getElementById("nt-content").value.trim();
+        if (!nTitle || !nContent) return;
+        state.notes.unshift({ id: "nt-" + Date.now(), title: nTitle, page: document.getElementById("nt-page").value.trim(), content: nContent, date: new Date().toLocaleDateString("pt-BR") });
+        saveState();
+        closeModal("modal-main");
+        render();
+      } else if (act === "copy-note") {
+        var n = findItem(state.notes, id);
+        if (n && navigator.clipboard) {
+          navigator.clipboard.writeText('"' + n.content + '" - ' + n.title + (n.page ? " (p. " + n.page + ")" : "")).then(function () { toast("Citação copiada!"); });
+        }
+      } else if (act === "del-note") {
+        askConfirm("Excluir ficha?", "Remover anotação?", true).then(function (ok) {
+          if (!ok) return;
+          state.notes = state.notes.filter(function (x) { return x.id !== id; });
+          saveState();
+          render();
+        });
+      } else if (act === "toggle-confirm") {
+        state.confirmAllButtons = !state.confirmAllButtons;
+        saveState();
+        render();
+        toast(state.confirmAllButtons ? "Confirmação ativada." : "Confirmação apenas em ações críticas.");
+      } else if (act === "save-sb") {
+        state.supabaseUrl = document.getElementById("cfg-url").value.trim();
+        state.supabaseKey = document.getElementById("cfg-key").value.trim();
+        saveState();
+        initSupabase();
+        toast("Configurações salvas!");
+      } else if (act === "push-sb") pushCloud();
+      else if (act === "pull-sb") pullCloud();
+      else if (act === "install") triggerInstall();
+      else if (act === "export") {
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+        a.download = "backup-diario-" + new Date().toISOString().slice(0, 10) + ".json";
+        a.click();
+      } else if (act === "reset-books") {
+        askConfirm("Restaurar 8 livros?", "Redefinir o cronograma semanal oficial?", true).then(function (ok) {
+          if (!ok) return;
+          state.books = clone(OFFICIAL_BOOKS);
+          state.catalogVersion = CATALOG_VER;
+          saveState();
+          render();
+          toast("Cronograma restaurado!");
         });
       }
-    }
-
-    function deleteNote(id) {
-      askConfirm("Excluir ficha?", "Remover anotação?", true).then(function (ok) {
-        if (!ok) return;
-        state.notes = state.notes.filter(function (x) { return x.id !== id; });
-        saveState();
-        render();
-      });
-    }
-
-    function toggleConfirmMode() {
-      state.confirmAllButtons = !state.confirmAllButtons;
-      saveState();
-      render();
-      toast(state.confirmAllButtons ? "Confirmação ativada." : "Confirmação apenas em ações críticas.");
-    }
-
-    function saveSupabaseConfig() {
-      state.supabaseUrl = document.getElementById("cfg-url").value.trim();
-      state.supabaseKey = document.getElementById("cfg-key").value.trim();
-      saveState();
-      initSupabase();
-      toast("Configurações salvas!");
-    }
-
-    function exportJson() {
-      var a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
-      a.download = "backup-diario-" + new Date().toISOString().slice(0, 10) + ".json";
-      a.click();
-    }
-
-    function resetAllData() {
-      askConfirm("Restaurar 8 livros?", "Redefinir o cronograma semanal oficial?", true).then(function (ok) {
-        if (!ok) return;
-        state.books = clone(OFFICIAL_BOOKS);
-        state.catalogVersion = CATALOG_VER;
-        saveState();
-        render();
-        toast("Cronograma restaurado!");
-      });
-    }
+    });
 
     (function setupPWA() {
       try {
