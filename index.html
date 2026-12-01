@@ -402,6 +402,7 @@
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
+      align-items: center;
       margin-top: 9px;
     }
 
@@ -418,6 +419,11 @@
       background: var(--accent-soft);
       border-color: rgba(91, 155, 213, 0.45);
       color: #b7d7f5;
+    }
+
+    .mat-chip.done-mat {
+      border-style: dashed;
+      opacity: 0.85;
     }
 
     .bookmark-callout {
@@ -800,11 +806,13 @@
       font-size: 12px;
       z-index: 250;
       display: none;
-      max-width: 90vw;
+      align-items: center;
+      gap: 8px;
+      max-width: 92vw;
       text-align: center;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
     }
-    .toast.show { display: block; }
+    .toast.show { display: inline-flex; }
   </style>
 </head>
 <body>
@@ -1012,7 +1020,7 @@
       { key: 0, short: "Dom", name: "Domingo" }
     ];
 
-    const MATERIAL_FORMATS = ["Livro", "Vídeo / Aula", "Artigo", "Página Web"];
+    const DEFAULT_MATERIAL_FORMATS = ["Livro", "Vídeo / Aula", "Artigo", "Página Web"];
 
     const THEORETICAL_AXES = [
       "Freud · Fundamentos",
@@ -1063,6 +1071,7 @@
         : Number(b.day);
       return {
         ...b,
+        url: typeof b.url === "string" ? b.url : "",
         day: normalizedDay,
         queueOrder: typeof b.queueOrder === "number" ? b.queueOrder : index,
         totalPages: Math.max(1, Number(b.totalPages) || 100),
@@ -1132,6 +1141,7 @@
     let realtimeChannel = null;
     let syncTimeout = null;
     let pendingSync = false;
+    let lastReversedUndo = null;
 
     // Estados de Segurança (PIN + Supabase Auth)
     let isLocked = Boolean(state.pinHash || state.requireSupabaseAuth);
@@ -1824,6 +1834,19 @@
       return Array.from(set);
     }
 
+    function getAllMaterialFormats(extraFormats = []) {
+      const set = new Set(DEFAULT_MATERIAL_FORMATS);
+      state.routines.forEach((r) => {
+        (r.materials || []).forEach((m) => {
+          if (m.format && m.format.trim()) set.add(m.format.trim());
+        });
+      });
+      extraFormats.forEach((f) => {
+        if (f && f.trim()) set.add(f.trim());
+      });
+      return Array.from(set);
+    }
+
     function getLocalDateKey(dateObj = new Date()) {
       const y = dateObj.getFullYear();
       const m = String(dateObj.getMonth() + 1).padStart(2, "0");
@@ -1981,12 +2004,29 @@
       }
     }
 
-    function showToast(msg) {
+    function showToast(msg, undoCallback = null, durationMs = 2800) {
       const t = document.getElementById("toast");
-      t.textContent = msg;
+      t.innerHTML = "";
+      const span = document.createElement("span");
+      span.textContent = msg;
+      t.appendChild(span);
+
+      if (typeof undoCallback === "function") {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "xs gold";
+        btn.textContent = "Desfazer";
+        btn.onclick = () => {
+          clearTimeout(t._timer);
+          t.classList.remove("show");
+          undoCallback();
+        };
+        t.appendChild(btn);
+      }
+
       t.classList.add("show");
       clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.remove("show"), 2800);
+      t._timer = setTimeout(() => t.classList.remove("show"), durationMs);
     }
 
     function closeModal(id) {
@@ -2105,7 +2145,12 @@
         const stopSummary = book.lastNote ? ` · Parou em: ${book.lastNote}` : "";
         ctxEl.textContent = `Pág. ${book.currentPage}/${book.totalPages} · Meta: +${book.dailyGoal || 10} págs${stopSummary}`;
         ctxEl.style.display = "block";
-        openLink.style.display = "none";
+        if (isSafeUrl(book.url)) {
+          openLink.href = book.url.trim();
+          openLink.style.display = "inline-flex";
+        } else {
+          openLink.style.display = "none";
+        }
       } else if (routine) {
         const norm = normalizeRoutine(routine);
         const mat = norm.materials[norm.activeMaterialIndex] || norm.materials[0];
@@ -2234,12 +2279,25 @@
       norm.activeMaterialIndex = matIndex;
       const activeMat = norm.materials[matIndex];
       norm.lastMaterial = activeMat.title || norm.lastMaterial;
-      norm.lastLocation = activeMat.stopPoint || norm.lastLocation;
+      norm.lastLocation = formatMaterialStopSummary(activeMat) || norm.lastLocation;
       norm.url = activeMat.url || "";
       const idx = state.routines.findIndex((x) => x.id === routineId);
       state.routines[idx] = norm;
       saveState();
       render();
+    }
+
+    function toggleRoutineMaterialCompleted(routineId, matIndex) {
+      const idx = state.routines.findIndex((x) => x.id === routineId);
+      if (idx < 0) return;
+      const norm = normalizeRoutine(state.routines[idx]);
+      const mat = norm.materials[matIndex];
+      if (!mat) return;
+      mat.completed = !mat.completed;
+      state.routines[idx] = norm;
+      saveState();
+      render();
+      showToast(mat.completed ? `"${mat.title}" marcado como concluído.` : `"${mat.title}" reaberto.`);
     }
 
     function formatMaterialStopSummary(mat) {
@@ -2334,6 +2392,7 @@
               </button>
               ${elapsed > 0 ? `<button class="xs ghost" title="Zerar cronômetro" onclick="resetTimer('${spotlightBook.id}')">↺</button>` : ""}
               <button onclick="openZen('${spotlightBook.id}')">Modo Foco</button>
+              ${isSafeUrl(spotlightBook.url) ? `<a class="btn-link gold sm" href="${esc(spotlightBook.url.trim())}" target="_blank" rel="noopener noreferrer">Abrir ↗</a>` : ""}
               <button class="xs" title="Avançar +1 página" onclick="quickIncrementPage('${spotlightBook.id}', 1)">+1 pág</button>
               <button class="solid" onclick="openLogBookModal('${spotlightBook.id}')">Registrar Páginas</button>
             </div>
@@ -2405,13 +2464,18 @@
         const activeMat = r.materials[r.activeMaterialIndex] || r.materials[0];
         const stopSummary = formatMaterialStopSummary(activeMat);
 
-        const switcherHtml = r.materials.length > 1 ? `
+        const switcherHtml = r.materials.length > 0 ? `
           <div class="material-switcher">
             ${r.materials.map((m, i) => `
-              <button type="button" class="mat-chip ${i === r.activeMaterialIndex ? "active" : ""}" onclick="switchRoutineMaterial('${r.id}', ${i})">
-                ${esc(m.format)}: ${esc(m.title || "Material")}
+              <button type="button" class="mat-chip ${i === r.activeMaterialIndex ? "active" : ""} ${m.completed ? "done-mat" : ""}" onclick="switchRoutineMaterial('${r.id}', ${i})">
+                ${m.completed ? "✓ " : ""}${esc(m.format)}: ${esc(m.title || "Material")}
               </button>
             `).join("")}
+            ${activeMat ? `
+              <button type="button" class="xs ${activeMat.completed ? "green" : ""}" onclick="toggleRoutineMaterialCompleted('${r.id}', ${r.activeMaterialIndex})">
+                ${activeMat.completed ? "✓ Concluído" : "✓ Concluir"}
+              </button>
+            ` : ""}
           </div>
         ` : "";
 
@@ -2426,7 +2490,7 @@
                 <div class="card-label">Formação · Hoje: ${studiedToday}/${r.targetMin} min ${isDone ? "✓" : ""}</div>
                 <div class="book-title" style="font-size:15px;">${esc(r.name)}</div>
                 <div class="book-author">
-                  <span class="badge" style="margin-right:4px;">${esc(activeMat?.format || "Material")}</span>
+                  <span class="badge ${activeMat?.completed ? "green" : ""}" style="margin-right:4px;">${esc(activeMat?.format || "Material")}${activeMat?.completed ? " · Concluído" : ""}</span>
                   ${esc(activeMat?.title || r.lastMaterial || "Material de estudo")}
                   ${stopSummary ? ` · <strong style="color:var(--text);">${esc(stopSummary)}</strong>` : ""}
                 </div>
@@ -2578,6 +2642,7 @@
               <div class="btn-row">
                 <button class="sm gold" onclick="openLogBookModal('${b.id}')">+ Páginas</button>
                 <button class="sm primary" onclick="openScheduleModal('${b.id}')">Agendar dia</button>
+                ${isSafeUrl(b.url) ? `<a class="btn-link gold sm" href="${esc(b.url.trim())}" target="_blank" rel="noopener noreferrer">Abrir ↗</a>` : ""}
                 <button class="sm" onclick="openBookForm('${b.id}')">Editar</button>
                 <button class="sm success" onclick="completeBook('${b.id}')">Concluir</button>
                 <button class="sm danger" onclick="deleteBook('${b.id}')">Excluir</button>
@@ -2705,8 +2770,9 @@
     }
 
     async function reverseSession(sessionId) {
-      const s = state.sessions.find((x) => x.id === sessionId);
-      if (!s) return;
+      const sIndex = state.sessions.findIndex((x) => x.id === sessionId);
+      if (sIndex < 0) return;
+      const s = state.sessions[sIndex];
       const delta = Number(s.pagesDelta) || 0;
       const desc = delta > 0 && s.bookId
         ? `Remover "${s.title}" e descontar ${delta} página(s) do livro correspondente?`
@@ -2714,9 +2780,15 @@
       const ok = await askConfirm("Estornar lançamento?", desc, true);
       if (!ok) return;
 
+      let prevBookSnapshot = null;
       if (delta > 0 && s.bookId) {
         const b = state.books.find((x) => x.id === s.bookId);
         if (b) {
+          prevBookSnapshot = {
+            id: b.id,
+            currentPage: b.currentPage,
+            completed: b.completed
+          };
           b.currentPage = Math.max(0, (Number(b.currentPage) || 0) - delta);
           if (b.completed && b.currentPage < b.totalPages) {
             b.completed = false;
@@ -2724,10 +2796,32 @@
         }
       }
 
-      state.sessions = state.sessions.filter((x) => x.id !== sessionId);
+      lastReversedUndo = {
+        session: structuredClone(s),
+        sessionIndex: sIndex,
+        bookSnapshot: prevBookSnapshot
+      };
+
+      state.sessions.splice(sIndex, 1);
       saveState();
       render();
-      showToast("Lançamento estornado!");
+      showToast("Lançamento estornado.", () => {
+        if (!lastReversedUndo) return;
+        const { session, sessionIndex, bookSnapshot } = lastReversedUndo;
+        if (bookSnapshot) {
+          const b = state.books.find((x) => x.id === bookSnapshot.id);
+          if (b) {
+            b.currentPage = bookSnapshot.currentPage;
+            b.completed = bookSnapshot.completed;
+          }
+        }
+        const insertAt = Math.max(0, Math.min(state.sessions.length, sessionIndex));
+        state.sessions.splice(insertAt, 0, session);
+        lastReversedUndo = null;
+        saveState();
+        render();
+        showToast("Estorno desfeito!");
+      }, 4500);
     }
 
     function renderAjustes() {
@@ -2967,7 +3061,7 @@
           ? `<div class="field"><label>Minuto ou aula onde parou</label><input id="rt-loc" value="${esc(mat?.stopPoint || "")}" placeholder="Ex.: Aula 04 · 28min" /></div>`
           : fmt === "Artigo"
             ? `<div class="field"><label>Página ou seção onde parou</label><input id="rt-loc" value="${esc(mat?.stopPoint || "")}" placeholder="Ex.: Pág. 12 · Seção III" /></div>`
-            : `<div class="field"><label>Trecho ou tópico onde parou</label><input id="rt-loc" value="${esc(mat?.stopPoint || "")}" placeholder="Ex.: Tópico sobre contratransferência" /></div>`;
+            : `<div class="field"><label>Trecho ou tópico onde parou</label><input id="rt-loc" value="${esc(mat?.stopPoint || "")}" placeholder="Ex.: Ponto de parada deste formato" /></div>`;
 
       document.getElementById("modal-main-body").innerHTML = `
         <div class="card-label" style="color:var(--gold);">Registrar Formação · ${esc(fmt)}</div>
@@ -3080,45 +3174,24 @@
         }]
       });
 
-      const materialsHtml = r.materials.map((m, i) => `
-        <div class="card" style="padding:11px;margin-bottom:8px;background:var(--surface-2);">
-          <div class="row-between" style="margin-bottom:8px;">
-            <span class="badge ${i === r.activeMaterialIndex ? "gold" : ""}">Material #${i + 1}${i === r.activeMaterialIndex ? " · Ativo" : ""}</span>
-            <div style="display:flex;gap:5px;">
-              ${i !== r.activeMaterialIndex ? `<button type="button" class="xs" onclick="setActiveFormMaterial(${i})">Tornar ativo</button>` : ""}
-              ${r.materials.length > 1 ? `<button type="button" class="xs danger" onclick="removeFormMaterial(${i})">✕</button>` : ""}
-            </div>
-          </div>
-          <div class="field">
-            <label>Formato</label>
-            <select data-mat-idx="${i}" data-field="format" onchange="syncRoutineFormDraft();openRoutineFormRenderDraft()">
-              ${MATERIAL_FORMATS.map((fmt) => `<option value="${esc(fmt)}" ${m.format === fmt ? "selected" : ""}>${esc(fmt)}</option>`).join("")}
-            </select>
-          </div>
-          <div class="field">
-            <label>Título do material</label>
-            <input data-mat-idx="${i}" data-field="title" value="${esc(m.title || "")}" placeholder="Ex.: Freud e a clínica, Artigo PePSIC..." />
-          </div>
-          ${m.format === "Livro" ? `
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-              <div class="field"><label>Página atual</label><input data-mat-idx="${i}" data-field="currentPage" type="number" min="0" value="${Number(m.currentPage) || 0}" /></div>
-              <div class="field"><label>Total de páginas</label><input data-mat-idx="${i}" data-field="totalPages" type="number" min="0" value="${Number(m.totalPages) || 0}" /></div>
-            </div>
-          ` : ""}
-          <div class="field">
-            <label>${m.format === "Vídeo / Aula" ? "Minuto ou aula onde parou" : m.format === "Artigo" ? "Página ou seção" : m.format === "Página Web" ? "Trecho ou tópico" : "Observação / capítulo"}</label>
-            <input data-mat-idx="${i}" data-field="stopPoint" value="${esc(m.stopPoint || "")}" placeholder="Ex.: Aula 05 · 19min ou Cap. 3" />
-          </div>
-          <div class="field" style="margin-bottom:0;">
-            <label>URL (aula, vídeo, PePSIC, SciELO ou página web)</label>
-            <input data-mat-idx="${i}" data-field="url" type="url" value="${esc(m.url || "")}" placeholder="https://..." />
-          </div>
-        </div>
-      `).join("");
-
       window._routineDraft = r;
       window._routineDraftId = routineId || "";
-      openRoutineFormRenderDraft(materialsHtml);
+      window._customFormatDrafts = {};
+      openRoutineFormRenderDraft();
+    }
+
+    function onRoutineMaterialFormatChange(idx, val) {
+      syncRoutineFormDraft();
+      if (!window._customFormatDrafts) window._customFormatDrafts = {};
+      if (val === "__custom_format__") {
+        window._customFormatDrafts[idx] = true;
+      } else {
+        window._customFormatDrafts[idx] = false;
+        if (window._routineDraft?.materials[idx]) {
+          window._routineDraft.materials[idx].format = val;
+        }
+      }
+      openRoutineFormRenderDraft();
     }
 
     function syncRoutineFormDraft() {
@@ -3132,10 +3205,23 @@
         const idx = Number(el.dataset.matIdx);
         const field = el.dataset.field;
         if (!draft.materials[idx] || !field) return;
+        if (field === "format" && el.value === "__custom_format__") {
+          if (!window._customFormatDrafts) window._customFormatDrafts = {};
+          window._customFormatDrafts[idx] = true;
+          return;
+        }
         if (field === "currentPage" || field === "totalPages") {
           draft.materials[idx][field] = Number(el.value) || 0;
         } else {
           draft.materials[idx][field] = el.value;
+        }
+      });
+
+      document.querySelectorAll("[data-custom-format-idx]").forEach((el) => {
+        const idx = Number(el.dataset.customFormatIdx);
+        const customVal = (el.value || "").trim();
+        if (draft.materials[idx] && customVal) {
+          draft.materials[idx].format = customVal;
         }
       });
     }
@@ -3171,50 +3257,65 @@
       const draft = window._routineDraft;
       if (!draft || draft.materials.length <= 1) return;
       draft.materials.splice(idx, 1);
+      if (window._customFormatDrafts) delete window._customFormatDrafts[idx];
       draft.activeMaterialIndex = Math.max(0, Math.min(draft.materials.length - 1, draft.activeMaterialIndex));
       openRoutineFormRenderDraft();
     }
 
-    function openRoutineFormRenderDraft(prebuiltMaterialsHtml = null) {
+    function openRoutineFormRenderDraft() {
       const r = window._routineDraft;
       const routineId = window._routineDraftId || "";
       if (!r) return;
 
-      const materialsHtml = prebuiltMaterialsHtml || r.materials.map((m, i) => `
-        <div class="card" style="padding:11px;margin-bottom:8px;background:var(--surface-2);">
-          <div class="row-between" style="margin-bottom:8px;">
-            <span class="badge ${i === r.activeMaterialIndex ? "gold" : ""}">Material #${i + 1}${i === r.activeMaterialIndex ? " · Ativo" : ""}</span>
-            <div style="display:flex;gap:5px;">
-              ${i !== r.activeMaterialIndex ? `<button type="button" class="xs" onclick="setActiveFormMaterial(${i})">Tornar ativo</button>` : ""}
-              ${r.materials.length > 1 ? `<button type="button" class="xs danger" onclick="removeFormMaterial(${i})">✕</button>` : ""}
+      const allFormats = getAllMaterialFormats(r.materials.map((m) => m.format));
+      const customFlags = window._customFormatDrafts || {};
+
+      const materialsHtml = r.materials.map((m, i) => {
+        const isCustomOpen = Boolean(customFlags[i]);
+        const selectVal = isCustomOpen ? "__custom_format__" : (m.format || "Livro");
+        return `
+          <div class="card" style="padding:11px;margin-bottom:8px;background:var(--surface-2);">
+            <div class="row-between" style="margin-bottom:8px;">
+              <span class="badge ${i === r.activeMaterialIndex ? "gold" : ""}">Material #${i + 1}${i === r.activeMaterialIndex ? " · Ativo" : ""}</span>
+              <div style="display:flex;gap:5px;">
+                ${i !== r.activeMaterialIndex ? `<button type="button" class="xs" onclick="setActiveFormMaterial(${i})">Tornar ativo</button>` : ""}
+                ${r.materials.length > 1 ? `<button type="button" class="xs danger" onclick="removeFormMaterial(${i})">✕</button>` : ""}
+              </div>
+            </div>
+            <div class="field">
+              <label>Formato</label>
+              <select data-mat-idx="${i}" data-field="format" onchange="onRoutineMaterialFormatChange(${i}, this.value)">
+                ${allFormats.map((fmt) => `<option value="${esc(fmt)}" ${selectVal === fmt ? "selected" : ""}>${esc(fmt)}</option>`).join("")}
+                <option value="__custom_format__" ${isCustomOpen ? "selected" : ""}>+ Outro formato personalizado...</option>
+              </select>
+            </div>
+            ${isCustomOpen ? `
+              <div class="field">
+                <label>Nome do novo formato</label>
+                <input data-custom-format-idx="${i}" value="${esc(m.format || "")}" placeholder="Ex.: Podcast, Apostila, Artigo de Revista..." />
+              </div>
+            ` : ""}
+            <div class="field">
+              <label>Título do material</label>
+              <input data-mat-idx="${i}" data-field="title" value="${esc(m.title || "")}" placeholder="Ex.: Freud e a clínica, Artigo PePSIC..." />
+            </div>
+            ${m.format === "Livro" ? `
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div class="field"><label>Página atual</label><input data-mat-idx="${i}" data-field="currentPage" type="number" min="0" value="${Number(m.currentPage) || 0}" /></div>
+                <div class="field"><label>Total de páginas</label><input data-mat-idx="${i}" data-field="totalPages" type="number" min="0" value="${Number(m.totalPages) || 0}" /></div>
+              </div>
+            ` : ""}
+            <div class="field">
+              <label>${m.format === "Vídeo / Aula" ? "Minuto ou aula onde parou" : m.format === "Artigo" ? "Página ou seção" : m.format === "Página Web" ? "Trecho ou tópico" : "Ponto de parada / capítulo"}</label>
+              <input data-mat-idx="${i}" data-field="stopPoint" value="${esc(m.stopPoint || "")}" placeholder="Ex.: Aula 05 · 19min ou Cap. 3" />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>URL (aula, vídeo, PePSIC, SciELO ou página web)</label>
+              <input data-mat-idx="${i}" data-field="url" type="url" value="${esc(m.url || "")}" placeholder="https://..." />
             </div>
           </div>
-          <div class="field">
-            <label>Formato</label>
-            <select data-mat-idx="${i}" data-field="format" onchange="syncRoutineFormDraft();openRoutineFormRenderDraft()">
-              ${MATERIAL_FORMATS.map((fmt) => `<option value="${esc(fmt)}" ${m.format === fmt ? "selected" : ""}>${esc(fmt)}</option>`).join("")}
-            </select>
-          </div>
-          <div class="field">
-            <label>Título do material</label>
-            <input data-mat-idx="${i}" data-field="title" value="${esc(m.title || "")}" placeholder="Ex.: Freud e a clínica, Artigo PePSIC..." />
-          </div>
-          ${m.format === "Livro" ? `
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-              <div class="field"><label>Página atual</label><input data-mat-idx="${i}" data-field="currentPage" type="number" min="0" value="${Number(m.currentPage) || 0}" /></div>
-              <div class="field"><label>Total de páginas</label><input data-mat-idx="${i}" data-field="totalPages" type="number" min="0" value="${Number(m.totalPages) || 0}" /></div>
-            </div>
-          ` : ""}
-          <div class="field">
-            <label>${m.format === "Vídeo / Aula" ? "Minuto ou aula onde parou" : m.format === "Artigo" ? "Página ou seção" : m.format === "Página Web" ? "Trecho ou tópico" : "Observação / capítulo"}</label>
-            <input data-mat-idx="${i}" data-field="stopPoint" value="${esc(m.stopPoint || "")}" placeholder="Ex.: Aula 05 · 19min ou Cap. 3" />
-          </div>
-          <div class="field" style="margin-bottom:0;">
-            <label>URL (aula, vídeo, PePSIC, SciELO ou página web)</label>
-            <input data-mat-idx="${i}" data-field="url" type="url" value="${esc(m.url || "")}" placeholder="https://..." />
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
 
       document.getElementById("modal-main-body").innerHTML = `
         <div class="card-label" style="color:var(--gold);">${routineId ? "Editar Frente de Formação" : "Nova Frente de Formação"}</div>
@@ -3245,7 +3346,7 @@
 
       const cleanedMaterials = (draft.materials || []).map((m, idx) => ({
         id: m.id || ("mat-" + Date.now() + "-" + idx),
-        format: MATERIAL_FORMATS.includes(m.format) ? m.format : "Livro",
+        format: (m.format || "").trim() || "Livro",
         title: (m.title || "").trim() || "Material de estudo",
         url: (m.url || "").trim(),
         stopPoint: (m.stopPoint || "").trim(),
@@ -3276,6 +3377,7 @@
       }
       window._routineDraft = null;
       window._routineDraftId = "";
+      window._customFormatDrafts = {};
       saveState();
       closeModal("modal-main");
       render();
@@ -3326,6 +3428,7 @@
           <input id="bk-axis-custom" placeholder="Ex.: Clínica das Psicoses" />
         </div>
         <div class="field"><label>Editora</label><input id="bk-publisher" placeholder="Ex.: Zahar, Imago, Companhia das Letras..." value="${b ? esc(b.publisher || "") : ""}" /></div>
+        <div class="field"><label>Link / URL (opcional · PDF, e-book ou referência)</label><input id="bk-url" type="url" placeholder="https://..." value="${b ? esc(b.url || "") : ""}" /></div>
         <div class="field">
           <label>Dia da Semana ou Fila Futura</label>
           <select id="bk-day">
@@ -3367,6 +3470,7 @@
         author: document.getElementById("bk-author").value.trim() || "Autor",
         axis,
         publisher: document.getElementById("bk-publisher").value.trim(),
+        url: (document.getElementById("bk-url")?.value || "").trim(),
         day,
         totalPages,
         currentPage,
