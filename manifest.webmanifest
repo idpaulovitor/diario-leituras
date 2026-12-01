@@ -1,7 +1,7 @@
 {
   "name": "Diário de Leituras Psicanalíticas",
   "short_name": "Diário Ψ",
-  "description": "Agenda de leituras psicanalíticas e rotinas IBRAPSI, ABRAFP e PCO com sincronização offline e em tempo real.",
+  "description": "Agenda de leituras psicanalíticas e formação continuada com sincronização offline e em tempo real.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -13,13 +13,25 @@
       "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
