@@ -28,6 +28,9 @@
       --gold-border: rgba(212, 175, 106, 0.36);
       --accent: #5b9bd5;
       --accent-soft: rgba(91, 155, 213, 0.14);
+      --wishlist: #b497e7;
+      --wishlist-soft: rgba(180, 151, 231, 0.13);
+      --wishlist-border: rgba(180, 151, 231, 0.34);
       --success: #34d399;
       --success-soft: rgba(52, 211, 153, 0.13);
       --warning: #fbbf24;
@@ -234,8 +237,8 @@
       margin-top: 12px;
     }
 
-    /* Buttons */
-    button {
+    /* Buttons & Links */
+    button, .ext-link-btn {
       appearance: none;
       border: 1px solid var(--border);
       background: var(--surface-2);
@@ -250,22 +253,29 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
+      text-decoration: none;
       transition: background 0.15s, border-color 0.15s, transform 0.08s;
     }
 
-    button:active { transform: scale(0.98); }
-    button:hover { background: var(--surface-3); border-color: var(--border-strong); }
+    button:active, .ext-link-btn:active { transform: scale(0.98); }
+    button:hover, .ext-link-btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
 
-    button.primary {
+    button.primary, .ext-link-btn.primary {
       background: var(--accent-soft);
       border-color: rgba(91, 155, 213, 0.42);
       color: #9ec8f0;
     }
 
-    button.gold {
+    button.gold, .ext-link-btn.gold {
       background: var(--gold-soft);
       border-color: var(--gold-border);
       color: var(--gold);
+    }
+
+    button.wishlist {
+      background: var(--wishlist-soft);
+      border-color: var(--wishlist-border);
+      color: var(--wishlist);
     }
 
     button.solid {
@@ -298,8 +308,8 @@
       color: var(--text);
     }
 
-    button.sm { padding: 6px 10px; font-size: 12px; }
-    button.xs { padding: 4px 8px; font-size: 11px; border-radius: 7px; }
+    button.sm, .ext-link-btn.sm { padding: 6px 10px; font-size: 12px; }
+    button.xs, .ext-link-btn.xs { padding: 4px 8px; font-size: 11px; border-radius: 7px; }
 
     /* Compact 7-Day Single Row Strip */
     .days-strip {
@@ -346,7 +356,7 @@
       color: var(--gold);
     }
 
-    /* Spotlight Card */
+    /* Spotlight & Queue Cards */
     .spotlight {
       border-color: var(--gold-border);
       background: linear-gradient(165deg, rgba(212, 175, 106, 0.08) 0%, var(--surface) 58%);
@@ -356,6 +366,11 @@
       border-style: dashed;
       border-color: var(--border-strong);
       background: rgba(16, 20, 28, 0.72);
+    }
+
+    .wishlist-card {
+      border-left: 3px solid var(--wishlist);
+      background: linear-gradient(165deg, rgba(180, 151, 231, 0.05) 0%, var(--surface) 65%);
     }
 
     .spotlight-body {
@@ -392,15 +407,23 @@
       font-weight: 600;
       color: #f6f8fc;
       line-height: 1.3;
+      overflow-wrap: anywhere;
     }
 
-    .book-author { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+    .book-author {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      overflow-wrap: anywhere;
+    }
 
     .routine-desc {
       font-size: 12px;
       color: var(--text-dim);
       margin-top: 4px;
       line-height: 1.45;
+      text-align: justify;
+      hyphens: auto;
     }
 
     .bookmark-callout {
@@ -416,7 +439,9 @@
     }
 
     .badge {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       font-size: 10.5px;
       padding: 2px 8px;
       border-radius: 6px;
@@ -441,6 +466,12 @@
       background: var(--accent-soft);
       border-color: rgba(91, 155, 213, 0.34);
       color: #9ec8f0;
+    }
+
+    .badge.wishlist {
+      background: var(--wishlist-soft);
+      border-color: var(--wishlist-border);
+      color: var(--wishlist);
     }
 
     .badge.clickable {
@@ -469,13 +500,123 @@
     .progress-fill.blue { background: var(--accent); }
     .progress-fill.green { background: var(--success); }
 
-    /* Routines */
+    /* Day Picker List in Assign Modal */
+    .day-assign-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .day-assign-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .day-assign-item:hover {
+      border-color: var(--gold-border);
+      background: var(--surface-3);
+    }
+
+    /* Routines & Active Material Box */
     .routine-card {
       border-left: 3px solid var(--accent);
     }
 
     .routine-card.done-today {
       border-left-color: var(--success);
+    }
+
+    .routine-material-box {
+      margin-top: 10px;
+      padding: 10px 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .routine-mat-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #f6f8fc;
+      margin-top: 5px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .routine-mat-loc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      overflow-wrap: anywhere;
+    }
+
+    .routine-mat-switcher {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      margin-top: 8px;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .routine-mat-switcher::-webkit-scrollbar { display: none; }
+
+    .mat-pill {
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      white-space: nowrap;
+      max-width: 195px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: inline-block;
+    }
+
+    .mat-pill.active {
+      background: var(--accent-soft);
+      border-color: rgba(91, 155, 213, 0.45);
+      color: #cbe3fa;
+    }
+
+    .type-selector-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    @media (min-width: 440px) {
+      .type-selector-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .type-option-btn {
+      padding: 8px 6px;
+      font-size: 11.5px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .type-option-btn.selected {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: 600;
     }
 
     .timer-display {
@@ -806,7 +947,7 @@
         <h1 class="app-title">Diário de Leituras Psicanalíticas</h1>
         <div class="top-nav-desktop" role="navigation" aria-label="Menu superior">
           <button class="top-nav-btn active" data-tab="hoje" title="Agenda do Dia" onclick="switchTab('hoje')">◫ Hoje</button>
-          <button class="top-nav-btn" data-tab="acervo" title="Acervo e Fila de Espera" onclick="switchTab('acervo')">▤ Acervo</button>
+          <button class="top-nav-btn" data-tab="acervo" title="Acervo, Fila de Espera e Lista Futura" onclick="switchTab('acervo')">▤ Acervo</button>
           <button class="top-nav-btn" data-tab="fichamento" title="Fichamento Teórico" onclick="switchTab('fichamento')">✎ Fichas</button>
           <button class="top-nav-btn" data-tab="historico" title="Estatísticas e Concluídos" onclick="switchTab('historico')">✓ Concluídos</button>
         </div>
@@ -864,6 +1005,7 @@
         <div class="card-label" style="color:var(--gold);">Modo Foco · Escuta & Leitura</div>
         <div id="zen-title" class="book-title"></div>
         <div id="zen-meta" class="book-author" style="margin-top:3px;"></div>
+        <div id="zen-link-wrap" style="margin-top:8px;display:none;"></div>
         <div id="zen-bookmark" class="bookmark-callout" style="display:none;margin-top:8px;"></div>
       </div>
       <button class="sm" onclick="closeZen()">Sair (Esc)</button>
@@ -977,6 +1119,37 @@
       { key: 0, short: "Dom", name: "Domingo" }
     ];
 
+    const MATERIAL_TYPES = {
+      livro: {
+        key: "livro",
+        label: "Livro",
+        icon: "📖",
+        locLabel: "Capítulo / Ponto onde parei",
+        locPlaceholder: "Ex.: Cap. 3 · Discussão sobre o sonho"
+      },
+      video: {
+        key: "video",
+        label: "Vídeo / Aula",
+        icon: "▶",
+        locLabel: "Minuto / Aula onde parei",
+        locPlaceholder: "Ex.: Aula 04 · 28:15"
+      },
+      artigo: {
+        key: "artigo",
+        label: "Artigo",
+        icon: "📄",
+        locLabel: "Página / Seção onde parei",
+        locPlaceholder: "Ex.: Pág. 12 · Caso clínico"
+      },
+      web: {
+        key: "web",
+        label: "Página Web",
+        icon: "🌐",
+        locLabel: "Trecho / Tópico onde parei",
+        locPlaceholder: "Ex.: Subtítulo 2 · Notas finais"
+      }
+    };
+
     const THEORETICAL_AXES = [
       "Freud · Fundamentos",
       "Lacan · Clínica",
@@ -1006,9 +1179,72 @@
       requireSupabaseAuth: false,
       books: [],
       routines: [
-        { id: "rt-ibrapsi", name: "Estudo IBRAPSI", targetMin: 30, lastMaterial: "Módulo clínico · Escuta e transferência", description: "", lastLocation: "Aula 04" },
-        { id: "rt-abrafp", name: "Estudo ABRAFP", targetMin: 30, lastMaterial: "Seminário teórico · Formação continuada", description: "", lastLocation: "Unidade 02" },
-        { id: "rt-pco", name: "Estudo PCO", targetMin: 60, lastMaterial: "Psicanálise Clínica · AVA PCO", description: "", lastLocation: "Bloco 03" }
+        {
+          id: "rt-ibrapsi",
+          name: "Estudo IBRAPSI",
+          targetMin: 30,
+          lastMaterial: "Módulo clínico · Escuta e transferência",
+          description: "",
+          lastLocation: "Aula 04",
+          activeMaterialId: "mat-ibrapsi-1",
+          materials: [
+            {
+              id: "mat-ibrapsi-1",
+              type: "video",
+              title: "Módulo clínico · Escuta e transferência",
+              url: "",
+              location: "Aula 04",
+              currentPage: 0,
+              totalPages: 0,
+              note: "",
+              completed: false
+            }
+          ]
+        },
+        {
+          id: "rt-abrafp",
+          name: "Estudo ABRAFP",
+          targetMin: 30,
+          lastMaterial: "Seminário teórico · Formação continuada",
+          description: "",
+          lastLocation: "Unidade 02",
+          activeMaterialId: "mat-abrafp-1",
+          materials: [
+            {
+              id: "mat-abrafp-1",
+              type: "video",
+              title: "Seminário teórico · Formação continuada",
+              url: "",
+              location: "Unidade 02",
+              currentPage: 0,
+              totalPages: 0,
+              note: "",
+              completed: false
+            }
+          ]
+        },
+        {
+          id: "rt-pco",
+          name: "Estudo PCO",
+          targetMin: 60,
+          lastMaterial: "Psicanálise Clínica · AVA PCO",
+          description: "",
+          lastLocation: "Bloco 03",
+          activeMaterialId: "mat-pco-1",
+          materials: [
+            {
+              id: "mat-pco-1",
+              type: "video",
+              title: "Psicanálise Clínica · AVA PCO",
+              url: "",
+              location: "Bloco 03",
+              currentPage: 0,
+              totalPages: 0,
+              note: "",
+              completed: false
+            }
+          ]
+        }
       ],
       adhoc: [],
       notes: [],
@@ -1039,6 +1275,15 @@
     let currentAuthUser = null;
     let lastHiddenAt = null;
 
+    function normalizeRoutinesList(list) {
+      if (!Array.isArray(list)) return [];
+      return list.map((r) => ({
+        ...r,
+        activeMaterialId: r.activeMaterialId || null,
+        materials: Array.isArray(r.materials) ? r.materials : []
+      }));
+    }
+
     function mergePreservingUserData(defaults, incoming) {
       if (!incoming || typeof incoming !== "object") return structuredClone(defaults);
       const base = structuredClone(defaults);
@@ -1055,7 +1300,7 @@
         autoLockMinutes: Number(incoming.autoLockMinutes) || 0,
         requireSupabaseAuth: Boolean(incoming.requireSupabaseAuth),
         books: Array.isArray(incoming.books) ? incoming.books : base.books,
-        routines: Array.isArray(incoming.routines) ? incoming.routines : base.routines,
+        routines: Array.isArray(incoming.routines) ? normalizeRoutinesList(incoming.routines) : base.routines,
         adhoc: Array.isArray(incoming.adhoc) ? incoming.adhoc : base.adhoc,
         notes: Array.isArray(incoming.notes) ? incoming.notes : base.notes,
         sessions: Array.isArray(incoming.sessions) ? incoming.sessions : base.sessions,
@@ -1653,7 +1898,7 @@
     });
 
     // =========================================================================
-    // 6. UTILITÁRIOS, FILA POR DIA, CRONÔMETRO E CONFIRMAÇÃO
+    // 6. UTILITÁRIOS, MATERIAIS DA FORMAÇÃO, FILA POR DIA & CRONÔMETRO
     // =========================================================================
     function esc(str) {
       return String(str ?? "")
@@ -1664,6 +1909,60 @@
         .replace(/'/g, "'");
     }
 
+    function sanitizeUrl(url) {
+      const raw = String(url ?? "").trim();
+      if (!raw) return "";
+      if (/^https?:\/\//i.test(raw)) return raw;
+      if (/^[a-z0-9.-]+\.[a-z]{2,}(\/.*)?$/i.test(raw)) return "https://" + raw;
+      return "";
+    }
+
+    function ensureRoutineMaterialsInitialized(routine) {
+      if (!Array.isArray(routine.materials)) routine.materials = [];
+      if (routine.materials.length === 0 && (routine.lastMaterial || routine.lastLocation)) {
+        const legacyId = "mat-" + routine.id + "-legacy";
+        routine.materials.push({
+          id: legacyId,
+          type: "video",
+          title: routine.lastMaterial || "Material de estudo",
+          url: "",
+          location: routine.lastLocation || "",
+          currentPage: 0,
+          totalPages: 0,
+          note: "",
+          completed: false
+        });
+        routine.activeMaterialId = legacyId;
+      }
+    }
+
+    function getActiveRoutineMaterials(routine) {
+      ensureRoutineMaterialsInitialized(routine);
+      return routine.materials.filter((m) => !m.completed);
+    }
+
+    function getSelectedRoutineMaterial(routine) {
+      const activeList = getActiveRoutineMaterials(routine);
+      if (activeList.length === 0) return null;
+      const found = activeList.find((m) => m.id === routine.activeMaterialId);
+      return found || activeList[0];
+    }
+
+    function syncRoutineLegacySummary(routine) {
+      const mat = getSelectedRoutineMaterial(routine);
+      if (mat) {
+        routine.lastMaterial = mat.title;
+        if (mat.type === "livro" && Number(mat.totalPages) > 0) {
+          routine.lastLocation = `Pág. ${mat.currentPage || 0}/${mat.totalPages}${mat.location ? " · " + mat.location : ""}`;
+        } else {
+          routine.lastLocation = mat.location || "";
+        }
+      } else {
+        routine.lastMaterial = "";
+        routine.lastLocation = "";
+      }
+    }
+
     function getAllAvailableAxes() {
       const set = new Set(THEORETICAL_AXES);
       state.books.forEach((b) => {
@@ -1672,12 +1971,27 @@
       return Array.from(set);
     }
 
+    function hasAssignedDay(book) {
+      return Boolean(
+        book &&
+        book.day !== null &&
+        book.day !== undefined &&
+        book.day !== "" &&
+        Number(book.day) >= 0 &&
+        Number(book.day) <= 6
+      );
+    }
+
     function getBooksForDay(dayKey) {
-      return state.books.filter((b) => !b.completed && Number(b.day) === Number(dayKey));
+      return state.books.filter((b) => !b.completed && hasAssignedDay(b) && Number(b.day) === Number(dayKey));
+    }
+
+    function getUnscheduledBooks() {
+      return state.books.filter((b) => !b.completed && !hasAssignedDay(b));
     }
 
     function getBookDayRank(book) {
-      if (!book || book.completed) return -1;
+      if (!book || book.completed || !hasAssignedDay(book)) return -1;
       const sameDay = getBooksForDay(book.day);
       return sameDay.findIndex((b) => b.id === book.id);
     }
@@ -1834,6 +2148,9 @@
 
       const metaEl = document.getElementById("zen-meta");
       const bmEl = document.getElementById("zen-bookmark");
+      const linkWrapEl = document.getElementById("zen-link-wrap");
+      linkWrapEl.style.display = "none";
+      linkWrapEl.innerHTML = "";
 
       if (book) {
         metaEl.textContent = `${book.author} · Pág. ${book.currentPage} de ${book.totalPages} · Meta: +${book.dailyGoal} págs`;
@@ -1844,12 +2161,36 @@
           bmEl.style.display = "none";
         }
       } else if (routine) {
-        metaEl.textContent = `${routine.lastMaterial || "Formação"} ${routine.lastLocation ? `(${routine.lastLocation})` : ""} · Meta: ${routine.targetMin} min`;
-        if (routine.description) {
-          bmEl.style.display = "block";
-          bmEl.textContent = routine.description;
+        const activeMat = getSelectedRoutineMaterial(routine);
+        if (activeMat) {
+          const typeInfo = MATERIAL_TYPES[activeMat.type] || MATERIAL_TYPES.video;
+          const pageInfo = activeMat.type === "livro" && Number(activeMat.totalPages) > 0
+            ? ` · Pág. ${activeMat.currentPage || 0}/${activeMat.totalPages}`
+            : "";
+          const locInfo = activeMat.location ? ` · Onde parei: ${activeMat.location}` : "";
+          metaEl.textContent = `${typeInfo.icon} ${typeInfo.label}: ${activeMat.title}${pageInfo}${locInfo} · Meta: ${routine.targetMin} min`;
+
+          const safeUrl = sanitizeUrl(activeMat.url);
+          if (safeUrl) {
+            linkWrapEl.style.display = "block";
+            linkWrapEl.innerHTML = `<a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer" class="ext-link-btn primary xs">Abrir ${esc(typeInfo.label)} ↗</a>`;
+          }
+
+          const noteText = activeMat.note || routine.description;
+          if (noteText) {
+            bmEl.style.display = "block";
+            bmEl.textContent = noteText;
+          } else {
+            bmEl.style.display = "none";
+          }
         } else {
-          bmEl.style.display = "none";
+          metaEl.textContent = `Meta diária: ${routine.targetMin} min`;
+          if (routine.description) {
+            bmEl.style.display = "block";
+            bmEl.textContent = routine.description;
+          } else {
+            bmEl.style.display = "none";
+          }
         }
       } else {
         metaEl.textContent = "";
@@ -1982,11 +2323,11 @@
     function renderHoje() {
       const todayIdx = new Date().getDay();
       const dayObj = DAYS.find((d) => d.key === selectedDay) || DAYS[0];
-      const activeBooks = state.books.filter((b) => !b.completed);
+      const scheduledActiveBooks = state.books.filter((b) => !b.completed && hasAssignedDay(b));
+      const unscheduledCount = getUnscheduledBooks().length;
 
-      // Na visão "Dia", o índice 0 é o livro titular do dia e os demais estão na fila de espera
       const dayBooks = viewMode === "semana"
-        ? activeBooks
+        ? scheduledActiveBooks
         : getBooksForDay(selectedDay);
 
       const spotlightBook = dayBooks[0];
@@ -2057,7 +2398,7 @@
         spotlightHtml = `
           <section class="card">
             <div class="card-label">${dayObj.name}</div>
-            <p class="book-author">Nenhuma obra vinculada a este dia. Adicione um livro ou alterne para a visão Semanal.</p>
+            <p class="book-author">Nenhuma obra vinculada a este dia. Adicione um livro${unscheduledCount > 0 ? ` ou agende um dos ${unscheduledCount} livro(s) da sua Lista Futura no Acervo` : ""}.</p>
           </section>
         `;
       }
@@ -2105,21 +2446,75 @@
         const studiedToday = getRoutineMinutesToday(r.id);
         const pctToday = Math.min(100, Math.round((studiedToday / Math.max(1, r.targetMin)) * 100));
         const isDone = studiedToday >= r.targetMin;
+
+        const activeMaterials = getActiveRoutineMaterials(r);
+        const activeMat = getSelectedRoutineMaterial(r);
+
+        let materialBoxHtml = "";
+        if (activeMat) {
+          const typeInfo = MATERIAL_TYPES[activeMat.type] || MATERIAL_TYPES.video;
+          const safeUrl = sanitizeUrl(activeMat.url);
+          const hasBookPages = activeMat.type === "livro" && Number(activeMat.totalPages) > 0;
+          const bookPct = hasBookPages
+            ? Math.min(100, Math.round(((Number(activeMat.currentPage) || 0) / Number(activeMat.totalPages)) * 100))
+            : 0;
+
+          const switcherHtml = activeMaterials.length > 1 ? `
+            <div class="routine-mat-switcher" title="Alternar material ativo desta formação">
+              ${activeMaterials.map((m) => {
+                const ti = MATERIAL_TYPES[m.type] || MATERIAL_TYPES.video;
+                const isAct = m.id === activeMat.id;
+                return `<button type="button" class="mat-pill ${isAct ? "active" : ""}" onclick="selectRoutineMaterial('${r.id}', '${m.id}')">${ti.icon} ${esc(m.title)}</button>`;
+              }).join("")}
+            </div>
+          ` : "";
+
+          materialBoxHtml = `
+            <div class="routine-material-box">
+              <div class="row-between">
+                <span class="badge gold">${typeInfo.icon} ${typeInfo.label}</span>
+                <div style="display:flex;align-items:center;gap:4px;">
+                  ${safeUrl ? `<a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer" class="ext-link-btn primary xs" title="Abrir link do material">Abrir ↗</a>` : ""}
+                  <button type="button" class="xs ghost" title="Editar este material" onclick="openRoutineMaterialModal('${r.id}', '${activeMat.id}')">✎</button>
+                  <button type="button" class="xs ghost" title="Concluir este material" onclick="completeRoutineMaterial('${r.id}', '${activeMat.id}')">✓</button>
+                </div>
+              </div>
+              <div class="routine-mat-title">${esc(activeMat.title)}</div>
+              ${hasBookPages ? `
+                <div class="routine-mat-loc">Pág. ${activeMat.currentPage || 0} de ${activeMat.totalPages} (${bookPct}%)${activeMat.location ? ` · ${esc(activeMat.location)}` : ""}</div>
+                <div class="progress-bar" style="margin:6px 0 2px;height:5px;"><div class="progress-fill" style="width:${bookPct}%"></div></div>
+              ` : (activeMat.location ? `<div class="routine-mat-loc">Onde parei: <strong style="color:var(--text);">${esc(activeMat.location)}</strong></div>` : "")}
+              ${activeMat.note ? `<div class="routine-desc" style="margin-top:4px;">${esc(activeMat.note)}</div>` : ""}
+              ${switcherHtml}
+            </div>
+          `;
+        } else {
+          materialBoxHtml = `
+            <div class="routine-material-box" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:12px;color:var(--text-muted);">Nenhum material vinculado no momento.</span>
+              <button type="button" class="xs gold" onclick="openRoutineMaterialModal('${r.id}')">+ Adicionar Livro, Vídeo, Artigo ou Página</button>
+            </div>
+          `;
+        }
+
         return `
           <div class="card routine-card ${isDone ? "done-today" : ""}">
             <div class="row-between">
               <div style="flex:1;min-width:0;">
                 <div class="card-label">Formação · Hoje: ${studiedToday}/${r.targetMin} min ${isDone ? "✓" : ""}</div>
-                <div class="book-title" style="font-size:15px;">${esc(r.name)}</div>
-                <div class="book-author">${esc(r.lastMaterial || "Material de estudo")} ${r.lastLocation ? `(${esc(r.lastLocation)})` : ""}</div>
+                <div class="book-title" style="font-size:15.5px;">${esc(r.name)}</div>
                 ${r.description ? `<div class="routine-desc">${esc(r.description)}</div>` : ""}
               </div>
               <div style="display:flex;align-items:center;gap:5px;">
                 <div class="timer-display ${isRunning ? "running" : ""}" id="timer-${r.id}">${formatTime(elapsed)}</div>
-                <button class="xs ghost" title="Editar rotina" onclick="openRoutineForm('${r.id}')">✎</button>
+                <button class="xs gold" title="Adicionar livro, vídeo, artigo ou página nesta formação" onclick="openRoutineMaterialModal('${r.id}')">+ Material</button>
+                <button class="xs ghost" title="Editar frente de formação" onclick="openRoutineForm('${r.id}')">✎</button>
               </div>
             </div>
-            <div class="progress-bar"><div class="progress-fill ${isDone ? "green" : "blue"}" style="width:${pctToday}%"></div></div>
+
+            ${materialBoxHtml}
+
+            <div class="progress-bar" style="margin-top:10px;"><div class="progress-fill ${isDone ? "green" : "blue"}" style="width:${pctToday}%"></div></div>
             <div class="btn-row">
               <button class="primary sm" onclick="toggleTimer('${r.id}')">${isRunning ? "Pausar" : "Cronometrar"}</button>
               ${elapsed > 0 ? `<button class="xs ghost" title="Zerar cronômetro" onclick="resetTimer('${r.id}')">↺</button>` : ""}
@@ -2190,10 +2585,16 @@
 
     function renderAcervo() {
       const activeBooks = state.books.filter((b) => !b.completed);
+      const unscheduledCount = getUnscheduledBooks().length;
       const allAxes = getAllAvailableAxes();
 
       const filteredBooks = activeBooks.filter((b) => {
-        const matchDay = acervoFilterDay === "all" || Number(b.day) === Number(acervoFilterDay);
+        let matchDay = true;
+        if (acervoFilterDay === "unscheduled") {
+          matchDay = !hasAssignedDay(b);
+        } else if (acervoFilterDay !== "all") {
+          matchDay = hasAssignedDay(b) && Number(b.day) === Number(acervoFilterDay);
+        }
         const matchAxis = acervoFilterAxis === "all" || (b.axis || "Psicanálise") === acervoFilterAxis;
         return matchDay && matchAxis;
       });
@@ -2201,6 +2602,7 @@
       const filterBar = `
         <div class="filter-chips">
           <button class="xs ${acervoFilterDay === "all" ? "gold" : ""}" onclick="acervoFilterDay='all';render()">Todos (${activeBooks.length})</button>
+          <button class="xs ${acervoFilterDay === "unscheduled" ? "wishlist" : ""}" onclick="acervoFilterDay='unscheduled';render()">Sem dia (${unscheduledCount})</button>
           ${DAYS.map((d) => {
             const c = getBooksForDay(d.key).length;
             return `<button class="xs ${String(acervoFilterDay) === String(d.key) ? "gold" : ""}" onclick="acervoFilterDay=${d.key};render()">${d.short} (${c})</button>`;
@@ -2223,24 +2625,37 @@
       return `
         <div class="row-between" style="margin-bottom:10px;">
           <div>
-            <div class="card-label">Biblioteca Ativa & Fila de Espera</div>
-            <h2 style="font-family:var(--font-serif);font-size:18px;">Obras Programadas (${filteredBooks.length}${filteredBooks.length !== activeBooks.length ? ` de ${activeBooks.length}` : ""})</h2>
+            <div class="card-label">Biblioteca Ativa, Espera & Lista Futura</div>
+            <h2 style="font-family:var(--font-serif);font-size:18px;">Obras no Acervo (${filteredBooks.length}${filteredBooks.length !== activeBooks.length ? ` de ${activeBooks.length}` : ""})</h2>
           </div>
-          <button class="solid sm" onclick="openBookForm()">+ Novo Livro</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="wishlist sm" onclick="openBookForm(null, false, true)">+ Lista Futura</button>
+            <button class="solid sm" onclick="openBookForm()">+ Novo Livro</button>
+          </div>
         </div>
         ${filterBar}
         ${filteredBooks.map((b) => {
           const pct = Math.min(100, Math.round((b.currentPage / Math.max(1, b.totalPages)) * 100));
-          const dName = DAYS.find((d) => d.key === Number(b.day))?.name || "";
           const pubText = b.publisher ? ` · ${esc(b.publisher)}` : "";
           const axisLabel = b.axis || "Psicanálise";
+          const scheduled = hasAssignedDay(b);
+          const dName = scheduled ? (DAYS.find((d) => d.key === Number(b.day))?.name || "") : "";
           const rank = getBookDayRank(b);
-          const statusBadge = rank === 0
-            ? `<span class="badge">${dName} · Titular</span>`
-            : `<span class="badge queue">${dName} · Na espera (#${rank})</span>`;
+
+          let statusBadge = "";
+          let cardClass = "card";
+          if (!scheduled) {
+            statusBadge = `<span class="badge wishlist">Sem dia fixo · Lista Futura</span>`;
+            cardClass = "card wishlist-card";
+          } else if (rank === 0) {
+            statusBadge = `<span class="badge">${dName} · Titular</span>`;
+          } else {
+            statusBadge = `<span class="badge queue">${dName} · Na espera (#${rank})</span>`;
+            cardClass = "card queue-card";
+          }
 
           return `
-            <div class="card ${rank > 0 ? "queue-card" : ""}">
+            <div class="${cardClass}">
               <div class="row-between">
                 ${statusBadge}
                 <span class="badge gold clickable" title="Filtrar por este eixo teórico" data-axis="${esc(axisLabel)}" onclick="toggleAxisFilter(this.dataset.axis)">${esc(axisLabel)}</span>
@@ -2250,7 +2665,11 @@
               ${b.lastNote ? `<div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;font-style:italic;">“${esc(b.lastNote)}”</div>` : ""}
               <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
               <div class="btn-row">
-                ${rank > 0 ? `<button class="sm gold" onclick="promoteBookInDay('${b.id}')">↑ Priorizar</button>` : `<button class="sm gold" onclick="openLogBookModal('${b.id}')">+ Páginas</button>`}
+                ${!scheduled
+                  ? `<button class="sm wishlist" onclick="openAssignDayModal('${b.id}')">Agendar dia</button>`
+                  : (rank > 0
+                    ? `<button class="sm gold" onclick="promoteBookInDay('${b.id}')">↑ Priorizar</button>`
+                    : `<button class="sm gold" onclick="openLogBookModal('${b.id}')">+ Páginas</button>`)}
                 <button class="sm" onclick="openBookForm('${b.id}')">Editar</button>
                 <button class="sm success" onclick="completeBook('${b.id}')">Concluir</button>
                 <button class="sm danger" onclick="deleteBook('${b.id}')">Excluir</button>
@@ -2504,8 +2923,412 @@
     }
 
     // =========================================================================
-    // 8. AÇÕES CRUD, FILA DE ESPERA E MODAIS
+    // 8. AÇÕES DE MATERIAIS DA FORMAÇÃO CONTINUADA
     // =========================================================================
+    function selectRoutineMaterial(routineId, materialId) {
+      const r = state.routines.find((x) => x.id === routineId);
+      if (!r) return;
+      ensureRoutineMaterialsInitialized(r);
+      r.activeMaterialId = materialId;
+      syncRoutineLegacySummary(r);
+      saveState();
+      render();
+    }
+
+    let selectedModalMatType = "video";
+
+    function onRoutineMatTypeChange(typeKey) {
+      selectedModalMatType = MATERIAL_TYPES[typeKey] ? typeKey : "video";
+      const info = MATERIAL_TYPES[selectedModalMatType];
+      document.querySelectorAll(".type-option-btn").forEach((btn) => {
+        btn.classList.toggle("selected", btn.dataset.type === selectedModalMatType);
+      });
+      const bookFields = document.getElementById("rtm-book-pages-wrap");
+      if (bookFields) {
+        bookFields.style.display = selectedModalMatType === "livro" ? "grid" : "none";
+      }
+      const locLabel = document.getElementById("rtm-loc-label");
+      const locInput = document.getElementById("rtm-loc");
+      if (locLabel) locLabel.textContent = info.locLabel;
+      if (locInput) locInput.placeholder = info.locPlaceholder;
+    }
+
+    function openRoutineMaterialModal(routineId, materialId = null) {
+      const r = state.routines.find((x) => x.id === routineId);
+      if (!r) return;
+      ensureRoutineMaterialsInitialized(r);
+      const m = materialId ? r.materials.find((x) => x.id === materialId) : null;
+      selectedModalMatType = m && MATERIAL_TYPES[m.type] ? m.type : "video";
+      const info = MATERIAL_TYPES[selectedModalMatType];
+
+      document.getElementById("modal-main-body").innerHTML = `
+        <div class="card-label" style="color:var(--gold);">${esc(r.name)} · ${m ? "Editar Material" : "Novo Material de Estudo"}</div>
+        <div class="field" style="margin-top:8px;">
+          <label>Formato do Material</label>
+          <div class="type-selector-grid">
+            ${Object.values(MATERIAL_TYPES).map((t) => `
+              <button type="button" class="type-option-btn ${t.key === selectedModalMatType ? "selected" : ""}" data-type="${t.key}" onclick="onRoutineMatTypeChange('${t.key}')">
+                <span style="font-size:15px;">${t.icon}</span>
+                <span>${t.label}</span>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+        <div class="field">
+          <label>Título (Livro, Aula, Artigo ou Página)</label>
+          <input id="rtm-title" placeholder="Ex.: O Seminário 11, Aula 05, Artigo PePSIC..." value="${m ? esc(m.title) : ""}" />
+        </div>
+        <div class="field">
+          <label>Link / URL (opcional — vídeo, artigo ou página web)</label>
+          <input id="rtm-url" type="url" placeholder="https://..." value="${m ? esc(m.url || "") : ""}" />
+        </div>
+        <div id="rtm-book-pages-wrap" style="display:${selectedModalMatType === "livro" ? "grid" : "none"};grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="field">
+            <label>Página Atual</label>
+            <input id="rtm-curr-page" type="number" min="0" value="${m ? (Number(m.currentPage) || 0) : 0}" />
+          </div>
+          <div class="field">
+            <label>Total de Páginas (opcional)</label>
+            <input id="rtm-total-pages" type="number" min="0" placeholder="Ex.: 220" value="${m && Number(m.totalPages) > 0 ? m.totalPages : ""}" />
+          </div>
+        </div>
+        <div class="field">
+          <label id="rtm-loc-label">${info.locLabel}</label>
+          <input id="rtm-loc" placeholder="${info.locPlaceholder}" value="${m ? esc(m.location || "") : ""}" />
+        </div>
+        <div class="field">
+          <label>Foco ou observação (opcional)</label>
+          <textarea id="rtm-note" style="min-height:60px;" placeholder="Conceito principal, ementa ou trecho de interesse...">${m ? esc(m.note || "") : ""}</textarea>
+        </div>
+        <div class="btn-row" style="justify-content:space-between;">
+          ${m ? `<button type="button" class="danger sm" onclick="deleteRoutineMaterial('${r.id}', '${m.id}')">Excluir</button>` : `<span></span>`}
+          <div style="display:flex;gap:7px;">
+            <button type="button" onclick="closeModal('modal-main')">Cancelar</button>
+            <button type="button" class="solid" onclick="saveRoutineMaterial('${r.id}', '${m ? m.id : ""}')">Salvar Material</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("modal-main").classList.add("open");
+      setTimeout(() => document.getElementById("rtm-title")?.focus(), 50);
+    }
+
+    function saveRoutineMaterial(routineId, materialId = "") {
+      const r = state.routines.find((x) => x.id === routineId);
+      if (!r) return;
+      ensureRoutineMaterialsInitialized(r);
+
+      const title = document.getElementById("rtm-title").value.trim();
+      if (!title) return showToast("Informe o título do material.");
+
+      const isBook = selectedModalMatType === "livro";
+      const totalPages = isBook ? Math.max(0, Number(document.getElementById("rtm-total-pages")?.value || 0)) : 0;
+      const rawCurr = isBook ? Math.max(0, Number(document.getElementById("rtm-curr-page")?.value || 0)) : 0;
+      const currentPage = totalPages > 0 ? Math.min(totalPages, rawCurr) : rawCurr;
+
+      const matPayload = {
+        type: selectedModalMatType,
+        title,
+        url: document.getElementById("rtm-url").value.trim(),
+        location: document.getElementById("rtm-loc").value.trim(),
+        currentPage,
+        totalPages,
+        note: document.getElementById("rtm-note").value.trim(),
+        completed: false
+      };
+
+      if (materialId) {
+        const idx = r.materials.findIndex((x) => x.id === materialId);
+        if (idx >= 0) {
+          r.materials[idx] = { ...r.materials[idx], ...matPayload };
+          r.activeMaterialId = materialId;
+        }
+      } else {
+        const newId = "mat-" + Date.now();
+        r.materials.unshift({ id: newId, ...matPayload });
+        r.activeMaterialId = newId;
+      }
+
+      syncRoutineLegacySummary(r);
+      saveState();
+      closeModal("modal-main");
+      render();
+      showToast("Material salvo na formação!");
+    }
+
+    async function completeRoutineMaterial(routineId, materialId) {
+      const r = state.routines.find((x) => x.id === routineId);
+      if (!r) return;
+      ensureRoutineMaterialsInitialized(r);
+      const m = r.materials.find((x) => x.id === materialId);
+      if (!m) return;
+
+      const ok = await askConfirm(
+        "Concluir material?",
+        `Marcar "${m.title}" como concluído dentro de ${r.name}?`
+      );
+      if (!ok) return;
+
+      m.completed = true;
+      const nextActive = getActiveRoutineMaterials(r)[0];
+      r.activeMaterialId = nextActive ? nextActive.id : null;
+      syncRoutineLegacySummary(r);
+      saveState();
+      render();
+      showToast(nextActive ? `Concluído! Próximo ativo: "${nextActive.title}".` : "Material concluído!");
+    }
+
+    async function deleteRoutineMaterial(routineId, materialId) {
+      const r = state.routines.find((x) => x.id === routineId);
+      if (!r) return;
+      const ok = await askConfirm("Excluir material?", "Remover este item desta frente de formação?", true);
+      if (!ok) return;
+      r.materials = (r.materials || []).filter((x) => x.id !== materialId);
+      const nextActive = getActiveRoutineMaterials(r)[0];
+      r.activeMaterialId = nextActive ? nextActive.id : null;
+      syncRoutineLegacySummary(r);
+      saveState();
+      closeModal("modal-main");
+      render();
+      showToast("Material removido.");
+    }
+
+    function openLogRoutineModal(routineId, presetNote = "") {
+      const r = state.routines.find((x) => x.id === routineId);
+      if (!r) return;
+      const activeMat = getSelectedRoutineMaterial(r);
+      const matType = activeMat && MATERIAL_TYPES[activeMat.type] ? activeMat.type : "video";
+      const typeInfo = MATERIAL_TYPES[matType];
+      const hasBookPages = activeMat && matType === "livro" && Number(activeMat.totalPages) > 0;
+
+      const elapsedSec = getElapsedSeconds(routineId);
+      const elapsedMin = elapsedSec > 0 ? Math.max(1, Math.round(elapsedSec / 60)) : r.targetMin;
+
+      document.getElementById("modal-main-body").innerHTML = `
+        <div class="card-label" style="color:var(--gold);">Registrar Formação</div>
+        <h3 class="book-title" style="margin-bottom:4px;">${esc(r.name)}</h3>
+        ${activeMat ? `<div style="margin-bottom:10px;"><span class="badge gold">${typeInfo.icon} ${typeInfo.label}</span></div>` : `<div style="margin-bottom:8px;"></div>`}
+        <div class="field">
+          <label>Tempo estudado (minutos)</label>
+          <input id="rt-min" type="number" min="1" value="${elapsedMin}" />
+        </div>
+        <div class="field">
+          <label>Material estudado (${typeInfo.label})</label>
+          <input id="rt-mat" value="${esc(activeMat ? activeMat.title : (r.lastMaterial || ""))}" />
+        </div>
+        ${hasBookPages ? `
+          <div class="field">
+            <label>Página atual (Total: ${activeMat.totalPages} págs)</label>
+            <input id="rt-book-page" type="number" min="0" max="${activeMat.totalPages}" value="${activeMat.currentPage || 0}" />
+          </div>
+        ` : ""}
+        <div class="field">
+          <label>${typeInfo.locLabel}</label>
+          <input id="rt-loc" placeholder="${typeInfo.locPlaceholder}" value="${esc(activeMat ? (activeMat.location || "") : (r.lastLocation || ""))}" />
+        </div>
+        <div class="field">
+          <label>Anotação clínica / teórica</label>
+          <textarea id="rt-note" placeholder="Insights, conceitos ou citações deste estudo...">${esc(presetNote)}</textarea>
+        </div>
+        ${activeMat ? `
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-muted);margin-bottom:10px;cursor:pointer;">
+            <input id="rt-finish-mat" type="checkbox" style="width:auto;" />
+            <span>Concluir "${esc(activeMat.title)}" ao salvar</span>
+          </label>
+        ` : ""}
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button onclick="closeModal('modal-main')">Cancelar</button>
+          <button class="solid" onclick="submitLogRoutine('${r.id}')">Concluir Estudo</button>
+        </div>
+      `;
+      document.getElementById("modal-main").classList.add("open");
+    }
+
+    function submitLogRoutine(routineId) {
+      const r = state.routines.find((x) => x.id === routineId);
+      if (!r) return;
+      ensureRoutineMaterialsInitialized(r);
+
+      const mins = Math.max(1, Number(document.getElementById("rt-min").value || r.targetMin));
+      const matTitle = document.getElementById("rt-mat").value.trim();
+      const locVal = document.getElementById("rt-loc").value.trim();
+      const note = document.getElementById("rt-note").value.trim();
+      const finishMat = Boolean(document.getElementById("rt-finish-mat")?.checked);
+
+      const activeMat = getSelectedRoutineMaterial(r);
+      let detailLocation = locVal;
+
+      if (activeMat) {
+        if (matTitle) activeMat.title = matTitle;
+        activeMat.location = locVal;
+        const pageInput = document.getElementById("rt-book-page");
+        if (pageInput && activeMat.type === "livro" && Number(activeMat.totalPages) > 0) {
+          activeMat.currentPage = Math.max(0, Math.min(Number(activeMat.totalPages), Number(pageInput.value || 0)));
+          detailLocation = `Pág. ${activeMat.currentPage}/${activeMat.totalPages}${locVal ? " · " + locVal : ""}`;
+        }
+        if (finishMat) {
+          activeMat.completed = true;
+          const nextMat = getActiveRoutineMaterials(r)[0];
+          r.activeMaterialId = nextMat ? nextMat.id : null;
+        }
+        syncRoutineLegacySummary(r);
+      } else {
+        r.lastMaterial = matTitle;
+        r.lastLocation = locVal;
+      }
+
+      clearTimer(routineId);
+
+      const typePrefix = activeMat && MATERIAL_TYPES[activeMat.type]
+        ? `${MATERIAL_TYPES[activeMat.type].label}: `
+        : "";
+
+      state.sessions.push({
+        id: "ses-" + Date.now(),
+        routineId: r.id,
+        minutes: mins,
+        title: r.name,
+        detail: `${mins} min · ${detailLocation || "Concluído"}`,
+        note: note || (matTitle ? typePrefix + matTitle : ""),
+        localDate: getLocalDateKey(),
+        date: new Date().toISOString()
+      });
+
+      if (note) {
+        state.notes.unshift({
+          id: "nt-" + Date.now(),
+          title: r.name + (matTitle ? " · " + matTitle : ""),
+          page: detailLocation,
+          content: note,
+          date: new Date().toLocaleDateString("pt-BR")
+        });
+      }
+
+      saveState();
+      closeModal("modal-main");
+      render();
+      showToast("Sessão de estudo registrada!");
+    }
+
+    function openRoutineForm(routineId = null) {
+      const r = routineId ? state.routines.find((x) => x.id === routineId) : null;
+      document.getElementById("modal-main-body").innerHTML = `
+        <div class="card-label" style="color:var(--gold);">${r ? "Editar Frente de Formação" : "Nova Frente de Formação"}</div>
+        <div class="field"><label>Nome (ex.: Estudo IBRAPSI)</label><input id="rtf-name" value="${r ? esc(r.name) : ""}" /></div>
+        <div class="field"><label>Meta diária (minutos)</label><input id="rtf-target" type="number" min="5" value="${r ? r.targetMin : 30}" /></div>
+        <div class="field"><label>Descrição da Formação (opcional)</label><textarea id="rtf-desc" style="min-height:64px;" placeholder="Ementa, foco clínico ou observações gerais sobre esta formação...">${r ? esc(r.description || "") : ""}</textarea></div>
+        <div class="btn-row" style="justify-content:space-between;">
+          ${r ? `<button class="danger sm" onclick="deleteRoutine('${r.id}')">Excluir</button>` : `<span></span>`}
+          <div style="display:flex;gap:7px;">
+            <button onclick="closeModal('modal-main')">Cancelar</button>
+            <button class="solid" onclick="saveRoutine('${r ? r.id : ""}')">Salvar</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("modal-main").classList.add("open");
+    }
+
+    function saveRoutine(routineId) {
+      const name = document.getElementById("rtf-name").value.trim();
+      if (!name) return showToast("Informe o nome da frente de estudo.");
+      const payload = {
+        name,
+        targetMin: Math.max(5, Number(document.getElementById("rtf-target").value || 30)),
+        description: document.getElementById("rtf-desc").value.trim()
+      };
+      if (routineId) {
+        const idx = state.routines.findIndex((x) => x.id === routineId);
+        if (idx >= 0) state.routines[idx] = { ...state.routines[idx], ...payload };
+      } else {
+        state.routines.push({
+          id: "rt-" + Date.now(),
+          lastMaterial: "",
+          lastLocation: "",
+          activeMaterialId: null,
+          materials: [],
+          ...payload
+        });
+      }
+      saveState();
+      closeModal("modal-main");
+      render();
+      showToast("Formação salva!");
+    }
+
+    async function deleteRoutine(routineId) {
+      const ok = await askConfirm("Excluir frente de estudo?", "Remover esta rotina diária?", true);
+      if (!ok) return;
+      state.routines = state.routines.filter((x) => x.id !== routineId);
+      clearTimer(routineId);
+      saveState();
+      closeModal("modal-main");
+      render();
+      showToast("Rotina removida.");
+    }
+
+    // =========================================================================
+    // 9. AÇÕES CRUD DE LIVROS, FILA DE ESPERA, LISTA FUTURA E FICHAS
+    // =========================================================================
+    function openAssignDayModal(bookId) {
+      const b = state.books.find((x) => x.id === bookId);
+      if (!b) return;
+      document.getElementById("modal-main-body").innerHTML = `
+        <div class="card-label" style="color:var(--wishlist);">Encaixar na Semana</div>
+        <h3 class="book-title" style="margin-bottom:4px;">${esc(b.title)}</h3>
+        <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">
+          Escolha o dia da semana para iniciar ou colocar esta obra na fila de espera:
+        </p>
+        <div class="field" style="margin-bottom:10px;">
+          <label>Se o dia escolhido já tiver um livro ativo:</label>
+          <select id="assign-pos-mode">
+            <option value="queue">Colocar na fila de espera (após o titular)</option>
+            <option value="primary">Assumir como titular do dia</option>
+          </select>
+        </div>
+        <div class="day-assign-list">
+          ${DAYS.map((d) => {
+            const existing = getBooksForDay(d.key);
+            const statusText = existing.length === 0
+              ? `<span class="badge green">Livre · Titular</span>`
+              : `<span class="badge queue">Titular: ${esc(existing[0].title.slice(0, 22))}${existing[0].title.length > 22 ? "…" : ""}${existing.length > 1 ? ` (+${existing.length - 1})` : ""}</span>`;
+            return `
+              <button type="button" class="day-assign-item" onclick="submitAssignDay('${b.id}', ${d.key})">
+                <strong style="font-size:13px;color:var(--text);">${d.name}</strong>
+                ${statusText}
+              </button>
+            `;
+          }).join("")}
+        </div>
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button onclick="closeModal('modal-main')">Cancelar</button>
+        </div>
+      `;
+      document.getElementById("modal-main").classList.add("open");
+    }
+
+    function submitAssignDay(bookId, dayKey) {
+      const idx = state.books.findIndex((x) => x.id === bookId);
+      if (idx < 0) return;
+      const posMode = document.getElementById("assign-pos-mode")?.value || "queue";
+      const book = state.books[idx];
+      book.day = Number(dayKey);
+
+      state.books.splice(idx, 1);
+      if (posMode === "primary") {
+        const firstSameDayIdx = state.books.findIndex((b) => !b.completed && hasAssignedDay(b) && Number(b.day) === Number(dayKey));
+        if (firstSameDayIdx >= 0) state.books.splice(firstSameDayIdx, 0, book);
+        else state.books.unshift(book);
+      } else {
+        state.books.push(book);
+      }
+
+      saveState();
+      closeModal("modal-main");
+      render();
+      const dayName = DAYS.find((d) => d.key === Number(dayKey))?.name || "dia";
+      const rank = getBookDayRank(book);
+      showToast(rank === 0 ? `"${book.title}" definido como titular de ${dayName}!` : `"${book.title}" entrou na fila de ${dayName} (#${rank})!`);
+    }
+
     async function promoteBookInDay(bookId) {
       const targetIdx = state.books.findIndex((b) => b.id === bookId);
       if (targetIdx < 0) return;
@@ -2519,7 +3342,7 @@
 
       state.books.splice(targetIdx, 1);
       const firstSameDayIdx = state.books.findIndex(
-        (b) => !b.completed && Number(b.day) === Number(targetBook.day)
+        (b) => !b.completed && hasAssignedDay(b) && Number(b.day) === Number(targetBook.day)
       );
       if (firstSameDayIdx >= 0) {
         state.books.splice(firstSameDayIdx, 0, targetBook);
@@ -2542,8 +3365,10 @@
       let promotedMsg = "";
       if (b.currentPage >= b.totalPages) {
         b.completed = true;
-        const nextInQueue = getBooksForDay(b.day)[0];
-        if (nextInQueue) promotedMsg = ` Próximo da fila assumiu o dia: "${nextInQueue.title}".`;
+        if (hasAssignedDay(b)) {
+          const nextInQueue = getBooksForDay(b.day)[0];
+          if (nextInQueue) promotedMsg = ` Próximo da fila assumiu o dia: "${nextInQueue.title}".`;
+        }
       }
       state.sessions.push({
         id: "ses-" + Date.now(),
@@ -2594,8 +3419,10 @@
       let promotedMsg = "";
       if (b.currentPage >= b.totalPages) {
         b.completed = true;
-        const nextInQueue = getBooksForDay(b.day)[0];
-        if (nextInQueue) promotedMsg = ` "${nextInQueue.title}" saiu da espera e assumiu o dia!`;
+        if (hasAssignedDay(b)) {
+          const nextInQueue = getBooksForDay(b.day)[0];
+          if (nextInQueue) promotedMsg = ` "${nextInQueue.title}" saiu da espera e assumiu o dia!`;
+        }
       }
 
       const elapsed = getElapsedSeconds(bookId);
@@ -2654,126 +3481,6 @@
       showToast("Lançamento estornado.");
     }
 
-    function openLogRoutineModal(routineId, presetNote = "") {
-      const r = state.routines.find((x) => x.id === routineId);
-      if (!r) return;
-      const elapsedSec = getElapsedSeconds(routineId);
-      const elapsedMin = elapsedSec > 0 ? Math.max(1, Math.round(elapsedSec / 60)) : r.targetMin;
-      document.getElementById("modal-main-body").innerHTML = `
-        <div class="card-label" style="color:var(--gold);">Registrar Formação</div>
-        <h3 class="book-title" style="margin-bottom:4px;">${esc(r.name)}</h3>
-        ${r.description ? `<p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">${esc(r.description)}</p>` : `<div style="margin-bottom:8px;"></div>`}
-        <div class="field">
-          <label>Tempo estudado (minutos)</label>
-          <input id="rt-min" type="number" min="1" value="${elapsedMin}" />
-        </div>
-        <div class="field">
-          <label>Material / Aula estudada</label>
-          <input id="rt-mat" value="${esc(r.lastMaterial || "")}" />
-        </div>
-        <div class="field">
-          <label>Ponto onde parou (aula, minuto ou página)</label>
-          <input id="rt-loc" value="${esc(r.lastLocation || "")}" />
-        </div>
-        <div class="field">
-          <label>Anotação clínica / teórica</label>
-          <textarea id="rt-note">${esc(presetNote)}</textarea>
-        </div>
-        <div class="btn-row" style="justify-content:flex-end;">
-          <button onclick="closeModal('modal-main')">Cancelar</button>
-          <button class="solid" onclick="submitLogRoutine('${r.id}')">Concluir Estudo</button>
-        </div>
-      `;
-      document.getElementById("modal-main").classList.add("open");
-    }
-
-    function submitLogRoutine(routineId) {
-      const r = state.routines.find((x) => x.id === routineId);
-      if (!r) return;
-      const mins = Math.max(1, Number(document.getElementById("rt-min").value || r.targetMin));
-      r.lastMaterial = document.getElementById("rt-mat").value.trim();
-      r.lastLocation = document.getElementById("rt-loc").value.trim();
-      const note = document.getElementById("rt-note").value.trim();
-      clearTimer(routineId);
-
-      state.sessions.push({
-        id: "ses-" + Date.now(),
-        routineId: r.id,
-        minutes: mins,
-        title: r.name,
-        detail: `${mins} min · ${r.lastLocation || "Concluído"}`,
-        note: note || r.lastMaterial,
-        localDate: getLocalDateKey(),
-        date: new Date().toISOString()
-      });
-      if (note) {
-        state.notes.unshift({
-          id: "nt-" + Date.now(),
-          title: r.name + (r.lastMaterial ? " · " + r.lastMaterial : ""),
-          page: r.lastLocation,
-          content: note,
-          date: new Date().toLocaleDateString("pt-BR")
-        });
-      }
-      saveState();
-      closeModal("modal-main");
-      render();
-      showToast("Sessão de estudo registrada!");
-    }
-
-    function openRoutineForm(routineId = null) {
-      const r = routineId ? state.routines.find((x) => x.id === routineId) : null;
-      document.getElementById("modal-main-body").innerHTML = `
-        <div class="card-label" style="color:var(--gold);">${r ? "Editar Frente de Formação" : "Nova Frente de Formação"}</div>
-        <div class="field"><label>Nome (ex.: Estudo IBRAPSI)</label><input id="rtf-name" value="${r ? esc(r.name) : ""}" /></div>
-        <div class="field"><label>Meta diária (minutos)</label><input id="rtf-target" type="number" min="5" value="${r ? r.targetMin : 30}" /></div>
-        <div class="field"><label>Material atual</label><input id="rtf-mat" value="${r ? esc(r.lastMaterial || "") : ""}" /></div>
-        <div class="field"><label>Descrição (opcional)</label><textarea id="rtf-desc" style="min-height:64px;" placeholder="Ementa, foco clínico ou observações sobre esta frente...">${r ? esc(r.description || "") : ""}</textarea></div>
-        <div class="field"><label>Ponto atual (Aula / Módulo)</label><input id="rtf-loc" value="${r ? esc(r.lastLocation || "") : ""}" /></div>
-        <div class="btn-row" style="justify-content:space-between;">
-          ${r ? `<button class="danger sm" onclick="deleteRoutine('${r.id}')">Excluir</button>` : `<span></span>`}
-          <div style="display:flex;gap:7px;">
-            <button onclick="closeModal('modal-main')">Cancelar</button>
-            <button class="solid" onclick="saveRoutine('${r ? r.id : ""}')">Salvar</button>
-          </div>
-        </div>
-      `;
-      document.getElementById("modal-main").classList.add("open");
-    }
-
-    function saveRoutine(routineId) {
-      const name = document.getElementById("rtf-name").value.trim();
-      if (!name) return showToast("Informe o nome da frente de estudo.");
-      const payload = {
-        name,
-        targetMin: Math.max(5, Number(document.getElementById("rtf-target").value || 30)),
-        lastMaterial: document.getElementById("rtf-mat").value.trim(),
-        description: document.getElementById("rtf-desc").value.trim(),
-        lastLocation: document.getElementById("rtf-loc").value.trim()
-      };
-      if (routineId) {
-        const idx = state.routines.findIndex((x) => x.id === routineId);
-        if (idx >= 0) state.routines[idx] = { ...state.routines[idx], ...payload };
-      } else {
-        state.routines.push({ id: "rt-" + Date.now(), ...payload });
-      }
-      saveState();
-      closeModal("modal-main");
-      render();
-      showToast("Formação salva!");
-    }
-
-    async function deleteRoutine(routineId) {
-      const ok = await askConfirm("Excluir frente de estudo?", "Remover esta rotina diária?", true);
-      if (!ok) return;
-      state.routines = state.routines.filter((x) => x.id !== routineId);
-      clearTimer(routineId);
-      saveState();
-      closeModal("modal-main");
-      render();
-      showToast("Rotina removida.");
-    }
-
     function onAxisSelectChange(sel) {
       const customWrap = document.getElementById("bk-axis-custom-wrap");
       if (!customWrap) return;
@@ -2783,11 +3490,15 @@
       }
     }
 
-    function updateBookQueueHint(dayKey, editingBookId = "") {
+    function updateBookQueueHint(dayVal, editingBookId = "") {
       const wrap = document.getElementById("bk-queue-wrap");
       const hint = document.getElementById("bk-queue-hint");
       if (!wrap || !hint) return;
-      const existing = getBooksForDay(dayKey).filter((b) => b.id !== editingBookId);
+      if (dayVal === "none") {
+        wrap.style.display = "none";
+        return;
+      }
+      const existing = getBooksForDay(Number(dayVal)).filter((b) => b.id !== editingBookId);
       if (existing.length === 0) {
         wrap.style.display = "none";
       } else {
@@ -2796,16 +3507,26 @@
       }
     }
 
-    function openBookForm(bookId = null, preferQueue = false) {
+    function openBookForm(bookId = null, preferQueue = false, defaultUnscheduled = false) {
       const b = bookId ? state.books.find((x) => x.id === bookId) : null;
       const currentAxis = b ? (b.axis || "Psicanálise") : THEORETICAL_AXES[0];
       const allAxes = getAllAvailableAxes();
-      const targetDay = b ? Number(b.day) : Number(selectedDay);
-      const existingOnDay = getBooksForDay(targetDay).filter((x) => x.id !== (b ? b.id : ""));
+
+      let targetDayVal = "none";
+      if (b) {
+        targetDayVal = hasAssignedDay(b) ? String(Number(b.day)) : "none";
+      } else if (!defaultUnscheduled) {
+        targetDayVal = String(Number(selectedDay));
+      }
+
+      const isScheduledTarget = targetDayVal !== "none";
+      const existingOnDay = isScheduledTarget
+        ? getBooksForDay(Number(targetDayVal)).filter((x) => x.id !== (b ? b.id : ""))
+        : [];
       const currentRank = b ? getBookDayRank(b) : (existingOnDay.length > 0 || preferQueue ? 1 : 0);
 
       document.getElementById("modal-main-body").innerHTML = `
-        <div class="card-label" style="color:var(--gold);">${b ? "Editar Obra" : "Nova Obra"}</div>
+        <div class="card-label" style="color:var(--gold);">${b ? "Editar Obra" : (defaultUnscheduled ? "Adicionar à Lista Futura" : "Nova Obra")}</div>
         <div class="field"><label>Título da Obra</label><input id="bk-title" value="${b ? esc(b.title) : ""}" /></div>
         <div class="field"><label>Autor(a)</label><input id="bk-author" value="${b ? esc(b.author) : ""}" /></div>
         <div class="field">
@@ -2821,11 +3542,12 @@
         </div>
         <div class="field"><label>Editora</label><input id="bk-publisher" placeholder="Ex.: Zahar, Imago, Companhia das Letras..." value="${b ? esc(b.publisher || "") : ""}" /></div>
         <div class="field">
-          <label>Dia da Semana</label>
+          <label>Dia da Semana ou Lista Futura</label>
           <select id="bk-day" onchange="updateBookQueueHint(this.value, '${b ? b.id : ""}')">
+            <option value="none" ${targetDayVal === "none" ? "selected" : ""}>Sem dia fixo (Banco de Leituras Futuras)</option>
             ${DAYS.map((d) => {
               const cnt = getBooksForDay(d.key).filter((x) => x.id !== (b ? b.id : "")).length;
-              return `<option value="${d.key}" ${targetDay === d.key ? "selected" : ""}>${d.name}${cnt > 0 ? ` (${cnt} já agendado${cnt > 1 ? "s" : ""})` : ""}</option>`;
+              return `<option value="${d.key}" ${targetDayVal === String(d.key) ? "selected" : ""}>${d.name}${cnt > 0 ? ` (${cnt} já agendado${cnt > 1 ? "s" : ""})` : ""}</option>`;
             }).join("")}
           </select>
         </div>
@@ -2860,7 +3582,9 @@
       const axis = axisSelect === "__custom__" ? (customAxis || "Psicanálise") : axisSelect;
       const totalPages = Math.max(1, Number(document.getElementById("bk-total").value || 100));
       const currentPage = Math.min(totalPages, Math.max(0, Number(document.getElementById("bk-curr").value || 0)));
-      const day = Number(document.getElementById("bk-day").value);
+      const rawDay = document.getElementById("bk-day").value;
+      const isUnscheduled = rawDay === "none";
+      const day = isUnscheduled ? null : Number(rawDay);
       const posChoice = document.getElementById("bk-position")?.value || "queue";
 
       const payload = {
@@ -2880,17 +3604,17 @@
         if (idx >= 0) {
           state.books[idx] = { ...state.books[idx], ...payload };
           savedBook = state.books[idx];
-          if (posChoice === "primary" && !savedBook.completed) {
+          if (!isUnscheduled && posChoice === "primary" && !savedBook.completed) {
             state.books.splice(idx, 1);
-            const firstSameDayIdx = state.books.findIndex((b) => !b.completed && Number(b.day) === day);
+            const firstSameDayIdx = state.books.findIndex((b) => !b.completed && hasAssignedDay(b) && Number(b.day) === day);
             if (firstSameDayIdx >= 0) state.books.splice(firstSameDayIdx, 0, savedBook);
             else state.books.unshift(savedBook);
           }
         }
       } else {
         savedBook = { id: "bk-" + Date.now(), lastNote: "", completed: false, ...payload };
-        if (posChoice === "primary") {
-          const firstSameDayIdx = state.books.findIndex((b) => !b.completed && Number(b.day) === day);
+        if (!isUnscheduled && posChoice === "primary") {
+          const firstSameDayIdx = state.books.findIndex((b) => !b.completed && hasAssignedDay(b) && Number(b.day) === day);
           if (firstSameDayIdx >= 0) state.books.splice(firstSameDayIdx, 0, savedBook);
           else state.books.unshift(savedBook);
         } else {
@@ -2901,22 +3625,32 @@
       saveState();
       closeModal("modal-main");
       render();
-      const rank = savedBook ? getBookDayRank(savedBook) : 0;
-      showToast(rank > 0 ? `Obra adicionada à fila de espera (#${rank})!` : "Obra salva como leitura titular!");
+
+      if (isUnscheduled) {
+        showToast("Obra salva no Banco de Leituras Futuras!");
+      } else {
+        const rank = savedBook ? getBookDayRank(savedBook) : 0;
+        showToast(rank > 0 ? `Obra adicionada à fila de espera (#${rank})!` : "Obra salva como leitura titular!");
+      }
     }
 
     async function completeBook(bookId) {
-      const ok = await askConfirm("Concluir obra?", "O livro será arquivado na aba Concluídos e o próximo da fila assumirá o dia.");
-      if (!ok) return;
       const b = state.books.find((x) => x.id === bookId);
-      if (b) {
-        b.completed = true;
-        b.currentPage = b.totalPages;
-        const nextInQueue = getBooksForDay(b.day)[0];
-        saveState();
-        render();
-        showToast(nextInQueue ? `Concluída! "${nextInQueue.title}" assumiu o dia.` : "Obra concluída!");
-      }
+      if (!b) return;
+      const scheduled = hasAssignedDay(b);
+      const ok = await askConfirm(
+        "Concluir obra?",
+        scheduled
+          ? "O livro será arquivado na aba Concluídos e o próximo da fila assumirá o dia."
+          : "O livro será arquivado na aba Concluídos."
+      );
+      if (!ok) return;
+      b.completed = true;
+      b.currentPage = b.totalPages;
+      const nextInQueue = scheduled ? getBooksForDay(b.day)[0] : null;
+      saveState();
+      render();
+      showToast(nextInQueue ? `Concluída! "${nextInQueue.title}" assumiu o dia.` : "Obra concluída!");
     }
 
     async function reopenBook(bookId) {
