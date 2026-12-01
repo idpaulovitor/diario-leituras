@@ -115,6 +115,7 @@
     .sync-badge.offline { color: var(--danger); border-color: rgba(248, 113, 113, 0.3); }
     .sync-badge.offline .sync-dot { background: var(--danger); }
 
+    /* Botões Discretos do Topo */
     .settings-trigger {
       width: 26px;
       height: 26px;
@@ -158,6 +159,7 @@
       color: #f6f8fc;
     }
 
+    /* Desktop Top Icon Nav */
     .top-nav-desktop {
       display: none;
       align-items: center;
@@ -232,7 +234,8 @@
       margin-top: 12px;
     }
 
-    button, .ext-link-btn {
+    /* Buttons */
+    button {
       appearance: none;
       border: 1px solid var(--border);
       background: var(--surface-2);
@@ -247,20 +250,19 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      text-decoration: none;
       transition: background 0.15s, border-color 0.15s, transform 0.08s;
     }
 
-    button:active, .ext-link-btn:active { transform: scale(0.98); }
-    button:hover, .ext-link-btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
+    button:active { transform: scale(0.98); }
+    button:hover { background: var(--surface-3); border-color: var(--border-strong); }
 
-    button.primary, .ext-link-btn.primary {
+    button.primary {
       background: var(--accent-soft);
       border-color: rgba(91, 155, 213, 0.42);
       color: #9ec8f0;
     }
 
-    button.gold, .ext-link-btn.gold {
+    button.gold {
       background: var(--gold-soft);
       border-color: var(--gold-border);
       color: var(--gold);
@@ -296,8 +298,8 @@
       color: var(--text);
     }
 
-    button.sm, .ext-link-btn.sm { padding: 6px 10px; font-size: 12px; }
-    button.xs, .ext-link-btn.xs { padding: 4px 8px; font-size: 11px; border-radius: 7px; }
+    button.sm { padding: 6px 10px; font-size: 12px; }
+    button.xs { padding: 4px 8px; font-size: 11px; border-radius: 7px; }
 
     /* Compact 7-Day Single Row Strip */
     .days-strip {
@@ -384,23 +386,15 @@
       font-weight: 600;
       color: #f6f8fc;
       line-height: 1.3;
-      overflow-wrap: anywhere;
     }
 
-    .book-author {
-      font-size: 12.5px;
-      color: var(--text-muted);
-      margin-top: 2px;
-      overflow-wrap: anywhere;
-    }
+    .book-author { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
 
     .routine-desc {
       font-size: 12px;
       color: var(--text-dim);
       margin-top: 4px;
       line-height: 1.45;
-      text-align: justify;
-      hyphens: auto;
     }
 
     .bookmark-callout {
@@ -437,8 +431,12 @@
       color: var(--success);
     }
 
-    .badge.clickable { cursor: pointer; }
-    .badge.clickable:hover { filter: brightness(1.12); }
+    .badge.clickable {
+      cursor: pointer;
+    }
+    .badge.clickable:hover {
+      filter: brightness(1.12);
+    }
 
     .progress-bar {
       width: 100%;
@@ -459,92 +457,13 @@
     .progress-fill.blue { background: var(--accent); }
     .progress-fill.green { background: var(--success); }
 
-    /* Routines & Active Material Box */
-    .routine-card { border-left: 3px solid var(--accent); }
-    .routine-card.done-today { border-left-color: var(--success); }
-
-    .routine-material-box {
-      margin-top: 10px;
-      padding: 10px 11px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
+    /* Routines */
+    .routine-card {
+      border-left: 3px solid var(--accent);
     }
 
-    .routine-mat-title {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: #f6f8fc;
-      margin-top: 5px;
-      line-height: 1.35;
-      overflow-wrap: anywhere;
-    }
-
-    .routine-mat-loc {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      margin-top: 3px;
-      overflow-wrap: anywhere;
-    }
-
-    .routine-mat-switcher {
-      display: flex;
-      gap: 5px;
-      overflow-x: auto;
-      margin-top: 8px;
-      padding-bottom: 2px;
-      scrollbar-width: none;
-    }
-    .routine-mat-switcher::-webkit-scrollbar { display: none; }
-
-    .mat-pill {
-      padding: 4px 8px;
-      font-size: 11px;
-      border-radius: 7px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      white-space: nowrap;
-      max-width: 195px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      display: inline-block;
-    }
-
-    .mat-pill.active {
-      background: var(--accent-soft);
-      border-color: rgba(91, 155, 213, 0.45);
-      color: #cbe3fa;
-    }
-
-    .type-selector-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-    }
-
-    @media (min-width: 440px) {
-      .type-selector-grid { grid-template-columns: repeat(4, 1fr); }
-    }
-
-    .type-option-btn {
-      padding: 8px 6px;
-      font-size: 11.5px;
-      border-radius: 9px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-    }
-
-    .type-option-btn.selected {
-      background: var(--gold-soft);
-      border-color: var(--gold);
-      color: var(--gold);
-      font-weight: 600;
+    .routine-card.done-today {
+      border-left-color: var(--success);
     }
 
     .timer-display {
@@ -601,10 +520,7 @@
     /* Modals */
     .modal-backdrop {
       position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
+      inset: 0;
       background: rgba(4, 6, 10, 0.82);
       backdrop-filter: blur(5px);
       display: none;
@@ -614,7 +530,7 @@
       z-index: 100;
     }
 
-    .modal-backdrop.open { display: flex !important; }
+    .modal-backdrop.open { display: flex; }
 
     .modal-box {
       background: var(--surface);
@@ -654,10 +570,7 @@
     /* Zen Mode */
     .zen-overlay {
       position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
+      inset: 0;
       background: radial-gradient(circle at top, #121722 0%, #07090d 75%);
       z-index: 90;
       display: none;
@@ -666,7 +579,7 @@
       padding: 24px 18px;
     }
 
-    .zen-overlay.open { display: flex !important; }
+    .zen-overlay.open { display: flex; }
 
     .zen-clock {
       font-size: 54px;
@@ -678,17 +591,29 @@
       margin: 16px 0;
     }
 
-    /* Cartão de Bloqueio Inline (renderizado diretamente em #app-view) */
+    /* Lock Screen Overlay */
+    .lock-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, #131926 0%, #07090d 82%);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .lock-overlay.open { display: flex; }
+
     .lock-card {
       width: 100%;
-      max-width: 370px;
-      margin: 26px auto;
+      max-width: 360px;
       background: var(--surface);
       border: 1px solid var(--gold-border);
       border-radius: 18px;
-      padding: 24px 18px;
+      padding: 22px 18px;
       text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
     }
 
     .lock-emblem {
@@ -850,10 +775,15 @@
   <div id="toast" class="toast"></div>
   <input type="file" id="import-json-input" accept=".json,application/json" style="display:none" onchange="handleImportJson(event)" />
 
+  <!-- Tela de Bloqueio (PIN / Supabase Auth) -->
+  <div id="lock-overlay" class="lock-overlay" aria-modal="true" role="dialog">
+    <div id="lock-card" class="lock-card"></div>
+  </div>
+
   <div class="container">
     <header class="topbar">
       <div class="topbar-meta">
-        <span>Ψ · CLÍNICA & FORMAÇÃO</span>
+        <span>Ψ · CLÍNICA &amp; FORMAÇÃO</span>
         <div class="topbar-right-meta">
           <span id="sync-status" class="sync-badge"><span class="sync-dot"></span><span id="sync-label">Conectando...</span></span>
           <button id="lock-btn" class="settings-trigger" onclick="handleTopLockClick()" title="Bloquear acesso" aria-label="Bloquear acesso">🔓</button>
@@ -917,12 +847,10 @@
 
   <!-- Modo Foco (Zen) -->
   <div id="zen-overlay" class="zen-overlay">
-    <div class="row-between" style="align-items:flex-start;">
-      <div style="flex:1;min-width:0;">
-        <div class="card-label" style="color:var(--gold);">Modo Foco · Escuta & Leitura</div>
+    <div class="row-between">
+      <div>
+        <div class="card-label" style="color:var(--gold);">Modo Foco · Escuta &amp; Leitura</div>
         <div id="zen-title" class="book-title"></div>
-        <div id="zen-meta" class="book-author" style="margin-top:3px;"></div>
-        <div id="zen-link-wrap" style="margin-top:8px;display:none;"></div>
       </div>
       <button class="sm" onclick="closeZen()">Sair (Esc)</button>
     </div>
@@ -977,7 +905,7 @@
 
       const isLocalHost = location.hostname === "localhost" || location.hostname === "127.0.0.1";
       if ("serviceWorker" in navigator && (location.protocol === "https:" || isLocalHost)) {
-        navigator.serviceWorker.register("./sw.js").then((reg) => reg.update()).catch(() => {});
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
       }
     })();
 
@@ -1025,37 +953,6 @@
       { key: 0, short: "Dom", name: "Domingo" }
     ];
 
-    const MATERIAL_TYPES = {
-      livro: {
-        key: "livro",
-        label: "Livro",
-        icon: "📖",
-        locLabel: "Capítulo / Ponto onde parei",
-        locPlaceholder: "Ex.: Cap. 3 · Discussão sobre o sonho"
-      },
-      video: {
-        key: "video",
-        label: "Vídeo / Aula",
-        icon: "▶",
-        locLabel: "Minuto / Aula onde parei",
-        locPlaceholder: "Ex.: Aula 04 · 28:15"
-      },
-      artigo: {
-        key: "artigo",
-        label: "Artigo",
-        icon: "📄",
-        locLabel: "Página / Seção onde parei",
-        locPlaceholder: "Ex.: Pág. 12 · Caso clínico"
-      },
-      web: {
-        key: "web",
-        label: "Página Web",
-        icon: "🌐",
-        locLabel: "Trecho / Tópico onde parei",
-        locPlaceholder: "Ex.: Subtítulo 2 · Notas finais"
-      }
-    };
-
     const THEORETICAL_AXES = [
       "Freud · Fundamentos",
       "Lacan · Clínica",
@@ -1085,72 +982,9 @@
       requireSupabaseAuth: false,
       books: [],
       routines: [
-        {
-          id: "rt-ibrapsi",
-          name: "Estudo IBRAPSI",
-          targetMin: 30,
-          lastMaterial: "Módulo clínico · Escuta e transferência",
-          description: "",
-          lastLocation: "Aula 04",
-          activeMaterialId: "mat-ibrapsi-1",
-          materials: [
-            {
-              id: "mat-ibrapsi-1",
-              type: "video",
-              title: "Módulo clínico · Escuta e transferência",
-              url: "",
-              location: "Aula 04",
-              currentPage: 0,
-              totalPages: 0,
-              note: "",
-              completed: false
-            }
-          ]
-        },
-        {
-          id: "rt-abrafp",
-          name: "Estudo ABRAFP",
-          targetMin: 30,
-          lastMaterial: "Seminário teórico · Formação continuada",
-          description: "",
-          lastLocation: "Unidade 02",
-          activeMaterialId: "mat-abrafp-1",
-          materials: [
-            {
-              id: "mat-abrafp-1",
-              type: "video",
-              title: "Seminário teórico · Formação continuada",
-              url: "",
-              location: "Unidade 02",
-              currentPage: 0,
-              totalPages: 0,
-              note: "",
-              completed: false
-            }
-          ]
-        },
-        {
-          id: "rt-pco",
-          name: "Estudo PCO",
-          targetMin: 60,
-          lastMaterial: "Psicanálise Clínica · AVA PCO",
-          description: "",
-          lastLocation: "Bloco 03",
-          activeMaterialId: "mat-pco-1",
-          materials: [
-            {
-              id: "mat-pco-1",
-              type: "video",
-              title: "Psicanálise Clínica · AVA PCO",
-              url: "",
-              location: "Bloco 03",
-              currentPage: 0,
-              totalPages: 0,
-              note: "",
-              completed: false
-            }
-          ]
-        }
+        { id: "rt-ibrapsi", name: "Estudo IBRAPSI", targetMin: 30, lastMaterial: "Módulo clínico · Escuta e transferência", description: "", lastLocation: "Aula 04" },
+        { id: "rt-abrafp", name: "Estudo ABRAFP", targetMin: 30, lastMaterial: "Seminário teórico · Formação continuada", description: "", lastLocation: "Unidade 02" },
+        { id: "rt-pco", name: "Estudo PCO", targetMin: 60, lastMaterial: "Psicanálise Clínica · AVA PCO", description: "", lastLocation: "Bloco 03" }
       ],
       adhoc: [],
       notes: [],
@@ -1175,43 +1009,15 @@
 
     // Estados de Segurança (PIN + Supabase Auth)
     let isLocked = Boolean(state.pinHash || state.requireSupabaseAuth);
-    let userUnlockedThisSession = false;
     let pinInputBuffer = "";
     let lockViewMode = state.pinHash ? "pin" : "auth";
     let lockErrorMsg = "";
     let currentAuthUser = null;
     let lastHiddenAt = null;
 
-    function cloneObj(obj) {
-      return typeof structuredClone === "function"
-        ? structuredClone(obj)
-        : JSON.parse(JSON.stringify(obj));
-    }
-
-    function normalizeRoutines(list) {
-      if (!Array.isArray(list)) return [];
-      return list
-        .filter((r) => r && typeof r === "object")
-        .map((r) => ({
-          ...r,
-          name: r.name || "Formação",
-          targetMin: Number(r.targetMin) || 30,
-          activeMaterialId: r.activeMaterialId || null,
-          materials: Array.isArray(r.materials)
-            ? r.materials
-                .filter((m) => m && typeof m === "object")
-                .map((m) => ({
-                  ...m,
-                  type: MATERIAL_TYPES[m.type] ? m.type : "video",
-                  title: m.title || "Material de estudo"
-                }))
-            : []
-        }));
-    }
-
     function mergePreservingUserData(defaults, incoming) {
-      if (!incoming || typeof incoming !== "object") return cloneObj(defaults);
-      const base = cloneObj(defaults);
+      if (!incoming || typeof incoming !== "object") return structuredClone(defaults);
+      const base = structuredClone(defaults);
       return {
         ...base,
         ...incoming,
@@ -1220,12 +1026,12 @@
         confirmAllButtons: typeof incoming.confirmAllButtons === "boolean"
           ? incoming.confirmAllButtons
           : base.confirmAllButtons,
-        pinHash: typeof incoming.pinHash === "string" && incoming.pinHash.length > 0 ? incoming.pinHash : null,
+        pinHash: typeof incoming.pinHash === "string" ? incoming.pinHash : null,
         pinLength: Number(incoming.pinLength) || 4,
         autoLockMinutes: Number(incoming.autoLockMinutes) || 0,
         requireSupabaseAuth: Boolean(incoming.requireSupabaseAuth),
         books: Array.isArray(incoming.books) ? incoming.books : base.books,
-        routines: Array.isArray(incoming.routines) ? normalizeRoutines(incoming.routines) : base.routines,
+        routines: Array.isArray(incoming.routines) ? incoming.routines : base.routines,
         adhoc: Array.isArray(incoming.adhoc) ? incoming.adhoc : base.adhoc,
         notes: Array.isArray(incoming.notes) ? incoming.notes : base.notes,
         sessions: Array.isArray(incoming.sessions) ? incoming.sessions : base.sessions,
@@ -1238,14 +1044,14 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) {
           hasLocalSavedState = false;
-          return cloneObj(DEFAULT_STATE);
+          return structuredClone(DEFAULT_STATE);
         }
         const parsed = JSON.parse(raw);
         hasLocalSavedState = Boolean(parsed && typeof parsed === "object");
         return mergePreservingUserData(DEFAULT_STATE, parsed);
       } catch (e) {
         hasLocalSavedState = false;
-        return cloneObj(DEFAULT_STATE);
+        return structuredClone(DEFAULT_STATE);
       }
     }
 
@@ -1263,7 +1069,7 @@
     }
 
     // =========================================================================
-    // 3. SEGURANÇA: BLOQUEIO POR PIN OFFLINE & SUPABASE AUTH (INLINE)
+    // 3. SEGURANÇA: BLOQUEIO POR PIN OFFLINE & SUPABASE AUTH
     // =========================================================================
     async function hashPin(pin) {
       const text = "diario_psi_salt_" + String(pin).trim();
@@ -1291,10 +1097,6 @@
     }
 
     function handleTopLockClick() {
-      if (isLocked) {
-        showToast("Digite seu PIN abaixo para desbloquear.");
-        return;
-      }
       if (state.pinHash || state.requireSupabaseAuth) {
         lockApp();
       } else {
@@ -1306,25 +1108,25 @@
     function lockApp() {
       if (!state.pinHash && !state.requireSupabaseAuth) return;
       isLocked = true;
-      userUnlockedThisSession = false;
       pinInputBuffer = "";
       lockErrorMsg = "";
       lockViewMode = state.pinHash ? "pin" : "auth";
       render();
+      renderLockScreen();
     }
 
     function unlockApp() {
       isLocked = false;
-      userUnlockedThisSession = true;
       pinInputBuffer = "";
       lockErrorMsg = "";
+      document.getElementById("lock-overlay").classList.remove("open");
       render();
     }
 
     function triggerLockShake(msg) {
       lockErrorMsg = msg;
       pinInputBuffer = "";
-      render();
+      renderLockScreen();
       const card = document.getElementById("lock-card");
       if (card) {
         card.classList.remove("shake");
@@ -1335,11 +1137,11 @@
 
     async function appendPinDigit(digit) {
       if (!isLocked || lockViewMode !== "pin") return;
-      const maxLen = Number(state.pinLength) || 4;
+      const maxLen = state.pinLength || 4;
       if (pinInputBuffer.length >= maxLen) return;
       pinInputBuffer += String(digit);
       lockErrorMsg = "";
-      render();
+      renderLockScreen();
       if (pinInputBuffer.length === maxLen) {
         await verifyEnteredPin();
       }
@@ -1349,7 +1151,7 @@
       if (!isLocked || lockViewMode !== "pin") return;
       pinInputBuffer = pinInputBuffer.slice(0, -1);
       lockErrorMsg = "";
-      render();
+      renderLockScreen();
     }
 
     async function verifyEnteredPin() {
@@ -1359,7 +1161,7 @@
         if (state.requireSupabaseAuth && !currentAuthUser) {
           lockViewMode = "auth";
           lockErrorMsg = "PIN confirmado. Entre com sua conta Supabase para liberar.";
-          render();
+          renderLockScreen();
         } else {
           unlockApp();
         }
@@ -1372,11 +1174,19 @@
       lockViewMode = mode;
       lockErrorMsg = "";
       pinInputBuffer = "";
-      render();
+      renderLockScreen();
     }
 
-    function renderLockViewHtml() {
-      const maxLen = Number(state.pinLength) || 4;
+    function renderLockScreen() {
+      const overlay = document.getElementById("lock-overlay");
+      const card = document.getElementById("lock-card");
+      if (!isLocked) {
+        overlay.classList.remove("open");
+        return;
+      }
+      overlay.classList.add("open");
+
+      const maxLen = state.pinLength || 4;
       const dotsHtml = Array.from({ length: maxLen }, (_, idx) =>
         `<span class="pin-dot ${idx < pinInputBuffer.length ? "filled" : ""}"></span>`
       ).join("");
@@ -1384,31 +1194,27 @@
       const canFallbackAuth = Boolean(supabaseClient);
 
       if (lockViewMode === "pin" && state.pinHash) {
-        return `
-          <div id="lock-card" class="lock-card">
-            <div class="lock-emblem">Ψ</div>
-            <div class="card-label" style="color:var(--gold);">Acesso Protegido</div>
-            <h2 style="font-family:var(--font-serif);font-size:18px;margin-bottom:2px;">Diário de Leituras</h2>
-            <p style="font-size:12px;color:var(--text-muted);">Digite seu PIN de ${maxLen} dígitos para desbloquear</p>
-            <div class="pin-dots">${dotsHtml}</div>
-            <div style="min-height:18px;font-size:12px;color:var(--danger);margin-top:4px;">${esc(lockErrorMsg)}</div>
-            <div class="pin-keypad">
-              ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button type="button" class="pin-key" onclick="appendPinDigit(${n})">${n}</button>`).join("")}
-              <button type="button" class="pin-key action" onclick="backspacePinDigit()">Apagar</button>
-              <button type="button" class="pin-key" onclick="appendPinDigit(0)">0</button>
-              <button type="button" class="pin-key action" style="color:var(--gold);" onclick="verifyEnteredPin()">Entrar</button>
-            </div>
-            ${canFallbackAuth ? `
-              <div style="margin-top:14px;">
-                <button type="button" class="ghost xs" onclick="switchLockView('auth')">Desbloquear via Conta Supabase</button>
-              </div>
-            ` : ""}
+        card.innerHTML = `
+          <div class="lock-emblem">Ψ</div>
+          <div class="card-label" style="color:var(--gold);">Acesso Protegido</div>
+          <h2 style="font-family:var(--font-serif);font-size:18px;margin-bottom:2px;">Diário de Leituras</h2>
+          <p style="font-size:12px;color:var(--text-muted);">Digite seu PIN de ${maxLen} dígitos para desbloquear</p>
+          <div class="pin-dots">${dotsHtml}</div>
+          <div style="min-height:18px;font-size:12px;color:var(--danger);margin-top:4px;">${esc(lockErrorMsg)}</div>
+          <div class="pin-keypad">
+            ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button type="button" class="pin-key" onclick="appendPinDigit(${n})">${n}</button>`).join("")}
+            <button type="button" class="pin-key action" onclick="backspacePinDigit()">Apagar</button>
+            <button type="button" class="pin-key" onclick="appendPinDigit(0)">0</button>
+            <button type="button" class="pin-key action" style="color:var(--gold);" onclick="verifyEnteredPin()">Entrar</button>
           </div>
+          ${canFallbackAuth ? `
+            <div style="margin-top:14px;">
+              <button type="button" class="ghost xs" onclick="switchLockView('auth')">Desbloquear via Conta Supabase</button>
+            </div>
+          ` : ""}
         `;
-      }
-
-      return `
-        <div id="lock-card" class="lock-card">
+      } else {
+        card.innerHTML = `
           <div class="lock-emblem">Ψ</div>
           <div class="card-label" style="color:var(--gold);">Autenticação Supabase</div>
           <h2 style="font-family:var(--font-serif);font-size:18px;margin-bottom:4px;">Entrar no Diário</h2>
@@ -1428,21 +1234,21 @@
               <button type="button" class="ghost xs" onclick="switchLockView('pin')">← Voltar para o PIN</button>
             </div>
           ` : ""}
-        </div>
-      `;
+        `;
+      }
     }
 
     async function submitLockAuth() {
       if (!supabaseClient) {
         lockErrorMsg = "Configure o Supabase antes de usar login por e-mail.";
-        render();
+        renderLockScreen();
         return;
       }
       const email = document.getElementById("lock-auth-email")?.value.trim();
       const password = document.getElementById("lock-auth-pass")?.value || "";
       if (!email || !password) {
         lockErrorMsg = "Preencha e-mail e senha.";
-        render();
+        renderLockScreen();
         return;
       }
       const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
@@ -1580,7 +1386,7 @@
     }
 
     // =========================================================================
-    // 4. SINCRONIZAÇÃO SUPABASE COM TIMEOUT DE SEGURANÇA
+    // 4. SINCRONIZAÇÃO SUPABASE
     // =========================================================================
     function updateSyncBadge(status, text) {
       const el = document.getElementById("sync-status");
@@ -1590,25 +1396,29 @@
       label.textContent = text;
     }
 
-    function withTimeout(promise, ms = 4500) {
-      return Promise.race([
-        promise,
-        new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))
-      ]);
-    }
-
     async function initSupabase() {
       if (!window.supabase || !state.supabaseUrl || !state.supabaseKey) {
         updateSyncBadge("offline", "Modo Local");
         return;
       }
       try {
-        supabaseClient = window.supabase.createClient(state.supabaseUrl, state.supabaseKey, {
-          auth: {
-            persistSession: true,
-            detectSessionInUrl: false,
-            lock: async (_name, _acquireTimeout, fn) => await fn()
-          }
+        supabaseClient = window.supabase.createClient(state.supabaseUrl, state.supabaseKey);
+
+        // Recupera sessão em cache (funciona offline e online)
+        const { data: sessionData } = await supabaseClient.auth.getSession();
+        currentAuthUser = sessionData?.session?.user || null;
+
+        if (state.requireSupabaseAuth && !currentAuthUser) {
+          isLocked = true;
+          lockViewMode = "auth";
+          renderLockScreen();
+        } else if (state.requireSupabaseAuth && currentAuthUser && !state.pinHash) {
+          unlockApp();
+        }
+
+        supabaseClient.auth.onAuthStateChange((_event, session) => {
+          currentAuthUser = session?.user || null;
+          if (!isLocked && currentTab === "ajustes") render();
         });
 
         if (navigator.onLine) {
@@ -1616,24 +1426,6 @@
           setupRealtime();
         } else {
           updateSyncBadge("offline", "Offline · Salvo local");
-        }
-
-        if (supabaseClient.auth && typeof supabaseClient.auth.getSession === "function") {
-          const sessionRes = await withTimeout(supabaseClient.auth.getSession(), 3000).catch(() => null);
-          currentAuthUser = sessionRes?.data?.session?.user || null;
-
-          if (state.requireSupabaseAuth && !currentAuthUser) {
-            isLocked = true;
-            lockViewMode = "auth";
-            render();
-          } else if (state.requireSupabaseAuth && currentAuthUser && !state.pinHash) {
-            unlockApp();
-          }
-
-          supabaseClient.auth.onAuthStateChange((_event, session) => {
-            currentAuthUser = session?.user || null;
-            if (!isLocked && currentTab === "ajustes") render();
-          });
         }
       } catch (e) {
         updateSyncBadge("offline", "Modo Local");
@@ -1668,7 +1460,9 @@
             }
           })
           .subscribe();
-      } catch (e) {}
+      } catch (e) {
+        // Fallback silencioso
+      }
     }
 
     async function pushToSupabase() {
@@ -1682,16 +1476,13 @@
       }
       if (!supabaseClient) return;
       try {
-        const { error } = await withTimeout(
-          supabaseClient
-            .from("reading_diaries")
-            .upsert({
-              user_id: USER_RECORD_ID,
-              payload: state,
-              updated_at: state.updatedAt
-            }, { onConflict: "user_id" }),
-          5000
-        );
+        const { error } = await supabaseClient
+          .from("reading_diaries")
+          .upsert({
+            user_id: USER_RECORD_ID,
+            payload: state,
+            updated_at: state.updatedAt
+          }, { onConflict: "user_id" });
 
         if (error) {
           updateSyncBadge("offline", "Erro sync (" + (error.code || "DB") + ")");
@@ -1706,19 +1497,15 @@
 
     async function pullFromSupabase(manualFeedback = false) {
       if (!navigator.onLine || !supabaseClient) {
-        updateSyncBadge("offline", "Offline · Salvo local");
         if (manualFeedback) showToast("Sem conexão para verificar a nuvem.");
         return;
       }
       try {
-        const { data, error } = await withTimeout(
-          supabaseClient
-            .from("reading_diaries")
-            .select("payload, updated_at")
-            .eq("user_id", USER_RECORD_ID)
-            .maybeSingle(),
-          5000
-        );
+        const { data, error } = await supabaseClient
+          .from("reading_diaries")
+          .select("payload, updated_at")
+          .eq("user_id", USER_RECORD_ID)
+          .maybeSingle();
 
         if (error) {
           updateSyncBadge("offline", "Erro leitura DB");
@@ -1735,10 +1522,6 @@
               state.updatedAt = data.updated_at || data.payload.updatedAt || state.updatedAt;
               localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
               hasLocalSavedState = true;
-              if ((state.pinHash || state.requireSupabaseAuth) && !userUnlockedThisSession) {
-                isLocked = true;
-                lockViewMode = state.pinHash ? "pin" : "auth";
-              }
               updateLockIndicator();
               render();
               updateSyncBadge("ok", "Sincronizado");
@@ -1760,7 +1543,7 @@
           if (manualFeedback) showToast("Nenhum registro anterior encontrado na nuvem.");
         }
       } catch (e) {
-        updateSyncBadge("offline", "Modo Local");
+        updateSyncBadge("offline", "Modo Offline");
       }
     }
 
@@ -1794,69 +1577,15 @@
     });
 
     // =========================================================================
-    // 5. UTILITÁRIOS, MATERIAIS DA FORMAÇÃO, DATA LOCAL & CRONÔMETRO
+    // 5. UTILITÁRIOS, DATA LOCAL, CRONÔMETRO PRECISO E CONFIRMAÇÃO
     // =========================================================================
     function esc(str) {
       return String(str ?? "")
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """)
-        .replace(/'/g, "'");
-    }
-
-    function sanitizeUrl(url) {
-      const raw = String(url ?? "").trim();
-      if (!raw) return "";
-      if (/^https?:\/\//i.test(raw)) return raw;
-      if (/^[a-z0-9.-]+\.[a-z]{2,}(\/.*)?$/i.test(raw)) return "https://" + raw;
-      return "";
-    }
-
-    function ensureRoutineMaterials(routine) {
-      if (!routine || typeof routine !== "object") return;
-      if (!Array.isArray(routine.materials)) routine.materials = [];
-      if (routine.materials.length === 0 && (routine.lastMaterial || routine.lastLocation)) {
-        const legacyId = "mat-" + (routine.id || Date.now()) + "-legacy";
-        routine.materials.push({
-          id: legacyId,
-          type: "video",
-          title: routine.lastMaterial || "Material de estudo",
-          url: "",
-          location: routine.lastLocation || "",
-          currentPage: 0,
-          totalPages: 0,
-          note: "",
-          completed: false
-        });
-        routine.activeMaterialId = legacyId;
-      }
-    }
-
-    function getActiveRoutineMaterials(routine) {
-      ensureRoutineMaterials(routine);
-      return routine.materials.filter((m) => m && !m.completed);
-    }
-
-    function getSelectedRoutineMaterial(routine) {
-      const activeList = getActiveRoutineMaterials(routine);
-      if (activeList.length === 0) return null;
-      return activeList.find((m) => m.id === routine.activeMaterialId) || activeList[0];
-    }
-
-    function syncRoutineLegacySummary(routine) {
-      const mat = getSelectedRoutineMaterial(routine);
-      if (mat) {
-        routine.lastMaterial = mat.title;
-        if (mat.type === "livro" && Number(mat.totalPages) > 0) {
-          routine.lastLocation = `Pág. ${mat.currentPage || 0}/${mat.totalPages}${mat.location ? " · " + mat.location : ""}`;
-        } else {
-          routine.lastLocation = mat.location || "";
-        }
-      } else {
-        routine.lastMaterial = "";
-        routine.lastLocation = "";
-      }
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
     function getAllAvailableAxes() {
@@ -2015,35 +1744,6 @@
       const book = state.books.find((b) => b.id === id);
       const routine = state.routines.find((r) => r.id === id);
       const title = book ? book.title : (routine ? routine.name : "Sessão de Leitura");
-
-      const metaEl = document.getElementById("zen-meta");
-      const linkWrapEl = document.getElementById("zen-link-wrap");
-      linkWrapEl.style.display = "none";
-      linkWrapEl.innerHTML = "";
-
-      if (book) {
-        metaEl.textContent = `${book.author} · Pág. ${book.currentPage} de ${book.totalPages}`;
-      } else if (routine) {
-        const activeMat = getSelectedRoutineMaterial(routine);
-        if (activeMat) {
-          const ti = MATERIAL_TYPES[activeMat.type] || MATERIAL_TYPES.video;
-          const pageInfo = activeMat.type === "livro" && Number(activeMat.totalPages) > 0
-            ? ` · Pág. ${activeMat.currentPage || 0}/${activeMat.totalPages}`
-            : "";
-          const locInfo = activeMat.location ? ` · Onde parei: ${activeMat.location}` : "";
-          metaEl.textContent = `${ti.icon} ${ti.label}: ${activeMat.title}${pageInfo}${locInfo}`;
-          const safeUrl = sanitizeUrl(activeMat.url);
-          if (safeUrl) {
-            linkWrapEl.style.display = "block";
-            linkWrapEl.innerHTML = `<a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer" class="ext-link-btn primary xs">Abrir ${esc(ti.label)} ↗</a>`;
-          }
-        } else {
-          metaEl.textContent = `Meta diária: ${routine.targetMin} min`;
-        }
-      } else {
-        metaEl.textContent = "";
-      }
-
       zenContext = { id, title };
       setTimerRunning(id, true);
       document.getElementById("zen-title").textContent = title;
@@ -2110,7 +1810,6 @@
     // 6. NAVEGAÇÃO E RENDERIZAÇÃO
     // =========================================================================
     function switchTab(tab) {
-      if (isLocked) return;
       if (tab !== "ajustes") previousTab = tab;
       currentTab = tab;
       document.querySelectorAll(".nav-item, .top-nav-btn, #settings-btn").forEach((b) => {
@@ -2120,7 +1819,6 @@
     }
 
     function toggleSettingsTab() {
-      if (isLocked) return;
       if (currentTab === "ajustes") {
         switchTab(previousTab || "hoje");
       } else {
@@ -2155,27 +1853,16 @@
 
     function render() {
       const view = document.getElementById("app-view");
-      if (!view) return;
       if (isLocked) {
-        view.innerHTML = renderLockViewHtml();
+        view.innerHTML = "";
+        renderLockScreen();
         return;
       }
-      try {
-        if (currentTab === "hoje") view.innerHTML = renderHoje();
-        else if (currentTab === "acervo") view.innerHTML = renderAcervo();
-        else if (currentTab === "fichamento") view.innerHTML = renderFichamento();
-        else if (currentTab === "historico") view.innerHTML = renderHistorico();
-        else if (currentTab === "ajustes") view.innerHTML = renderAjustes();
-      } catch (err) {
-        console.error("Erro na renderização:", err);
-        view.innerHTML = `
-          <div class="card">
-            <div class="card-label" style="color:var(--danger);">Aviso de Recuperação</div>
-            <p class="book-author" style="margin-bottom:10px;">Ocorreu um erro ao exibir os dados locais (${esc(err.message)}).</p>
-            <button class="gold sm" onclick="resetAllData()">Restaurar Estrutura Padrão</button>
-          </div>
-        `;
-      }
+      if (currentTab === "hoje") view.innerHTML = renderHoje();
+      else if (currentTab === "acervo") view.innerHTML = renderAcervo();
+      else if (currentTab === "fichamento") view.innerHTML = renderFichamento();
+      else if (currentTab === "historico") view.innerHTML = renderHistorico();
+      else if (currentTab === "ajustes") view.innerHTML = renderAjustes();
     }
 
     function renderHoje() {
@@ -2283,75 +1970,21 @@
         const studiedToday = getRoutineMinutesToday(r.id);
         const pctToday = Math.min(100, Math.round((studiedToday / Math.max(1, r.targetMin)) * 100));
         const isDone = studiedToday >= r.targetMin;
-
-        const activeMaterials = getActiveRoutineMaterials(r);
-        const activeMat = getSelectedRoutineMaterial(r);
-
-        let materialBoxHtml = "";
-        if (activeMat) {
-          const typeInfo = MATERIAL_TYPES[activeMat.type] || MATERIAL_TYPES.video;
-          const safeUrl = sanitizeUrl(activeMat.url);
-          const hasBookPages = activeMat.type === "livro" && Number(activeMat.totalPages) > 0;
-          const bookPct = hasBookPages
-            ? Math.min(100, Math.round(((Number(activeMat.currentPage) || 0) / Number(activeMat.totalPages)) * 100))
-            : 0;
-
-          const switcherHtml = activeMaterials.length > 1 ? `
-            <div class="routine-mat-switcher" title="Alternar material ativo desta formação">
-              ${activeMaterials.map((m) => {
-                const ti = MATERIAL_TYPES[m.type] || MATERIAL_TYPES.video;
-                const isAct = m.id === activeMat.id;
-                return `<button type="button" class="mat-pill ${isAct ? "active" : ""}" onclick="selectRoutineMaterial('${r.id}', '${m.id}')">${ti.icon} ${esc(m.title)}</button>`;
-              }).join("")}
-            </div>
-          ` : "";
-
-          materialBoxHtml = `
-            <div class="routine-material-box">
-              <div class="row-between">
-                <span class="badge gold">${typeInfo.icon} ${typeInfo.label}</span>
-                <div style="display:flex;align-items:center;gap:4px;">
-                  ${safeUrl ? `<a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer" class="ext-link-btn primary xs" title="Abrir link do material">Abrir ↗</a>` : ""}
-                  <button type="button" class="xs ghost" title="Editar este material" onclick="openRoutineMaterialModal('${r.id}', '${activeMat.id}')">✎</button>
-                  <button type="button" class="xs ghost" title="Concluir este material" onclick="completeRoutineMaterial('${r.id}', '${activeMat.id}')">✓</button>
-                </div>
-              </div>
-              <div class="routine-mat-title">${esc(activeMat.title)}</div>
-              ${hasBookPages ? `
-                <div class="routine-mat-loc">Pág. ${activeMat.currentPage || 0} de ${activeMat.totalPages} (${bookPct}%)${activeMat.location ? ` · ${esc(activeMat.location)}` : ""}</div>
-                <div class="progress-bar" style="margin:6px 0 2px;height:5px;"><div class="progress-fill" style="width:${bookPct}%"></div></div>
-              ` : (activeMat.location ? `<div class="routine-mat-loc">Onde parei: <strong style="color:var(--text);">${esc(activeMat.location)}</strong></div>` : "")}
-              ${activeMat.note ? `<div class="routine-desc" style="margin-top:4px;">${esc(activeMat.note)}</div>` : ""}
-              ${switcherHtml}
-            </div>
-          `;
-        } else {
-          materialBoxHtml = `
-            <div class="routine-material-box" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-              <span style="font-size:12px;color:var(--text-muted);">Nenhum material vinculado no momento.</span>
-              <button type="button" class="xs gold" onclick="openRoutineMaterialModal('${r.id}')">+ Adicionar Livro, Vídeo, Artigo ou Página</button>
-            </div>
-          `;
-        }
-
         return `
           <div class="card routine-card ${isDone ? "done-today" : ""}">
             <div class="row-between">
               <div style="flex:1;min-width:0;">
                 <div class="card-label">Formação · Hoje: ${studiedToday}/${r.targetMin} min ${isDone ? "✓" : ""}</div>
-                <div class="book-title" style="font-size:15.5px;">${esc(r.name)}</div>
+                <div class="book-title" style="font-size:15px;">${esc(r.name)}</div>
+                <div class="book-author">${esc(r.lastMaterial || "Material de estudo")} ${r.lastLocation ? `(${esc(r.lastLocation)})` : ""}</div>
                 ${r.description ? `<div class="routine-desc">${esc(r.description)}</div>` : ""}
               </div>
               <div style="display:flex;align-items:center;gap:5px;">
                 <div class="timer-display ${isRunning ? "running" : ""}" id="timer-${r.id}">${formatTime(elapsed)}</div>
-                <button class="xs gold" title="Adicionar livro, vídeo, artigo ou página nesta formação" onclick="openRoutineMaterialModal('${r.id}')">+ Material</button>
-                <button class="xs ghost" title="Editar frente de formação" onclick="openRoutineForm('${r.id}')">✎</button>
+                <button class="xs ghost" title="Editar rotina" onclick="openRoutineForm('${r.id}')">✎</button>
               </div>
             </div>
-
-            ${materialBoxHtml}
-
-            <div class="progress-bar" style="margin-top:10px;"><div class="progress-fill ${isDone ? "green" : "blue"}" style="width:${pctToday}%"></div></div>
+            <div class="progress-bar"><div class="progress-fill ${isDone ? "green" : "blue"}" style="width:${pctToday}%"></div></div>
             <div class="btn-row">
               <button class="primary sm" onclick="toggleTimer('${r.id}')">${isRunning ? "Pausar" : "Cronometrar"}</button>
               ${elapsed > 0 ? `<button class="xs ghost" title="Zerar cronômetro" onclick="resetTimer('${r.id}')">↺</button>` : ""}
@@ -2499,7 +2132,7 @@
         <div class="row-between" style="margin-bottom:12px;">
           <div>
             <div class="card-label">Caderno Teórico</div>
-            <h2 style="font-family:var(--font-serif);font-size:18px;">Fichamento & Citações (${state.notes.length})</h2>
+            <h2 style="font-family:var(--font-serif);font-size:18px;">Fichamento &amp; Citações (${state.notes.length})</h2>
           </div>
           <button class="solid sm" onclick="openNoteForm()">+ Nova Ficha</button>
         </div>
@@ -2607,11 +2240,12 @@
         <div class="row-between" style="margin-bottom:10px;">
           <div>
             <div class="card-label">Configurações do Sistema</div>
-            <h2 style="font-family:var(--font-serif);font-size:18px;">Segurança, Sincronização & Backup</h2>
+            <h2 style="font-family:var(--font-serif);font-size:18px;">Segurança, Sincronização &amp; Backup</h2>
           </div>
           <button class="sm" onclick="switchTab(previousTab || 'hoje')">← Voltar</button>
         </div>
 
+        <!-- Bloqueio por PIN (Offline-First) -->
         <div class="card" style="border-color: ${hasPin ? "var(--gold-border)" : "var(--border)"};">
           <div class="row-between">
             <span class="card-label" style="color:var(--gold);">Bloqueio por PIN (100% Offline)</span>
@@ -2638,6 +2272,7 @@
           ` : ""}
         </div>
 
+        <!-- Conta Supabase Auth -->
         <div class="card">
           <div class="row-between">
             <span class="card-label">Autenticação Supabase Auth</span>
@@ -2676,8 +2311,9 @@
           `}
         </div>
 
+        <!-- Nuvem & Backup -->
         <div class="card">
-          <div class="card-label">Nuvem & Backup Automático</div>
+          <div class="card-label">Nuvem &amp; Backup Automático</div>
           <h3 style="font-family:var(--font-serif);font-size:16px;margin-bottom:6px;">Supabase Tempo Real + Offline-First</h3>
           <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;">
             Seus registros são gravados instantaneamente no dispositivo mesmo sem internet e sincronizados automaticamente assim que a conexão volta, preservando seus dados existentes em futuras atualizações.
@@ -2691,12 +2327,13 @@
             <input id="cfg-key" value="${esc(state.supabaseKey)}" />
           </div>
           <div class="btn-row">
-            <button class="solid" onclick="saveSupabaseConfig()">Salvar & Sincronizar</button>
+            <button class="solid" onclick="saveSupabaseConfig()">Salvar &amp; Sincronizar</button>
             <button class="gold" onclick="pushToSupabase()">Enviar Backup Agora</button>
             <button onclick="pullFromSupabase(true)">Baixar da Nuvem</button>
           </div>
         </div>
 
+        <!-- Preferências de Uso -->
         <div class="card">
           <div class="card-label">Preferências de Uso</div>
           <div class="row-between" style="margin-top:6px;">
@@ -2710,8 +2347,9 @@
           </div>
         </div>
 
+        <!-- Portabilidade -->
         <div class="card">
-          <div class="card-label">Aplicativo & Portabilidade</div>
+          <div class="card-label">Aplicativo &amp; Portabilidade</div>
           <div class="btn-row">
             <button class="gold" onclick="triggerInstall()">Instalar App (PWA)</button>
             <button onclick="exportJson()">Exportar Backup JSON</button>
@@ -2723,177 +2361,7 @@
     }
 
     // =========================================================================
-    // 7. AÇÕES CRUD DE MATERIAIS DA FORMAÇÃO CONTINUADA
-    // =========================================================================
-    function selectRoutineMaterial(routineId, materialId) {
-      const r = state.routines.find((x) => x.id === routineId);
-      if (!r) return;
-      ensureRoutineMaterials(r);
-      r.activeMaterialId = materialId;
-      syncRoutineLegacySummary(r);
-      saveState();
-      render();
-    }
-
-    let selectedModalMatType = "video";
-
-    function onRoutineMatTypeChange(typeKey) {
-      selectedModalMatType = MATERIAL_TYPES[typeKey] ? typeKey : "video";
-      const info = MATERIAL_TYPES[selectedModalMatType];
-      document.querySelectorAll(".type-option-btn").forEach((btn) => {
-        btn.classList.toggle("selected", btn.dataset.type === selectedModalMatType);
-      });
-      const bookFields = document.getElementById("rtm-book-pages-wrap");
-      if (bookFields) {
-        bookFields.style.display = selectedModalMatType === "livro" ? "grid" : "none";
-      }
-      const locLabel = document.getElementById("rtm-loc-label");
-      const locInput = document.getElementById("rtm-loc");
-      if (locLabel) locLabel.textContent = info.locLabel;
-      if (locInput) locInput.placeholder = info.locPlaceholder;
-    }
-
-    function openRoutineMaterialModal(routineId, materialId = null) {
-      const r = state.routines.find((x) => x.id === routineId);
-      if (!r) return;
-      ensureRoutineMaterials(r);
-      const m = materialId ? r.materials.find((x) => x.id === materialId) : null;
-      selectedModalMatType = m && MATERIAL_TYPES[m.type] ? m.type : "video";
-      const info = MATERIAL_TYPES[selectedModalMatType];
-
-      document.getElementById("modal-main-body").innerHTML = `
-        <div class="card-label" style="color:var(--gold);">${esc(r.name)} · ${m ? "Editar Material" : "Novo Material de Estudo"}</div>
-        <div class="field" style="margin-top:8px;">
-          <label>Formato do Material</label>
-          <div class="type-selector-grid">
-            ${Object.values(MATERIAL_TYPES).map((t) => `
-              <button type="button" class="type-option-btn ${t.key === selectedModalMatType ? "selected" : ""}" data-type="${t.key}" onclick="onRoutineMatTypeChange('${t.key}')">
-                <span style="font-size:15px;">${t.icon}</span>
-                <span>${t.label}</span>
-              </button>
-            `).join("")}
-          </div>
-        </div>
-        <div class="field">
-          <label>Título (Livro, Aula, Artigo ou Página)</label>
-          <input id="rtm-title" placeholder="Ex.: O Seminário 11, Aula 05, Artigo PePSIC..." value="${m ? esc(m.title) : ""}" />
-        </div>
-        <div class="field">
-          <label>Link / URL (opcional — vídeo, artigo ou página web)</label>
-          <input id="rtm-url" type="url" placeholder="https://..." value="${m ? esc(m.url || "") : ""}" />
-        </div>
-        <div id="rtm-book-pages-wrap" style="display:${selectedModalMatType === "livro" ? "grid" : "none"};grid-template-columns:1fr 1fr;gap:8px;">
-          <div class="field">
-            <label>Página Atual</label>
-            <input id="rtm-curr-page" type="number" min="0" value="${m ? (Number(m.currentPage) || 0) : 0}" />
-          </div>
-          <div class="field">
-            <label>Total de Páginas (opcional)</label>
-            <input id="rtm-total-pages" type="number" min="0" placeholder="Ex.: 220" value="${m && Number(m.totalPages) > 0 ? m.totalPages : ""}" />
-          </div>
-        </div>
-        <div class="field">
-          <label id="rtm-loc-label">${info.locLabel}</label>
-          <input id="rtm-loc" placeholder="${info.locPlaceholder}" value="${m ? esc(m.location || "") : ""}" />
-        </div>
-        <div class="field">
-          <label>Foco ou observação (opcional)</label>
-          <textarea id="rtm-note" style="min-height:60px;" placeholder="Conceito principal, ementa ou trecho de interesse...">${m ? esc(m.note || "") : ""}</textarea>
-        </div>
-        <div class="btn-row" style="justify-content:space-between;">
-          ${m ? `<button type="button" class="danger sm" onclick="deleteRoutineMaterial('${r.id}', '${m.id}')">Excluir</button>` : `<span></span>`}
-          <div style="display:flex;gap:7px;">
-            <button type="button" onclick="closeModal('modal-main')">Cancelar</button>
-            <button type="button" class="solid" onclick="saveRoutineMaterial('${r.id}', '${m ? m.id : ""}')">Salvar Material</button>
-          </div>
-        </div>
-      `;
-      document.getElementById("modal-main").classList.add("open");
-      setTimeout(() => document.getElementById("rtm-title")?.focus(), 50);
-    }
-
-    function saveRoutineMaterial(routineId, materialId = "") {
-      const r = state.routines.find((x) => x.id === routineId);
-      if (!r) return;
-      ensureRoutineMaterials(r);
-
-      const title = document.getElementById("rtm-title").value.trim();
-      if (!title) return showToast("Informe o título do material.");
-
-      const isBook = selectedModalMatType === "livro";
-      const totalPages = isBook ? Math.max(0, Number(document.getElementById("rtm-total-pages")?.value || 0)) : 0;
-      const rawCurr = isBook ? Math.max(0, Number(document.getElementById("rtm-curr-page")?.value || 0)) : 0;
-      const currentPage = totalPages > 0 ? Math.min(totalPages, rawCurr) : rawCurr;
-
-      const matPayload = {
-        type: selectedModalMatType,
-        title,
-        url: document.getElementById("rtm-url").value.trim(),
-        location: document.getElementById("rtm-loc").value.trim(),
-        currentPage,
-        totalPages,
-        note: document.getElementById("rtm-note").value.trim(),
-        completed: false
-      };
-
-      if (materialId) {
-        const idx = r.materials.findIndex((x) => x.id === materialId);
-        if (idx >= 0) {
-          r.materials[idx] = { ...r.materials[idx], ...matPayload };
-          r.activeMaterialId = materialId;
-        }
-      } else {
-        const newId = "mat-" + Date.now();
-        r.materials.unshift({ id: newId, ...matPayload });
-        r.activeMaterialId = newId;
-      }
-
-      syncRoutineLegacySummary(r);
-      saveState();
-      closeModal("modal-main");
-      render();
-      showToast("Material salvo na formação!");
-    }
-
-    async function completeRoutineMaterial(routineId, materialId) {
-      const r = state.routines.find((x) => x.id === routineId);
-      if (!r) return;
-      ensureRoutineMaterials(r);
-      const m = r.materials.find((x) => x.id === materialId);
-      if (!m) return;
-
-      const ok = await askConfirm(
-        "Concluir material?",
-        `Marcar "${m.title}" como concluído dentro de ${r.name}?`
-      );
-      if (!ok) return;
-
-      m.completed = true;
-      const nextActive = getActiveRoutineMaterials(r)[0];
-      r.activeMaterialId = nextActive ? nextActive.id : null;
-      syncRoutineLegacySummary(r);
-      saveState();
-      render();
-      showToast(nextActive ? `Concluído! Próximo ativo: "${nextActive.title}".` : "Material concluído!");
-    }
-
-    async function deleteRoutineMaterial(routineId, materialId) {
-      const r = state.routines.find((x) => x.id === routineId);
-      if (!r) return;
-      const ok = await askConfirm("Excluir material?", "Remover este item desta frente de formação?", true);
-      if (!ok) return;
-      r.materials = (r.materials || []).filter((x) => x.id !== materialId);
-      const nextActive = getActiveRoutineMaterials(r)[0];
-      r.activeMaterialId = nextActive ? nextActive.id : null;
-      syncRoutineLegacySummary(r);
-      saveState();
-      closeModal("modal-main");
-      render();
-      showToast("Material removido.");
-    }
-
-    // =========================================================================
-    // 8. AÇÕES CRUD DE LIVROS, ROTINAS E FICHAS
+    // 7. AÇÕES CRUD E MODAIS
     // =========================================================================
     async function quickIncrementPage(bookId, delta) {
       const b = state.books.find((x) => x.id === bookId);
@@ -2983,45 +2451,28 @@
     function openLogRoutineModal(routineId, presetNote = "") {
       const r = state.routines.find((x) => x.id === routineId);
       if (!r) return;
-      const activeMat = getSelectedRoutineMaterial(r);
-      const matType = activeMat && MATERIAL_TYPES[activeMat.type] ? activeMat.type : "video";
-      const typeInfo = MATERIAL_TYPES[matType];
-      const hasBookPages = activeMat && matType === "livro" && Number(activeMat.totalPages) > 0;
-
       const elapsedSec = getElapsedSeconds(routineId);
       const elapsedMin = elapsedSec > 0 ? Math.max(1, Math.round(elapsedSec / 60)) : r.targetMin;
       document.getElementById("modal-main-body").innerHTML = `
         <div class="card-label" style="color:var(--gold);">Registrar Formação</div>
         <h3 class="book-title" style="margin-bottom:4px;">${esc(r.name)}</h3>
-        ${activeMat ? `<div style="margin-bottom:8px;"><span class="badge gold">${typeInfo.icon} ${typeInfo.label}</span></div>` : `<div style="margin-bottom:8px;"></div>`}
+        ${r.description ? `<p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">${esc(r.description)}</p>` : `<div style="margin-bottom:8px;"></div>`}
         <div class="field">
           <label>Tempo estudado (minutos)</label>
           <input id="rt-min" type="number" min="1" value="${elapsedMin}" />
         </div>
         <div class="field">
-          <label>Material estudado (${typeInfo.label})</label>
-          <input id="rt-mat" value="${esc(activeMat ? activeMat.title : (r.lastMaterial || ""))}" />
+          <label>Material / Aula estudada</label>
+          <input id="rt-mat" value="${esc(r.lastMaterial || "")}" />
         </div>
-        ${hasBookPages ? `
-          <div class="field">
-            <label>Página atual (Total: ${activeMat.totalPages} págs)</label>
-            <input id="rt-book-page" type="number" min="0" max="${activeMat.totalPages}" value="${activeMat.currentPage || 0}" />
-          </div>
-        ` : ""}
         <div class="field">
-          <label>${typeInfo.locLabel}</label>
-          <input id="rt-loc" placeholder="${typeInfo.locPlaceholder}" value="${esc(activeMat ? (activeMat.location || "") : (r.lastLocation || ""))}" />
+          <label>Ponto onde parou (aula, minuto ou página)</label>
+          <input id="rt-loc" value="${esc(r.lastLocation || "")}" />
         </div>
         <div class="field">
           <label>Anotação clínica / teórica</label>
           <textarea id="rt-note">${esc(presetNote)}</textarea>
         </div>
-        ${activeMat ? `
-          <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-muted);margin-bottom:10px;cursor:pointer;">
-            <input id="rt-finish-mat" type="checkbox" style="width:auto;" />
-            <span>Concluir "${esc(activeMat.title)}" ao salvar</span>
-          </label>
-        ` : ""}
         <div class="btn-row" style="justify-content:flex-end;">
           <button onclick="closeModal('modal-main')">Cancelar</button>
           <button class="solid" onclick="submitLogRoutine('${r.id}')">Concluir Estudo</button>
@@ -3033,57 +2484,27 @@
     function submitLogRoutine(routineId) {
       const r = state.routines.find((x) => x.id === routineId);
       if (!r) return;
-      ensureRoutineMaterials(r);
-
       const mins = Math.max(1, Number(document.getElementById("rt-min").value || r.targetMin));
-      const matTitle = document.getElementById("rt-mat").value.trim();
-      const locVal = document.getElementById("rt-loc").value.trim();
+      r.lastMaterial = document.getElementById("rt-mat").value.trim();
+      r.lastLocation = document.getElementById("rt-loc").value.trim();
       const note = document.getElementById("rt-note").value.trim();
-      const finishMat = Boolean(document.getElementById("rt-finish-mat")?.checked);
-
-      const activeMat = getSelectedRoutineMaterial(r);
-      let detailLocation = locVal;
-
-      if (activeMat) {
-        if (matTitle) activeMat.title = matTitle;
-        activeMat.location = locVal;
-        const pageInput = document.getElementById("rt-book-page");
-        if (pageInput && activeMat.type === "livro" && Number(activeMat.totalPages) > 0) {
-          activeMat.currentPage = Math.max(0, Math.min(Number(activeMat.totalPages), Number(pageInput.value || 0)));
-          detailLocation = `Pág. ${activeMat.currentPage}/${activeMat.totalPages}${locVal ? " · " + locVal : ""}`;
-        }
-        if (finishMat) {
-          activeMat.completed = true;
-          const nextMat = getActiveRoutineMaterials(r)[0];
-          r.activeMaterialId = nextMat ? nextMat.id : null;
-        }
-        syncRoutineLegacySummary(r);
-      } else {
-        r.lastMaterial = matTitle;
-        r.lastLocation = locVal;
-      }
-
       clearTimer(routineId);
-
-      const typePrefix = activeMat && MATERIAL_TYPES[activeMat.type]
-        ? `${MATERIAL_TYPES[activeMat.type].label}: `
-        : "";
 
       state.sessions.push({
         id: "ses-" + Date.now(),
         routineId: r.id,
         minutes: mins,
         title: r.name,
-        detail: `${mins} min · ${detailLocation || "Concluído"}`,
-        note: note || (matTitle ? typePrefix + matTitle : ""),
+        detail: `${mins} min · ${r.lastLocation || "Concluído"}`,
+        note: note || r.lastMaterial,
         localDate: getLocalDateKey(),
         date: new Date().toISOString()
       });
       if (note) {
         state.notes.unshift({
           id: "nt-" + Date.now(),
-          title: r.name + (matTitle ? " · " + matTitle : ""),
-          page: detailLocation,
+          title: r.name + (r.lastMaterial ? " · " + r.lastMaterial : ""),
+          page: r.lastLocation,
           content: note,
           date: new Date().toLocaleDateString("pt-BR")
         });
@@ -3100,7 +2521,9 @@
         <div class="card-label" style="color:var(--gold);">${r ? "Editar Frente de Formação" : "Nova Frente de Formação"}</div>
         <div class="field"><label>Nome (ex.: Estudo IBRAPSI)</label><input id="rtf-name" value="${r ? esc(r.name) : ""}" /></div>
         <div class="field"><label>Meta diária (minutos)</label><input id="rtf-target" type="number" min="5" value="${r ? r.targetMin : 30}" /></div>
-        <div class="field"><label>Descrição da Formação (opcional)</label><textarea id="rtf-desc" style="min-height:64px;" placeholder="Ementa, foco clínico ou observações gerais sobre esta formação...">${r ? esc(r.description || "") : ""}</textarea></div>
+        <div class="field"><label>Material atual</label><input id="rtf-mat" value="${r ? esc(r.lastMaterial || "") : ""}" /></div>
+        <div class="field"><label>Descrição (opcional)</label><textarea id="rtf-desc" style="min-height:64px;" placeholder="Ementa, foco clínico ou observações sobre esta frente...">${r ? esc(r.description || "") : ""}</textarea></div>
+        <div class="field"><label>Ponto atual (Aula / Módulo)</label><input id="rtf-loc" value="${r ? esc(r.lastLocation || "") : ""}" /></div>
         <div class="btn-row" style="justify-content:space-between;">
           ${r ? `<button class="danger sm" onclick="deleteRoutine('${r.id}')">Excluir</button>` : `<span></span>`}
           <div style="display:flex;gap:7px;">
@@ -3118,20 +2541,15 @@
       const payload = {
         name,
         targetMin: Math.max(5, Number(document.getElementById("rtf-target").value || 30)),
-        description: document.getElementById("rtf-desc").value.trim()
+        lastMaterial: document.getElementById("rtf-mat").value.trim(),
+        description: document.getElementById("rtf-desc").value.trim(),
+        lastLocation: document.getElementById("rtf-loc").value.trim()
       };
       if (routineId) {
         const idx = state.routines.findIndex((x) => x.id === routineId);
         if (idx >= 0) state.routines[idx] = { ...state.routines[idx], ...payload };
       } else {
-        state.routines.push({
-          id: "rt-" + Date.now(),
-          lastMaterial: "",
-          lastLocation: "",
-          activeMaterialId: null,
-          materials: [],
-          ...payload
-        });
+        state.routines.push({ id: "rt-" + Date.now(), ...payload });
       }
       saveState();
       closeModal("modal-main");
@@ -3428,7 +2846,7 @@
       timers = {};
       saveTimers();
       ensureGlobalTicker();
-      state = cloneObj(DEFAULT_STATE);
+      state = structuredClone(DEFAULT_STATE);
       saveState();
       render();
       showToast("Dados restaurados.");
