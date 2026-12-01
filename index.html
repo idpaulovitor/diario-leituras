@@ -440,12 +440,8 @@
       color: var(--success);
     }
 
-    .badge.clickable {
-      cursor: pointer;
-    }
-    .badge.clickable:hover {
-      filter: brightness(1.12);
-    }
+    .badge.clickable { cursor: pointer; }
+    .badge.clickable:hover { filter: brightness(1.12); }
 
     .progress-bar {
       width: 100%;
@@ -467,13 +463,8 @@
     .progress-fill.green { background: var(--success); }
 
     /* Routines & Active Material Box */
-    .routine-card {
-      border-left: 3px solid var(--accent);
-    }
-
-    .routine-card.done-today {
-      border-left-color: var(--success);
-    }
+    .routine-card { border-left: 3px solid var(--accent); }
+    .routine-card.done-today { border-left-color: var(--success); }
 
     .routine-material-box {
       margin-top: 10px;
@@ -613,7 +604,10 @@
     /* Modals */
     .modal-backdrop {
       position: fixed;
-      inset: 0;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
       background: rgba(4, 6, 10, 0.82);
       backdrop-filter: blur(5px);
       display: none;
@@ -623,7 +617,7 @@
       z-index: 100;
     }
 
-    .modal-backdrop.open { display: flex; }
+    .modal-backdrop.open { display: flex !important; }
 
     .modal-box {
       background: var(--surface);
@@ -663,7 +657,10 @@
     /* Zen Mode */
     .zen-overlay {
       position: fixed;
-      inset: 0;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
       background: radial-gradient(circle at top, #121722 0%, #07090d 75%);
       z-index: 90;
       display: none;
@@ -672,7 +669,7 @@
       padding: 24px 18px;
     }
 
-    .zen-overlay.open { display: flex; }
+    .zen-overlay.open { display: flex !important; }
 
     .zen-clock {
       font-size: 54px;
@@ -684,10 +681,13 @@
       margin: 16px 0;
     }
 
-    /* Lock Screen Overlay */
-    .lock-overlay {
+    /* Lock Screen Overlay (sem role=dialog para não ser ocultado por extensões) */
+    .lock-screen-shell {
       position: fixed;
-      inset: 0;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
       background: radial-gradient(circle at top, #131926 0%, #07090d 82%);
       z-index: 200;
       display: none;
@@ -696,7 +696,7 @@
       padding: 18px;
     }
 
-    .lock-overlay.open { display: flex; }
+    .lock-screen-shell.open { display: flex !important; }
 
     .lock-card {
       width: 100%;
@@ -869,7 +869,7 @@
   <input type="file" id="import-json-input" accept=".json,application/json" style="display:none" onchange="handleImportJson(event)" />
 
   <!-- Tela de Bloqueio (PIN / Supabase Auth) -->
-  <div id="lock-overlay" class="lock-overlay" aria-modal="true" role="dialog">
+  <div id="lock-overlay" class="lock-screen-shell">
     <div id="lock-card" class="lock-card"></div>
   </div>
 
@@ -1198,6 +1198,7 @@
 
     // Estados de Segurança (PIN + Supabase Auth)
     let isLocked = Boolean(state.pinHash || state.requireSupabaseAuth);
+    let userUnlockedThisSession = false;
     let pinInputBuffer = "";
     let lockViewMode = state.pinHash ? "pin" : "auth";
     let lockErrorMsg = "";
@@ -1216,9 +1217,17 @@
         .filter((r) => r && typeof r === "object")
         .map((r) => ({
           ...r,
+          name: r.name || "Formação",
+          targetMin: Number(r.targetMin) || 30,
           activeMaterialId: r.activeMaterialId || null,
           materials: Array.isArray(r.materials)
-            ? r.materials.filter((m) => m && typeof m === "object")
+            ? r.materials
+                .filter((m) => m && typeof m === "object")
+                .map((m) => ({
+                  ...m,
+                  type: MATERIAL_TYPES[m.type] ? m.type : "video",
+                  title: m.title || "Material de estudo"
+                }))
             : []
         }));
     }
@@ -1234,7 +1243,7 @@
         confirmAllButtons: typeof incoming.confirmAllButtons === "boolean"
           ? incoming.confirmAllButtons
           : base.confirmAllButtons,
-        pinHash: typeof incoming.pinHash === "string" ? incoming.pinHash : null,
+        pinHash: typeof incoming.pinHash === "string" && incoming.pinHash.length > 0 ? incoming.pinHash : null,
         pinLength: Number(incoming.pinLength) || 4,
         autoLockMinutes: Number(incoming.autoLockMinutes) || 0,
         requireSupabaseAuth: Boolean(incoming.requireSupabaseAuth),
@@ -1316,6 +1325,7 @@
     function lockApp() {
       if (!state.pinHash && !state.requireSupabaseAuth) return;
       isLocked = true;
+      userUnlockedThisSession = false;
       pinInputBuffer = "";
       lockErrorMsg = "";
       lockViewMode = state.pinHash ? "pin" : "auth";
@@ -1325,9 +1335,11 @@
 
     function unlockApp() {
       isLocked = false;
+      userUnlockedThisSession = true;
       pinInputBuffer = "";
       lockErrorMsg = "";
-      document.getElementById("lock-overlay").classList.remove("open");
+      const overlay = document.getElementById("lock-overlay");
+      if (overlay) overlay.classList.remove("open");
       render();
     }
 
@@ -1388,13 +1400,14 @@
     function renderLockScreen() {
       const overlay = document.getElementById("lock-overlay");
       const card = document.getElementById("lock-card");
+      if (!overlay || !card) return;
       if (!isLocked) {
         overlay.classList.remove("open");
         return;
       }
       overlay.classList.add("open");
 
-      const maxLen = state.pinLength || 4;
+      const maxLen = Number(state.pinLength) || 4;
       const dotsHtml = Array.from({ length: maxLen }, (_, idx) =>
         `<span class="pin-dot ${idx < pinInputBuffer.length ? "filled" : ""}"></span>`
       ).join("");
@@ -1594,7 +1607,7 @@
     }
 
     // =========================================================================
-    // 4. SINCRONIZAÇÃO SUPABASE
+    // 4. SINCRONIZAÇÃO SUPABASE (SEM TRAVA DE NAVIGATOR LOCK)
     // =========================================================================
     function updateSyncBadge(status, text) {
       const el = document.getElementById("sync-status");
@@ -1610,22 +1623,12 @@
         return;
       }
       try {
-        supabaseClient = window.supabase.createClient(state.supabaseUrl, state.supabaseKey);
-
-        const { data: sessionData } = await supabaseClient.auth.getSession();
-        currentAuthUser = sessionData?.session?.user || null;
-
-        if (state.requireSupabaseAuth && !currentAuthUser) {
-          isLocked = true;
-          lockViewMode = "auth";
-          renderLockScreen();
-        } else if (state.requireSupabaseAuth && currentAuthUser && !state.pinHash) {
-          unlockApp();
-        }
-
-        supabaseClient.auth.onAuthStateChange((_event, session) => {
-          currentAuthUser = session?.user || null;
-          if (!isLocked && currentTab === "ajustes") render();
+        supabaseClient = window.supabase.createClient(state.supabaseUrl, state.supabaseKey, {
+          auth: {
+            persistSession: true,
+            detectSessionInUrl: false,
+            lock: async (_name, _acquireTimeout, fn) => await fn()
+          }
         });
 
         if (navigator.onLine) {
@@ -1633,6 +1636,27 @@
           setupRealtime();
         } else {
           updateSyncBadge("offline", "Offline · Salvo local");
+        }
+
+        if (supabaseClient.auth && typeof supabaseClient.auth.getSession === "function") {
+          const sessionRes = await Promise.race([
+            supabaseClient.auth.getSession(),
+            new Promise((resolve) => setTimeout(() => resolve({ data: { session: null } }), 3000))
+          ]);
+          currentAuthUser = sessionRes?.data?.session?.user || null;
+
+          if (state.requireSupabaseAuth && !currentAuthUser) {
+            isLocked = true;
+            lockViewMode = "auth";
+            render();
+          } else if (state.requireSupabaseAuth && currentAuthUser && !state.pinHash) {
+            unlockApp();
+          }
+
+          supabaseClient.auth.onAuthStateChange((_event, session) => {
+            currentAuthUser = session?.user || null;
+            if (!isLocked && currentTab === "ajustes") render();
+          });
         }
       } catch (e) {
         updateSyncBadge("offline", "Modo Local");
@@ -1727,6 +1751,10 @@
               state.updatedAt = data.updated_at || data.payload.updatedAt || state.updatedAt;
               localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
               hasLocalSavedState = true;
+              if ((state.pinHash || state.requireSupabaseAuth) && !userUnlockedThisSession) {
+                isLocked = true;
+                lockViewMode = state.pinHash ? "pin" : "auth";
+              }
               updateLockIndicator();
               render();
               updateSyncBadge("ok", "Sincronizado");
@@ -2147,6 +2175,8 @@
         renderLockScreen();
         return;
       }
+      const overlay = document.getElementById("lock-overlay");
+      if (overlay) overlay.classList.remove("open");
       try {
         if (currentTab === "hoje") view.innerHTML = renderHoje();
         else if (currentTab === "acervo") view.innerHTML = renderAcervo();
