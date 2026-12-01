@@ -1,84 +1,60 @@
-const CACHE_NAME = "diario-psicanalise-v1";
-const APP_SHELL = [
+const CACHE_NAME = "diario-psi-cache-v3";
+const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
-  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+  "./manifest.webmanifest",
+  "./icon-192.png",
+  "./icon-512.png"
 ];
 
+// Instala o Service Worker e armazena os arquivos essenciais no cache
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      Promise.allSettled(
-        APP_SHELL.map((url) =>
-          fetch(url, { cache: "no-cache" }).then((res) => {
-            if (res && (res.ok || res.type === "opaque")) {
-              return cache.put(url, res);
-            }
-          })
-        )
-      )
-    )
+    caches.open(CACHE_NAME).then((cache) => {
+      return cache.addAll(ASSETS_TO_CACHE);
+    })
   );
   self.skipWaiting();
 });
 
+// Ativa o novo Service Worker e remove versões antigas do cache
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((oldKey) => caches.delete(oldKey))
-      )
-    )
+    caches.keys().then((cacheNames) => {
+      return Promise.all(
+        cacheNames
+          .filter((name) => name !== CACHE_NAME)
+          .map((name) => caches.delete(name))
+      );
+    })
   );
   self.clients.claim();
 });
 
+// Estratégia Network-First com fallback para Cache (ideal para manter o app sempre atualizado e funcional offline)
 self.addEventListener("fetch", (event) => {
-  const { request } = event;
-  if (request.method !== "GET") return;
+  const req = event.request;
 
-  const url = new URL(request.url);
-
-  // Nunca intercepta requisições de banco de dados ou realtime do Supabase
-  if (url.hostname.includes("supabase.co")) {
+  // Ignora requisições que não sejam GET ou chamadas à API do Supabase
+  if (req.method !== "GET" || req.url.includes("supabase.co")) {
     return;
   }
 
-  // Navegação HTML: Network-First com fallback offline para index.html
-  if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.ok) {
-            const copy = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
-          }
-          return networkResponse;
-        })
-        .catch(() =>
-          caches.match("./index.html").then((cached) => cached || caches.match("./"))
-        )
-    );
-    return;
-  }
-
-  // Mesma origem e SDK do Supabase: Network-First com fallback para cache
-  const isSameOrigin = url.origin === self.location.origin;
-  const isSupabaseSdk = url.hostname === "cdn.jsdelivr.net";
-
-  if (isSameOrigin || isSupabaseSdk) {
-    event.respondWith(
-      fetch(request)
-        .then((networkResponse) => {
-          if (networkResponse && (networkResponse.ok || networkResponse.type === "opaque")) {
-            const copy = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return networkResponse;
-        })
-        .catch(() => caches.match(request))
-    );
-  }
+  event.respondWith(
+    fetch(req)
+      .then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+          const responseClone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(req, responseClone);
+          });
+        }
+        return networkResponse;
+      })
+      .catch(() => {
+        return caches.match(req).then((cachedResponse) => {
+          return cachedResponse || caches.match("./index.html");
+        });
+      })
+  );
 });
