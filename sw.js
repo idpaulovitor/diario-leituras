@@ -1,5 +1,5 @@
-const CACHE_NAME = "diario-psi-cache-v3";
-const ASSETS_TO_CACHE = [
+const CACHE_NAME = "diario-psi-cache-v2026-12-01";
+const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
@@ -7,54 +7,74 @@ const ASSETS_TO_CACHE = [
   "./icon-512.png"
 ];
 
-// Instala o Service Worker e armazena os arquivos essenciais no cache
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS_TO_CACHE);
-    })
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(CORE_ASSETS))
+      .catch(() => {})
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
-// Ativa o novo Service Worker e remove versões antigas do cache
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames
-          .filter((name) => name !== CACHE_NAME)
-          .map((name) => caches.delete(name))
-      );
-    })
+    caches.keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key !== CACHE_NAME)
+            .map((key) => caches.delete(key))
+        )
+      )
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-// Estratégia Network-First com fallback para Cache (ideal para manter o app sempre atualizado e funcional offline)
 self.addEventListener("fetch", (event) => {
-  const req = event.request;
+  const { request } = event;
+  if (request.method !== "GET") return;
 
-  // Ignora requisições que não sejam GET ou chamadas à API do Supabase
-  if (req.method !== "GET" || req.url.includes("supabase.co")) {
+  const url = new URL(request.url);
+
+  // Não intercepta chamadas de API/realtime do Supabase
+  if (url.hostname.includes("supabase.co")) {
     return;
   }
 
-  event.respondWith(
-    fetch(req)
-      .then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200) {
-          const responseClone = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(req, responseClone);
-          });
-        }
-        return networkResponse;
+  // Navegação de páginas: tenta rede com fallback offline para index.html
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response && response.ok && url.origin === self.location.origin) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
+          }
+          return response;
+        })
+        .catch(() =>
+          caches.match(request).then((cached) => cached || caches.match("./index.html"))
+        )
+    );
+    return;
+  }
+
+  // Arquivos estáticos: cache-first com revalidação em segundo plano
+  if (url.origin === self.location.origin) {
+    event.respondWith(
+      caches.match(request).then((cached) => {
+        const networkFetch = fetch(request)
+          .then((response) => {
+            if (response && response.ok) {
+              const copy = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+            }
+            return response;
+          })
+          .catch(() => cached);
+
+        return cached || networkFetch;
       })
-      .catch(() => {
-        return caches.match(req).then((cachedResponse) => {
-          return cachedResponse || caches.match("./index.html");
-        });
-      })
-  );
+    );
+  }
 });
