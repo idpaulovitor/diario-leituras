@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Diário Ψ" />
   <title>Diário de Leituras Psicanalíticas</title>
-  <link id="pwa-manifest" rel="manifest" />
-  <link id="pwa-icon" rel="icon" type="image/svg+xml" />
-  <link id="pwa-apple-icon" rel="apple-touch-icon" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -783,7 +783,7 @@
   <div class="container">
     <header class="topbar">
       <div class="topbar-meta">
-        <span>Ψ · CLÍNICA &amp; FORMAÇÃO</span>
+        <span>Ψ · CLÍNICA & FORMAÇÃO</span>
         <div class="topbar-right-meta">
           <span id="sync-status" class="sync-badge"><span class="sync-dot"></span><span id="sync-label">Conectando...</span></span>
           <button id="lock-btn" class="settings-trigger" onclick="handleTopLockClick()" title="Bloquear acesso" aria-label="Bloquear acesso">🔓</button>
@@ -849,7 +849,7 @@
   <div id="zen-overlay" class="zen-overlay">
     <div class="row-between">
       <div>
-        <div class="card-label" style="color:var(--gold);">Modo Foco · Escuta &amp; Leitura</div>
+        <div class="card-label" style="color:var(--gold);">Modo Foco · Escuta & Leitura</div>
         <div id="zen-title" class="book-title"></div>
       </div>
       <button class="sm" onclick="closeZen()">Sair (Esc)</button>
@@ -871,38 +871,9 @@
 
   <script>
     // =========================================================================
-    // 1. PWA MANIFEST & SERVICE WORKER (INSTALAÇÃO + OFFLINE)
+    // 1. PWA SERVICE WORKER (INSTALAÇÃO + OFFLINE)
     // =========================================================================
     (function setupPWA() {
-      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-        <rect width="512" height="512" rx="112" fill="#090b0f"/>
-        <rect x="36" y="36" width="440" height="440" rx="88" fill="#10141c" stroke="#d4af6a" stroke-width="14"/>
-        <text x="256" y="320" text-anchor="middle" font-family="Georgia, serif" font-size="240" font-weight="bold" fill="#d4af6a">Ψ</text>
-      </svg>`;
-      const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
-      document.getElementById("pwa-icon").href = iconUrl;
-      document.getElementById("pwa-apple-icon").href = iconUrl;
-
-      const startUrl = window.location.href.split("#")[0];
-      const scopeUrl = startUrl.substring(0, startUrl.lastIndexOf("/") + 1);
-      const manifestObj = {
-        name: "Diário de Leituras Psicanalíticas",
-        short_name: "Diário Ψ",
-        description: "Agenda de leituras psicanalíticas e rotinas IBRAPSI, ABRAFP e PCO com sincronização offline e em tempo real.",
-        start_url: startUrl,
-        scope: scopeUrl,
-        display: "standalone",
-        background_color: "#090b0f",
-        theme_color: "#090b0f",
-        orientation: "portrait",
-        icons: [
-          { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
-          { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
-        ]
-      };
-      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
-      document.getElementById("pwa-manifest").href = URL.createObjectURL(manifestBlob);
-
       const isLocalHost = location.hostname === "localhost" || location.hostname === "127.0.0.1";
       if ("serviceWorker" in navigator && (location.protocol === "https:" || isLocalHost)) {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
@@ -1581,11 +1552,11 @@
     // =========================================================================
     function esc(str) {
       return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """)
+        .replace(/'/g, "'");
     }
 
     function getAllAvailableAxes() {
@@ -2132,7 +2103,7 @@
         <div class="row-between" style="margin-bottom:12px;">
           <div>
             <div class="card-label">Caderno Teórico</div>
-            <h2 style="font-family:var(--font-serif);font-size:18px;">Fichamento &amp; Citações (${state.notes.length})</h2>
+            <h2 style="font-family:var(--font-serif);font-size:18px;">Fichamento & Citações (${state.notes.length})</h2>
           </div>
           <button class="solid sm" onclick="openNoteForm()">+ Nova Ficha</button>
         </div>
@@ -2240,7 +2211,7 @@
         <div class="row-between" style="margin-bottom:10px;">
           <div>
             <div class="card-label">Configurações do Sistema</div>
-            <h2 style="font-family:var(--font-serif);font-size:18px;">Segurança, Sincronização &amp; Backup</h2>
+            <h2 style="font-family:var(--font-serif);font-size:18px;">Segurança, Sincronização & Backup</h2>
           </div>
           <button class="sm" onclick="switchTab(previousTab || 'hoje')">← Voltar</button>
         </div>
@@ -2313,7 +2284,7 @@
 
         <!-- Nuvem & Backup -->
         <div class="card">
-          <div class="card-label">Nuvem &amp; Backup Automático</div>
+          <div class="card-label">Nuvem & Backup Automático</div>
           <h3 style="font-family:var(--font-serif);font-size:16px;margin-bottom:6px;">Supabase Tempo Real + Offline-First</h3>
           <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;">
             Seus registros são gravados instantaneamente no dispositivo mesmo sem internet e sincronizados automaticamente assim que a conexão volta, preservando seus dados existentes em futuras atualizações.
@@ -2327,7 +2298,7 @@
             <input id="cfg-key" value="${esc(state.supabaseKey)}" />
           </div>
           <div class="btn-row">
-            <button class="solid" onclick="saveSupabaseConfig()">Salvar &amp; Sincronizar</button>
+            <button class="solid" onclick="saveSupabaseConfig()">Salvar & Sincronizar</button>
             <button class="gold" onclick="pushToSupabase()">Enviar Backup Agora</button>
             <button onclick="pullFromSupabase(true)">Baixar da Nuvem</button>
           </div>
@@ -2349,7 +2320,7 @@
 
         <!-- Portabilidade -->
         <div class="card">
-          <div class="card-label">Aplicativo &amp; Portabilidade</div>
+          <div class="card-label">Aplicativo & Portabilidade</div>
           <div class="btn-row">
             <button class="gold" onclick="triggerInstall()">Instalar App (PWA)</button>
             <button onclick="exportJson()">Exportar Backup JSON</button>
