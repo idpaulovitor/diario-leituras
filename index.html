@@ -115,7 +115,6 @@
     .sync-badge.offline { color: var(--danger); border-color: rgba(248, 113, 113, 0.3); }
     .sync-badge.offline .sync-dot { background: var(--danger); }
 
-    /* Botões Discretos do Topo */
     .settings-trigger {
       width: 26px;
       height: 26px;
@@ -159,7 +158,6 @@
       color: #f6f8fc;
     }
 
-    /* Desktop Top Icon Nav */
     .top-nav-desktop {
       display: none;
       align-items: center;
@@ -234,7 +232,6 @@
       margin-top: 12px;
     }
 
-    /* Buttons & External Link Buttons */
     button, .ext-link-btn {
       appearance: none;
       border: 1px solid var(--border);
@@ -681,32 +678,17 @@
       margin: 16px 0;
     }
 
-    /* Lock Screen Overlay (sem role=dialog para não ser ocultado por extensões) */
-    .lock-screen-shell {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      background: radial-gradient(circle at top, #131926 0%, #07090d 82%);
-      z-index: 200;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-    }
-
-    .lock-screen-shell.open { display: flex !important; }
-
+    /* Cartão de Bloqueio Inline (renderizado diretamente em #app-view) */
     .lock-card {
       width: 100%;
-      max-width: 360px;
+      max-width: 370px;
+      margin: 26px auto;
       background: var(--surface);
       border: 1px solid var(--gold-border);
       border-radius: 18px;
-      padding: 22px 18px;
+      padding: 24px 18px;
       text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
     }
 
     .lock-emblem {
@@ -868,11 +850,6 @@
   <div id="toast" class="toast"></div>
   <input type="file" id="import-json-input" accept=".json,application/json" style="display:none" onchange="handleImportJson(event)" />
 
-  <!-- Tela de Bloqueio (PIN / Supabase Auth) -->
-  <div id="lock-overlay" class="lock-screen-shell">
-    <div id="lock-card" class="lock-card"></div>
-  </div>
-
   <div class="container">
     <header class="topbar">
       <div class="topbar-meta">
@@ -1000,7 +977,7 @@
 
       const isLocalHost = location.hostname === "localhost" || location.hostname === "127.0.0.1";
       if ("serviceWorker" in navigator && (location.protocol === "https:" || isLocalHost)) {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        navigator.serviceWorker.register("./sw.js").then((reg) => reg.update()).catch(() => {});
       }
     })();
 
@@ -1286,7 +1263,7 @@
     }
 
     // =========================================================================
-    // 3. SEGURANÇA: BLOQUEIO POR PIN OFFLINE & SUPABASE AUTH
+    // 3. SEGURANÇA: BLOQUEIO POR PIN OFFLINE & SUPABASE AUTH (INLINE)
     // =========================================================================
     async function hashPin(pin) {
       const text = "diario_psi_salt_" + String(pin).trim();
@@ -1314,6 +1291,10 @@
     }
 
     function handleTopLockClick() {
+      if (isLocked) {
+        showToast("Digite seu PIN abaixo para desbloquear.");
+        return;
+      }
       if (state.pinHash || state.requireSupabaseAuth) {
         lockApp();
       } else {
@@ -1330,7 +1311,6 @@
       lockErrorMsg = "";
       lockViewMode = state.pinHash ? "pin" : "auth";
       render();
-      renderLockScreen();
     }
 
     function unlockApp() {
@@ -1338,15 +1318,13 @@
       userUnlockedThisSession = true;
       pinInputBuffer = "";
       lockErrorMsg = "";
-      const overlay = document.getElementById("lock-overlay");
-      if (overlay) overlay.classList.remove("open");
       render();
     }
 
     function triggerLockShake(msg) {
       lockErrorMsg = msg;
       pinInputBuffer = "";
-      renderLockScreen();
+      render();
       const card = document.getElementById("lock-card");
       if (card) {
         card.classList.remove("shake");
@@ -1357,11 +1335,11 @@
 
     async function appendPinDigit(digit) {
       if (!isLocked || lockViewMode !== "pin") return;
-      const maxLen = state.pinLength || 4;
+      const maxLen = Number(state.pinLength) || 4;
       if (pinInputBuffer.length >= maxLen) return;
       pinInputBuffer += String(digit);
       lockErrorMsg = "";
-      renderLockScreen();
+      render();
       if (pinInputBuffer.length === maxLen) {
         await verifyEnteredPin();
       }
@@ -1371,7 +1349,7 @@
       if (!isLocked || lockViewMode !== "pin") return;
       pinInputBuffer = pinInputBuffer.slice(0, -1);
       lockErrorMsg = "";
-      renderLockScreen();
+      render();
     }
 
     async function verifyEnteredPin() {
@@ -1381,7 +1359,7 @@
         if (state.requireSupabaseAuth && !currentAuthUser) {
           lockViewMode = "auth";
           lockErrorMsg = "PIN confirmado. Entre com sua conta Supabase para liberar.";
-          renderLockScreen();
+          render();
         } else {
           unlockApp();
         }
@@ -1394,19 +1372,10 @@
       lockViewMode = mode;
       lockErrorMsg = "";
       pinInputBuffer = "";
-      renderLockScreen();
+      render();
     }
 
-    function renderLockScreen() {
-      const overlay = document.getElementById("lock-overlay");
-      const card = document.getElementById("lock-card");
-      if (!overlay || !card) return;
-      if (!isLocked) {
-        overlay.classList.remove("open");
-        return;
-      }
-      overlay.classList.add("open");
-
+    function renderLockViewHtml() {
       const maxLen = Number(state.pinLength) || 4;
       const dotsHtml = Array.from({ length: maxLen }, (_, idx) =>
         `<span class="pin-dot ${idx < pinInputBuffer.length ? "filled" : ""}"></span>`
@@ -1415,27 +1384,31 @@
       const canFallbackAuth = Boolean(supabaseClient);
 
       if (lockViewMode === "pin" && state.pinHash) {
-        card.innerHTML = `
-          <div class="lock-emblem">Ψ</div>
-          <div class="card-label" style="color:var(--gold);">Acesso Protegido</div>
-          <h2 style="font-family:var(--font-serif);font-size:18px;margin-bottom:2px;">Diário de Leituras</h2>
-          <p style="font-size:12px;color:var(--text-muted);">Digite seu PIN de ${maxLen} dígitos para desbloquear</p>
-          <div class="pin-dots">${dotsHtml}</div>
-          <div style="min-height:18px;font-size:12px;color:var(--danger);margin-top:4px;">${esc(lockErrorMsg)}</div>
-          <div class="pin-keypad">
-            ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button type="button" class="pin-key" onclick="appendPinDigit(${n})">${n}</button>`).join("")}
-            <button type="button" class="pin-key action" onclick="backspacePinDigit()">Apagar</button>
-            <button type="button" class="pin-key" onclick="appendPinDigit(0)">0</button>
-            <button type="button" class="pin-key action" style="color:var(--gold);" onclick="verifyEnteredPin()">Entrar</button>
-          </div>
-          ${canFallbackAuth ? `
-            <div style="margin-top:14px;">
-              <button type="button" class="ghost xs" onclick="switchLockView('auth')">Desbloquear via Conta Supabase</button>
+        return `
+          <div id="lock-card" class="lock-card">
+            <div class="lock-emblem">Ψ</div>
+            <div class="card-label" style="color:var(--gold);">Acesso Protegido</div>
+            <h2 style="font-family:var(--font-serif);font-size:18px;margin-bottom:2px;">Diário de Leituras</h2>
+            <p style="font-size:12px;color:var(--text-muted);">Digite seu PIN de ${maxLen} dígitos para desbloquear</p>
+            <div class="pin-dots">${dotsHtml}</div>
+            <div style="min-height:18px;font-size:12px;color:var(--danger);margin-top:4px;">${esc(lockErrorMsg)}</div>
+            <div class="pin-keypad">
+              ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button type="button" class="pin-key" onclick="appendPinDigit(${n})">${n}</button>`).join("")}
+              <button type="button" class="pin-key action" onclick="backspacePinDigit()">Apagar</button>
+              <button type="button" class="pin-key" onclick="appendPinDigit(0)">0</button>
+              <button type="button" class="pin-key action" style="color:var(--gold);" onclick="verifyEnteredPin()">Entrar</button>
             </div>
-          ` : ""}
+            ${canFallbackAuth ? `
+              <div style="margin-top:14px;">
+                <button type="button" class="ghost xs" onclick="switchLockView('auth')">Desbloquear via Conta Supabase</button>
+              </div>
+            ` : ""}
+          </div>
         `;
-      } else {
-        card.innerHTML = `
+      }
+
+      return `
+        <div id="lock-card" class="lock-card">
           <div class="lock-emblem">Ψ</div>
           <div class="card-label" style="color:var(--gold);">Autenticação Supabase</div>
           <h2 style="font-family:var(--font-serif);font-size:18px;margin-bottom:4px;">Entrar no Diário</h2>
@@ -1455,21 +1428,21 @@
               <button type="button" class="ghost xs" onclick="switchLockView('pin')">← Voltar para o PIN</button>
             </div>
           ` : ""}
-        `;
-      }
+        </div>
+      `;
     }
 
     async function submitLockAuth() {
       if (!supabaseClient) {
         lockErrorMsg = "Configure o Supabase antes de usar login por e-mail.";
-        renderLockScreen();
+        render();
         return;
       }
       const email = document.getElementById("lock-auth-email")?.value.trim();
       const password = document.getElementById("lock-auth-pass")?.value || "";
       if (!email || !password) {
         lockErrorMsg = "Preencha e-mail e senha.";
-        renderLockScreen();
+        render();
         return;
       }
       const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
@@ -1607,7 +1580,7 @@
     }
 
     // =========================================================================
-    // 4. SINCRONIZAÇÃO SUPABASE (SEM TRAVA DE NAVIGATOR LOCK)
+    // 4. SINCRONIZAÇÃO SUPABASE COM TIMEOUT DE SEGURANÇA
     // =========================================================================
     function updateSyncBadge(status, text) {
       const el = document.getElementById("sync-status");
@@ -1615,6 +1588,13 @@
       if (!el || !label) return;
       el.className = "sync-badge " + status;
       label.textContent = text;
+    }
+
+    function withTimeout(promise, ms = 4500) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))
+      ]);
     }
 
     async function initSupabase() {
@@ -1639,10 +1619,7 @@
         }
 
         if (supabaseClient.auth && typeof supabaseClient.auth.getSession === "function") {
-          const sessionRes = await Promise.race([
-            supabaseClient.auth.getSession(),
-            new Promise((resolve) => setTimeout(() => resolve({ data: { session: null } }), 3000))
-          ]);
+          const sessionRes = await withTimeout(supabaseClient.auth.getSession(), 3000).catch(() => null);
           currentAuthUser = sessionRes?.data?.session?.user || null;
 
           if (state.requireSupabaseAuth && !currentAuthUser) {
@@ -1705,13 +1682,16 @@
       }
       if (!supabaseClient) return;
       try {
-        const { error } = await supabaseClient
-          .from("reading_diaries")
-          .upsert({
-            user_id: USER_RECORD_ID,
-            payload: state,
-            updated_at: state.updatedAt
-          }, { onConflict: "user_id" });
+        const { error } = await withTimeout(
+          supabaseClient
+            .from("reading_diaries")
+            .upsert({
+              user_id: USER_RECORD_ID,
+              payload: state,
+              updated_at: state.updatedAt
+            }, { onConflict: "user_id" }),
+          5000
+        );
 
         if (error) {
           updateSyncBadge("offline", "Erro sync (" + (error.code || "DB") + ")");
@@ -1726,15 +1706,19 @@
 
     async function pullFromSupabase(manualFeedback = false) {
       if (!navigator.onLine || !supabaseClient) {
+        updateSyncBadge("offline", "Offline · Salvo local");
         if (manualFeedback) showToast("Sem conexão para verificar a nuvem.");
         return;
       }
       try {
-        const { data, error } = await supabaseClient
-          .from("reading_diaries")
-          .select("payload, updated_at")
-          .eq("user_id", USER_RECORD_ID)
-          .maybeSingle();
+        const { data, error } = await withTimeout(
+          supabaseClient
+            .from("reading_diaries")
+            .select("payload, updated_at")
+            .eq("user_id", USER_RECORD_ID)
+            .maybeSingle(),
+          5000
+        );
 
         if (error) {
           updateSyncBadge("offline", "Erro leitura DB");
@@ -1776,7 +1760,7 @@
           if (manualFeedback) showToast("Nenhum registro anterior encontrado na nuvem.");
         }
       } catch (e) {
-        updateSyncBadge("offline", "Modo Offline");
+        updateSyncBadge("offline", "Modo Local");
       }
     }
 
@@ -2126,6 +2110,7 @@
     // 6. NAVEGAÇÃO E RENDERIZAÇÃO
     // =========================================================================
     function switchTab(tab) {
+      if (isLocked) return;
       if (tab !== "ajustes") previousTab = tab;
       currentTab = tab;
       document.querySelectorAll(".nav-item, .top-nav-btn, #settings-btn").forEach((b) => {
@@ -2135,6 +2120,7 @@
     }
 
     function toggleSettingsTab() {
+      if (isLocked) return;
       if (currentTab === "ajustes") {
         switchTab(previousTab || "hoje");
       } else {
@@ -2171,12 +2157,9 @@
       const view = document.getElementById("app-view");
       if (!view) return;
       if (isLocked) {
-        view.innerHTML = "";
-        renderLockScreen();
+        view.innerHTML = renderLockViewHtml();
         return;
       }
-      const overlay = document.getElementById("lock-overlay");
-      if (overlay) overlay.classList.remove("open");
       try {
         if (currentTab === "hoje") view.innerHTML = renderHoje();
         else if (currentTab === "acervo") view.innerHTML = renderAcervo();
@@ -2629,7 +2612,6 @@
           <button class="sm" onclick="switchTab(previousTab || 'hoje')">← Voltar</button>
         </div>
 
-        <!-- Bloqueio por PIN (Offline-First) -->
         <div class="card" style="border-color: ${hasPin ? "var(--gold-border)" : "var(--border)"};">
           <div class="row-between">
             <span class="card-label" style="color:var(--gold);">Bloqueio por PIN (100% Offline)</span>
@@ -2656,7 +2638,6 @@
           ` : ""}
         </div>
 
-        <!-- Conta Supabase Auth -->
         <div class="card">
           <div class="row-between">
             <span class="card-label">Autenticação Supabase Auth</span>
@@ -2695,7 +2676,6 @@
           `}
         </div>
 
-        <!-- Nuvem & Backup -->
         <div class="card">
           <div class="card-label">Nuvem & Backup Automático</div>
           <h3 style="font-family:var(--font-serif);font-size:16px;margin-bottom:6px;">Supabase Tempo Real + Offline-First</h3>
@@ -2717,7 +2697,6 @@
           </div>
         </div>
 
-        <!-- Preferências de Uso -->
         <div class="card">
           <div class="card-label">Preferências de Uso</div>
           <div class="row-between" style="margin-top:6px;">
@@ -2731,7 +2710,6 @@
           </div>
         </div>
 
-        <!-- Portabilidade -->
         <div class="card">
           <div class="card-label">Aplicativo & Portabilidade</div>
           <div class="btn-row">
