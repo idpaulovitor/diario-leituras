@@ -2,8 +2,9 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#090b0f" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Diário Ψ" />
@@ -39,7 +40,12 @@
       --font-serif: Georgia, "Times New Roman", serif;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     html, body {
       max-width: 100%;
@@ -246,6 +252,7 @@
       padding: 8px 12px;
       border-radius: var(--radius-sm);
       cursor: pointer;
+      touch-action: manipulation;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -460,12 +467,8 @@
       color: var(--success);
     }
 
-    .badge.clickable {
-      cursor: pointer;
-    }
-    .badge.clickable:hover {
-      filter: brightness(1.12);
-    }
+    .badge.clickable { cursor: pointer; }
+    .badge.clickable:hover { filter: brightness(1.12); }
 
     .progress-bar {
       width: 100%;
@@ -487,13 +490,8 @@
     .progress-fill.green { background: var(--success); }
 
     /* Routines */
-    .routine-card {
-      border-left: 3px solid var(--accent);
-    }
-
-    .routine-card.done-today {
-      border-left-color: var(--success);
-    }
+    .routine-card { border-left: 3px solid var(--accent); }
+    .routine-card.done-today { border-left-color: var(--success); }
 
     .timer-display {
       font-variant-numeric: tabular-nums;
@@ -816,7 +814,7 @@
   </style>
 </head>
 <body>
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <input type="file" id="import-json-input" accept=".json,application/json" style="display:none" onchange="handleImportJson(event)" />
 
   <!-- Tela de Bloqueio (PIN / Supabase Auth) -->
@@ -872,12 +870,12 @@
   </nav>
 
   <!-- Modal Formulário / Sessão -->
-  <div id="modal-main" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-main')">
+  <div id="modal-main" class="modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this) closeModal('modal-main')">
     <div class="modal-box" id="modal-main-body"></div>
   </div>
 
   <!-- Modal Segunda Confirmação -->
-  <div id="modal-confirm" class="modal-backdrop" onclick="if(event.target===this) resolveConfirm(false)">
+  <div id="modal-confirm" class="modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this) resolveConfirm(false)">
     <div class="modal-box" style="max-width:390px">
       <div class="card-label" style="color:var(--gold);">Confirmação</div>
       <h3 id="confirm-title" style="font-size:16px;margin-bottom:6px;">Confirmar ação?</h3>
@@ -890,7 +888,7 @@
   </div>
 
   <!-- Modo Foco (Zen) -->
-  <div id="zen-overlay" class="zen-overlay">
+  <div id="zen-overlay" class="zen-overlay" role="dialog" aria-modal="true">
     <div>
       <div class="row-between">
         <div>
@@ -990,6 +988,7 @@
         showToast("Abra o menu do navegador (⋮) e toque em 'Instalar aplicativo' ou 'Criar atalho'.");
       }
     }
+
     // =========================================================================
     // 2. CONFIGURAÇÃO SUPABASE & ESTADO LOCAL-FIRST NÃO-DESTRUTIVO
     // =========================================================================
@@ -1131,6 +1130,7 @@
     let realtimeChannel = null;
     let syncTimeout = null;
     let pendingSync = false;
+    let isPullingCloud = false;
     let lastReversedUndo = null;
 
     // Estados de Segurança (PIN + Supabase Auth)
@@ -1316,7 +1316,10 @@
     }
 
     async function verifyEnteredPin() {
-      if (!pinInputBuffer) return;
+      if (!pinInputBuffer) {
+        triggerLockShake("Digite seu PIN para entrar.");
+        return;
+      }
       const candidateHash = await hashPin(pinInputBuffer);
       if (candidateHash === state.pinHash) {
         if (state.requireSupabaseAuth && !currentAuthUser) {
@@ -1632,7 +1635,7 @@
         });
 
         if (navigator.onLine) {
-          pullFromSupabase(false, 2500);
+          await pullFromSupabase(false, 2500);
           setupRealtime();
         } else {
           updateSyncBadge("offline", "Offline · Salvo local");
@@ -1659,7 +1662,7 @@
             if (!remote || !remote.payload) return;
             const remoteTime = new Date(remote.updated_at || remote.payload.updatedAt || 0).getTime();
             const localTime = new Date(state.updatedAt || 0).getTime();
-            if (remoteTime > localTime + 800 && !pendingSync) {
+            if (remoteTime > localTime + 800 && !pendingSync && !isPullingCloud) {
               state = mergePreservingUserData(DEFAULT_STATE, remote.payload);
               state.updatedAt = remote.updated_at || remote.payload.updatedAt || state.updatedAt;
               localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1698,6 +1701,7 @@
         );
 
         if (error) {
+          pendingSync = true;
           updateSyncBadge("offline", "Offline · Salvo local");
         } else {
           pendingSync = false;
@@ -1710,11 +1714,13 @@
     }
 
     async function pullFromSupabase(manualFeedback = false, timeoutMs = 4500) {
+      if (isPullingCloud) return;
       if (!navigator.onLine || !supabaseClient) {
         updateSyncBadge("offline", "Offline · Salvo local");
         if (manualFeedback) showToast("Sem conexão para verificar a nuvem.");
         return;
       }
+      isPullingCloud = true;
       try {
         const { data, error } = await withTimeout(
           supabaseClient
@@ -1734,22 +1740,20 @@
           const remoteTime = new Date(data.updated_at || data.payload.updatedAt || 0).getTime();
           const localTime = new Date(state.updatedAt || 0).getTime();
 
-          if (!hasLocalSavedState || remoteTime > localTime) {
-            if (!pendingSync) {
-              state = mergePreservingUserData(DEFAULT_STATE, data.payload);
-              state.updatedAt = data.updated_at || data.payload.updatedAt || state.updatedAt;
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-              hasLocalSavedState = true;
-              updateLockIndicator();
-              render();
-              updateSyncBadge("ok", "Sincronizado");
-              if (manualFeedback) showToast("Dados atualizados a partir da nuvem!");
-            }
-          } else if (localTime > remoteTime && hasLocalSavedState && state.updatedAt !== EPOCH_DATE) {
+          if (!hasLocalSavedState || (remoteTime > localTime && !pendingSync)) {
+            state = mergePreservingUserData(DEFAULT_STATE, data.payload);
+            state.updatedAt = data.updated_at || data.payload.updatedAt || state.updatedAt;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            hasLocalSavedState = true;
+            updateLockIndicator();
+            render();
+            updateSyncBadge("ok", "Sincronizado");
+            if (manualFeedback) showToast("Dados atualizados a partir da nuvem!");
+          } else if ((localTime > remoteTime || pendingSync) && hasLocalSavedState && state.updatedAt !== EPOCH_DATE) {
             await pushToSupabase();
             if (manualFeedback) showToast("Dados locais mais recentes enviados para a nuvem.");
           } else {
-            updateSyncBadge("ok", "Sincronizado");
+            updateSyncBadge(pendingSync ? "pending" : "ok", pendingSync ? "Sincronizando..." : "Sincronizado");
             if (manualFeedback) showToast("Os registros já estão sincronizados.");
           }
         } else {
@@ -1763,6 +1767,8 @@
       } catch (e) {
         updateSyncBadge("offline", "Offline · Salvo local");
         if (manualFeedback) showToast("Rede lenta ou sem internet · usando dados locais.");
+      } finally {
+        isPullingCloud = false;
       }
     }
 
@@ -1814,6 +1820,13 @@
     function isSafeUrl(url) {
       const trimmed = String(url || "").trim();
       return /^https?:\/\//i.test(trimmed);
+    }
+
+    function formatSafeDateTime(rawDate) {
+      if (!rawDate) return "Data não informada";
+      const d = new Date(rawDate);
+      if (Number.isNaN(d.getTime())) return String(rawDate);
+      return d.toLocaleString("pt-BR");
     }
 
     function getAllAvailableAxes() {
@@ -2643,13 +2656,41 @@
       `;
     }
 
-    function renderFichamento() {
-      const q = (window._fichaQuery || "").toLowerCase();
+    function getFilteredNotesHtml(queryStr = "") {
+      const q = String(queryStr || "").toLowerCase();
       const filtered = state.notes.filter((n) =>
         (n.title || "").toLowerCase().includes(q) ||
         (n.content || "").toLowerCase().includes(q) ||
         (n.page || "").toLowerCase().includes(q)
       );
+      return filtered.map((n) => `
+        <div class="card">
+          <div class="row-between">
+            <strong style="font-family:var(--font-serif);font-size:14.5px;color:var(--gold);">${esc(n.title)}</strong>
+            <span class="badge">${n.page ? esc(n.page) : esc(formatSafeDateTime(n.date))}</span>
+          </div>
+          <p style="font-size:13px;margin-top:8px;text-align:justify;hyphens:auto;color:#dbe4f3;white-space:pre-line;">${esc(n.content)}</p>
+          <div class="btn-row">
+            <button class="xs" onclick="copyNoteText('${n.id}')">Copiar citação</button>
+            <button class="xs" onclick="openNoteForm('${n.id}')">Editar</button>
+            <button class="xs danger" onclick="deleteNote('${n.id}')">Excluir</button>
+          </div>
+        </div>
+      `).join("") || `<div class="card"><p class="book-author">Nenhuma ficha registrada ainda. Suas anotações de leitura aparecem aqui automaticamente.</p></div>`;
+    }
+
+    function onFichaSearchInput(val) {
+      window._fichaQuery = val;
+      const listEl = document.getElementById("fichas-list-container");
+      if (listEl) {
+        listEl.innerHTML = getFilteredNotesHtml(val);
+      } else {
+        render();
+      }
+    }
+
+    function renderFichamento() {
+      const q = window._fichaQuery || "";
       return `
         <div class="row-between" style="margin-bottom:12px;">
           <div>
@@ -2659,22 +2700,9 @@
           <button class="solid sm" onclick="openNoteForm()">+ Nova Ficha</button>
         </div>
         <div class="field">
-          <input type="search" placeholder="Pesquisar por autor, conceito, obra ou página..." value="${esc(window._fichaQuery || "")}" oninput="window._fichaQuery=this.value;render()" />
+          <input id="ficha-search-input" type="search" placeholder="Pesquisar por autor, conceito, obra ou página..." value="${esc(q)}" oninput="onFichaSearchInput(this.value)" />
         </div>
-        ${filtered.map((n) => `
-          <div class="card">
-            <div class="row-between">
-              <strong style="font-family:var(--font-serif);font-size:14.5px;color:var(--gold);">${esc(n.title)}</strong>
-              <span class="badge">${n.page ? esc(n.page) : esc(n.date)}</span>
-            </div>
-            <p style="font-size:13px;margin-top:8px;text-align:justify;hyphens:auto;color:#dbe4f3;white-space:pre-line;">${esc(n.content)}</p>
-            <div class="btn-row">
-              <button class="xs" onclick="copyNoteText('${n.id}')">Copiar citação</button>
-              <button class="xs" onclick="openNoteForm('${n.id}')">Editar</button>
-              <button class="xs danger" onclick="deleteNote('${n.id}')">Excluir</button>
-            </div>
-          </div>
-        `).join("") || `<div class="card"><p class="book-author">Nenhuma ficha registrada ainda. Suas anotações de leitura aparecem aqui automaticamente.</p></div>`}
+        <div id="fichas-list-container">${getFilteredNotesHtml(q)}</div>
       `;
     }
 
@@ -2753,7 +2781,7 @@
                 <button class="xs danger" onclick="reverseSession('${s.id}')">Estornar</button>
               </div>
             </div>
-            <div class="book-author" style="margin-top:4px;">${new Date(s.date).toLocaleString("pt-BR")} ${s.note ? "· " + esc(s.note) : ""}</div>
+            <div class="book-author" style="margin-top:4px;">${esc(formatSafeDateTime(s.date))} ${s.note ? "· " + esc(s.note) : ""}</div>
           </div>
         `).join("") || `<div class="card"><p class="book-author">Nenhuma sessão registrada ainda.</p></div>`}
       `;
@@ -3659,10 +3687,12 @@
 
     function exportJson() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
+      a.href = url;
       a.download = `backup-diario-psicanalise-${getLocalDateKey()}.json`;
       a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
     }
 
     function handleImportJson(event) {
