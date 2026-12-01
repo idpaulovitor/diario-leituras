@@ -1,4 +1,4 @@
-const CACHE_NAME = "diario-psi-cache-v2026-12-01";
+const CACHE_NAME = "diario-psi-cache-v1";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -9,25 +9,22 @@ const CORE_ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(CORE_ASSETS))
-      .catch(() => {})
-      .then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
   );
+  self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys()
-      .then((keys) =>
-        Promise.all(
-          keys
-            .filter((key) => key !== CACHE_NAME)
-            .map((key) => caches.delete(key))
-        )
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
       )
-      .then(() => self.clients.claim())
+    )
   );
+  self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
@@ -36,20 +33,18 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
 
-  // Não intercepta chamadas de API/realtime do Supabase
-  if (url.hostname.includes("supabase.co")) {
+  // Nunca intercepta chamadas para APIs externas (ex.: Supabase)
+  if (url.origin !== self.location.origin) {
     return;
   }
 
-  // Navegação de páginas: tenta rede com fallback offline para index.html
+  // Navegação / HTML: tenta rede com fallback para cache e index.html
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response && response.ok && url.origin === self.location.origin) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
-          }
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
           return response;
         })
         .catch(() =>
@@ -59,22 +54,20 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Arquivos estáticos: cache-first com revalidação em segundo plano
-  if (url.origin === self.location.origin) {
-    event.respondWith(
-      caches.match(request).then((cached) => {
-        const networkFetch = fetch(request)
-          .then((response) => {
-            if (response && response.ok) {
-              const copy = response.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-            }
-            return response;
-          })
-          .catch(() => cached);
+  // Demais arquivos locais: stale-while-revalidate
+  event.respondWith(
+    caches.match(request).then((cached) => {
+      const networkFetch = fetch(request)
+        .then((response) => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(() => cached);
 
-        return cached || networkFetch;
-      })
-    );
-  }
+      return cached || networkFetch;
+    })
+  );
 });
