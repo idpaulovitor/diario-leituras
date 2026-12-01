@@ -924,34 +924,25 @@
     // 1. PWA MANIFEST & SERVICE WORKER (INSTALAÇÃO + OFFLINE + ATUALIZAÇÃO)
     // =========================================================================
     (function setupPWA() {
-      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-        <rect width="512" height="512" rx="112" fill="#090b0f"/>
-        <rect x="36" y="36" width="440" height="440" rx="88" fill="#10141c" stroke="#d4af6a" stroke-width="14"/>
-        <text x="256" y="320" text-anchor="middle" font-family="Georgia, serif" font-size="240" font-weight="bold" fill="#d4af6a">Ψ</text>
-      </svg>`;
-      const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
-      document.getElementById("pwa-icon").href = iconUrl;
-      document.getElementById("pwa-apple-icon").href = iconUrl;
+      const manifestLink = document.getElementById("pwa-manifest");
+      const iconLink = document.getElementById("pwa-icon");
+      const appleIconLink = document.getElementById("pwa-apple-icon");
 
-      const startUrl = window.location.href.split("#")[0];
-      const scopeUrl = startUrl.substring(0, startUrl.lastIndexOf("/") + 1);
-      const manifestObj = {
-        name: "Diário de Leituras Psicanalíticas",
-        short_name: "Diário Ψ",
-        description: "Agenda de leituras psicanalíticas e rotinas IBRAPSI, ABRAFP e PCO com sincronização offline e em tempo real.",
-        start_url: startUrl,
-        scope: scopeUrl,
-        display: "standalone",
-        background_color: "#090b0f",
-        theme_color: "#090b0f",
-        orientation: "portrait",
-        icons: [
-          { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
-          { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
-        ]
-      };
-      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
-      document.getElementById("pwa-manifest").href = URL.createObjectURL(manifestBlob);
+      if (manifestLink) {
+        manifestLink.setAttribute("rel", "manifest");
+        manifestLink.setAttribute("href", "./manifest.webmanifest");
+      }
+      if (iconLink) {
+        iconLink.setAttribute("rel", "icon");
+        iconLink.setAttribute("type", "image/png");
+        iconLink.setAttribute("sizes", "192x192");
+        iconLink.setAttribute("href", "./icon-192.png");
+      }
+      if (appleIconLink) {
+        appleIconLink.setAttribute("rel", "apple-touch-icon");
+        appleIconLink.setAttribute("sizes", "512x512");
+        appleIconLink.setAttribute("href", "./icon-512.png");
+      }
 
       const isLocalHost = location.hostname === "localhost" || location.hostname === "127.0.0.1";
       if ("serviceWorker" in navigator && (location.protocol === "https:" || isLocalHost)) {
@@ -999,7 +990,6 @@
         showToast("Abra o menu do navegador (⋮) e toque em 'Instalar aplicativo' ou 'Criar atalho'.");
       }
     }
-
     // =========================================================================
     // 2. CONFIGURAÇÃO SUPABASE & ESTADO LOCAL-FIRST NÃO-DESTRUTIVO
     // =========================================================================
