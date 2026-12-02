@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta id="meta-theme-color" name="theme-color" content="#090b0f" />
+  <meta name="theme-color" content="#090b0f" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -30,48 +30,46 @@
       --gold-border: rgba(212, 175, 106, 0.36);
       --accent: #5b9bd5;
       --accent-soft: rgba(91, 155, 213, 0.14);
-      --accent-text: #9ec8f0;
+      --accent-text: #b7d7f5;
       --success: #34d399;
       --success-soft: rgba(52, 211, 153, 0.13);
       --warning: #fbbf24;
       --danger: #f87171;
       --danger-soft: rgba(248, 113, 113, 0.13);
       --nav-bg: rgba(13, 17, 24, 0.96);
-      --callout-text: #cbd5e1;
-      --note-text: #dbe4f3;
-      --solid-text: #0c0e12;
+      --backdrop-bg: rgba(4, 6, 10, 0.82);
+      --zen-bg: radial-gradient(circle at top, #121722 0%, #07090d 75%);
       --radius: 14px;
       --radius-sm: 10px;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       --font-serif: Georgia, "Times New Roman", serif;
     }
 
-    html[data-theme="sepia"] {
-      --bg: #f4efe6;
-      --surface: #fbf8f2;
-      --surface-2: #f1eadc;
-      --surface-3: #e6dccb;
-      --border: #dcd0bc;
-      --border-strong: #c6b69d;
-      --text: #2c251d;
-      --text-strong: #1c1712;
-      --text-muted: #65594a;
-      --text-dim: #8a7c6b;
-      --gold: #8c6222;
-      --gold-soft: rgba(140, 98, 34, 0.12);
-      --gold-border: rgba(140, 98, 34, 0.35);
-      --accent: #2f6699;
-      --accent-soft: rgba(47, 102, 153, 0.12);
-      --accent-text: #224d75;
-      --success: #1f7a56;
-      --success-soft: rgba(31, 122, 86, 0.12);
-      --warning: #b45309;
-      --danger: #b91c1c;
-      --danger-soft: rgba(185, 28, 28, 0.11);
-      --nav-bg: rgba(251, 248, 242, 0.96);
-      --callout-text: #3b3228;
-      --note-text: #2c251d;
-      --solid-text: #fbf8f2;
+    body.theme-sepia {
+      --bg: #f4ede0;
+      --surface: #fbf7ef;
+      --surface-2: #f1e9d8;
+      --surface-3: #e7dcc5;
+      --border: #d8ccb4;
+      --border-strong: #c2b294;
+      --text: #2a241d;
+      --text-strong: #181410;
+      --text-muted: #5d5244;
+      --text-dim: #847664;
+      --gold: #9a6b1f;
+      --gold-soft: rgba(154, 107, 31, 0.12);
+      --gold-border: rgba(154, 107, 31, 0.35);
+      --accent: #2c679c;
+      --accent-soft: rgba(44, 103, 156, 0.12);
+      --accent-text: #1f4f7a;
+      --success: #1f7a57;
+      --success-soft: rgba(31, 122, 87, 0.12);
+      --warning: #a86b07;
+      --danger: #b83b3b;
+      --danger-soft: rgba(184, 59, 59, 0.12);
+      --nav-bg: rgba(247, 241, 230, 0.96);
+      --backdrop-bg: rgba(36, 29, 20, 0.55);
+      --zen-bg: radial-gradient(circle at top, #f7f1e5 0%, #ebe1ce 80%);
     }
 
     *, *::before, *::after {
@@ -89,7 +87,7 @@
       font-family: var(--font-sans);
       line-height: 1.55;
       min-height: 100vh;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      transition: background 0.2s ease, color 0.2s ease;
     }
 
     body { padding-bottom: 84px; }
@@ -124,7 +122,7 @@
     .topbar-right-meta {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
     }
 
     .sync-badge {
@@ -149,11 +147,11 @@
       flex-shrink: 0;
     }
 
-    .sync-badge.ok { color: var(--success); border-color: rgba(52, 211, 153, 0.35); }
+    .sync-badge.ok { color: var(--success); border-color: rgba(52, 211, 153, 0.3); }
     .sync-badge.ok .sync-dot { background: var(--success); box-shadow: 0 0 8px var(--success); }
-    .sync-badge.pending { color: var(--warning); border-color: rgba(251, 191, 36, 0.35); }
+    .sync-badge.pending { color: var(--warning); border-color: rgba(251, 191, 36, 0.3); }
     .sync-badge.pending .sync-dot { background: var(--warning); }
-    .sync-badge.offline { color: var(--danger); border-color: rgba(248, 113, 113, 0.35); }
+    .sync-badge.offline { color: var(--danger); border-color: rgba(248, 113, 113, 0.3); }
     .sync-badge.offline .sync-dot { background: var(--danger); }
 
     /* Botões Discretos do Topo */
@@ -167,7 +165,7 @@
       color: var(--text-dim);
       font-size: 13px;
       line-height: 1;
-      opacity: 0.86;
+      opacity: 0.85;
       transition: color 0.15s, border-color 0.15s, background 0.15s, opacity 0.15s;
     }
 
@@ -235,11 +233,19 @@
     }
 
     /* Cards & Layout */
-    .card, .clean-card {
+    .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 15px 16px;
+      margin-bottom: 12px;
+    }
+
+    .clean-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
       margin-bottom: 12px;
     }
 
@@ -274,9 +280,9 @@
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
-      margin-top: 9px;
-      padding: 7px 10px;
-      border-radius: 9px;
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: 10px;
       background: var(--surface-2);
       border: 1px solid var(--border);
       font-size: 11.5px;
@@ -359,9 +365,10 @@
     button.solid {
       background: var(--gold);
       border-color: var(--gold);
-      color: var(--solid-text);
+      color: #0c0e12;
       font-weight: 600;
     }
+    body.theme-sepia button.solid { color: #fbf7ef; }
     button.solid:hover { filter: brightness(1.07); }
 
     button.success {
@@ -422,18 +429,17 @@
       color: var(--text-strong);
     }
 
-    .day-pill-top {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
+    .day-pill.has-activity {
+      border-color: rgba(52, 211, 153, 0.35);
     }
 
-    .day-activity-dot {
+    .day-pill.has-activity::after {
+      content: "";
       width: 5px;
       height: 5px;
       border-radius: 50%;
       background: var(--success);
-      flex-shrink: 0;
+      margin-top: 1px;
     }
 
     .day-count {
@@ -445,7 +451,7 @@
     }
 
     .day-pill.active .day-count {
-      background: var(--gold-soft);
+      background: rgba(212, 175, 106, 0.25);
       color: var(--gold);
     }
 
@@ -523,6 +529,13 @@
 
     .book-author { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
 
+    .routine-desc {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 4px;
+      line-height: 1.45;
+    }
+
     /* Projeção de Sessões Restantes nos Cards */
     .projection-box {
       margin-top: 10px;
@@ -593,7 +606,7 @@
       border-left: 2.5px solid var(--gold);
       border-radius: 0 8px 8px 0;
       font-size: 12px;
-      color: var(--callout-text);
+      color: var(--text);
       text-align: justify;
       hyphens: auto;
     }
@@ -621,7 +634,7 @@
     }
 
     .badge.clickable { cursor: pointer; }
-    .badge.clickable:hover { filter: brightness(1.08); }
+    .badge.clickable:hover { filter: brightness(1.12); }
 
     .progress-bar {
       width: 100%;
@@ -732,7 +745,7 @@
       border-left: 2.5px solid var(--gold);
       background: var(--gold-soft);
       border-radius: 0 7px 7px 0;
-      color: var(--note-text);
+      color: var(--text);
     }
 
     .note-rendered {
@@ -740,15 +753,8 @@
       margin-top: 8px;
       text-align: justify;
       hyphens: auto;
-      color: var(--note-text);
+      color: var(--text);
       line-height: 1.6;
-    }
-
-    .concept-tag {
-      display: inline-block;
-      color: var(--gold);
-      font-weight: 500;
-      cursor: pointer;
     }
 
     /* Print Area */
@@ -862,7 +868,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(4, 6, 10, 0.78);
+      background: var(--backdrop-bg);
       backdrop-filter: blur(5px);
       display: none;
       align-items: center;
@@ -882,7 +888,7 @@
       max-height: 88vh;
       overflow-y: auto;
       padding: 18px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
     }
 
     .field { margin-bottom: 12px; }
@@ -912,7 +918,7 @@
     .zen-overlay {
       position: fixed;
       inset: 0;
-      background: var(--bg);
+      background: var(--zen-bg);
       z-index: 90;
       display: none;
       flex-direction: column;
@@ -929,7 +935,7 @@
       margin: 10px auto 0;
       padding: 10px 12px;
       border-radius: 10px;
-      background: var(--surface);
+      background: var(--surface-2);
       border: 1px solid var(--border);
       font-size: 12px;
       color: var(--text-muted);
@@ -949,7 +955,7 @@
     .lock-overlay {
       position: fixed;
       inset: 0;
-      background: var(--bg);
+      background: var(--zen-bg);
       z-index: 200;
       display: none;
       align-items: center;
@@ -967,7 +973,7 @@
       border-radius: 18px;
       padding: 22px 18px;
       text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
     }
 
     .lock-emblem {
@@ -1058,9 +1064,12 @@
       border-radius: 4px;
       background: var(--surface-3);
     }
-    .heat-1 { background: rgba(212, 175, 106, 0.35); }
-    .heat-2 { background: rgba(212, 175, 106, 0.65); }
-    .heat-3 { background: rgba(212, 175, 106, 0.95); }
+    .heat-1 { background: rgba(212, 175, 106, 0.28); }
+    .heat-2 { background: rgba(212, 175, 106, 0.58); }
+    .heat-3 { background: rgba(212, 175, 106, 0.92); }
+    body.theme-sepia .heat-1 { background: rgba(154, 107, 31, 0.26); }
+    body.theme-sepia .heat-2 { background: rgba(154, 107, 31, 0.56); }
+    body.theme-sepia .heat-3 { background: rgba(154, 107, 31, 0.90); }
 
     .axis-row { margin-bottom: 10px; }
     .axis-meta {
@@ -1073,10 +1082,12 @@
     .filter-chips {
       display: flex;
       gap: 6px;
-      flex-wrap: wrap;
+      overflow-x: auto;
       padding-bottom: 4px;
       margin-bottom: 8px;
+      scrollbar-width: none;
     }
+    .filter-chips::-webkit-scrollbar { display: none; }
 
     .filter-select-row {
       display: flex;
@@ -1138,10 +1149,10 @@
   <div class="container">
     <header class="topbar">
       <div class="topbar-meta">
-        <span>Ψ · CLÍNICA & FORMAÇÃO</span>
+        <span>Ψ · CLÍNICA &amp; FORMAÇÃO</span>
         <div class="topbar-right-meta">
           <span id="sync-status" class="sync-badge"><span class="sync-dot"></span><span id="sync-label">Conectando...</span></span>
-          <button id="theme-btn" class="settings-trigger" onclick="toggleTheme()" title="Alternar entre tema escuro e papel sépia" aria-label="Alternar tema">☀</button>
+          <button id="theme-btn" class="settings-trigger" onclick="toggleThemeMode()" title="Alternar entre Escuro editorial e Papel / Sépia claro" aria-label="Alternar tema">☀</button>
           <button id="lock-btn" class="settings-trigger" onclick="handleTopLockClick()" title="Bloquear acesso" aria-label="Bloquear acesso">🔓</button>
           <button id="settings-btn" class="settings-trigger" data-tab="ajustes" onclick="toggleSettingsTab()" title="Ajustes, Segurança e Backup" aria-label="Ajustes">⚙</button>
         </div>
@@ -1206,7 +1217,7 @@
     <div>
       <div class="row-between">
         <div>
-          <div class="card-label" style="color:var(--gold);">Modo Foco · Escuta & Leitura</div>
+          <div class="card-label" style="color:var(--gold);">Modo Foco · Escuta &amp; Leitura</div>
           <div id="zen-title" class="book-title"></div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;">
@@ -1561,7 +1572,7 @@
       state.updatedAt = new Date().toISOString();
       hasLocalSavedState = true;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      applyThemeToDocument();
+      applyThemeMode();
       updateLockIndicator();
       if (!skipCloud) {
         pendingSync = true;
@@ -1571,31 +1582,23 @@
       }
     }
 
-    // =========================================================================
-    // 2A. TEMA VISUAL (ESCURO EDITORIAL <-> PAPEL / SÉPIA CLARO)
-    // =========================================================================
-    function applyThemeToDocument() {
+    function applyThemeMode() {
       const isSepia = state.theme === "sepia";
-      if (isSepia) {
-        document.documentElement.setAttribute("data-theme", "sepia");
-      } else {
-        document.documentElement.removeAttribute("data-theme");
-      }
-      const metaTheme = document.getElementById("meta-theme-color");
-      if (metaTheme) {
-        metaTheme.setAttribute("content", isSepia ? "#f4efe6" : "#090b0f");
-      }
+      document.body.classList.toggle("theme-sepia", isSepia);
+      const themeColor = isSepia ? "#f4ede0" : "#090b0f";
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", themeColor);
       const btn = document.getElementById("theme-btn");
       if (btn) {
         btn.textContent = isSepia ? "☾" : "☀";
-        btn.title = isSepia ? "Alternar para Escuro Editorial" : "Alternar para Papel / Sépia Claro";
+        btn.title = isSepia ? "Mudar para Escuro editorial" : "Mudar para Papel / Sépia claro";
+        btn.classList.toggle("active", isSepia);
       }
     }
 
-    function toggleTheme() {
+    function toggleThemeMode() {
       state.theme = state.theme === "sepia" ? "dark" : "sepia";
       saveState();
-      showToast(state.theme === "sepia" ? "Tema Papel / Sépia ativado." : "Tema Escuro Editorial ativado.");
+      showToast(state.theme === "sepia" ? "Tema Papel / Sépia claro ativado." : "Tema Escuro editorial ativado.");
     }
 
     // =========================================================================
@@ -1621,7 +1624,9 @@
           await wakeLockSentinel.release();
           wakeLockSentinel = null;
         }
-      } catch (e) {}
+      } catch (e) {
+        // Ignorado em dispositivos/contextos sem permissão de Wake Lock
+      }
     }
 
     // =========================================================================
@@ -2064,14 +2069,16 @@
               state.updatedAt = remote.updated_at || remote.payload.updatedAt || state.updatedAt;
               localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
               hasLocalSavedState = true;
-              applyThemeToDocument();
+              applyThemeMode();
               updateLockIndicator();
               render();
               updateSyncBadge("ok", "Sincronizado");
             }
           })
           .subscribe();
-      } catch (e) {}
+      } catch (e) {
+        // Fallback silencioso
+      }
     }
 
     async function pushToSupabase() {
@@ -2141,7 +2148,7 @@
             state.updatedAt = data.updated_at || data.payload.updatedAt || state.updatedAt;
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             hasLocalSavedState = true;
-            applyThemeToDocument();
+            applyThemeMode();
             updateLockIndicator();
             render();
             updateSyncBadge("ok", "Sincronizado");
@@ -2203,15 +2210,15 @@
     });
 
     // =========================================================================
-    // 5. UTILITÁRIOS, PROJEÇÕES, CONCEITOS (#TAG), EDITOR E CONFIRMAÇÃO
+    // 5. UTILITÁRIOS, PROJEÇÕES, TAGS (#CONCEITO), EDITOR BÁSICO & IMPRESSÃO
     // =========================================================================
     function esc(str) {
       return String(str ?? "")
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """)
-        .replace(/'/g, "'");
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
     function isSafeUrl(url) {
@@ -2226,37 +2233,29 @@
       return d.toLocaleString("pt-BR");
     }
 
-    function extractConceptTagsFromText(text) {
-      const matches = String(text || "").match(/(?:^|[\s(>])#([a-zA-ZÀ-ÿ0-9_-]{2,32})/g) || [];
-      return matches.map((m) => m.replace(/^[\s(>]*#/, "").toLowerCase());
+    function extractConceptTags(rawHtmlOrText) {
+      const plain = extractPlainTextFromHtml(rawHtmlOrText || "");
+      const matches = plain.match(/#[A-Za-zÀ-ÿ0-9_-]{2,}/g) || [];
+      const seen = new Set();
+      const result = [];
+      for (const m of matches) {
+        const norm = m.toLowerCase();
+        if (!seen.has(norm)) {
+          seen.add(norm);
+          result.push(norm);
+        }
+      }
+      return result;
     }
 
-    function getNoteConceptTags(note) {
-      const plain = `${note.title || ""} ${extractPlainTextFromHtml(note.content || "")}`;
-      return Array.from(new Set(extractConceptTagsFromText(plain)));
-    }
-
-    function getAllConceptTagsWithCounts() {
-      const counts = {};
-      state.notes.forEach((rawN) => {
-        const n = normalizeNote(rawN);
-        getNoteConceptTags(n).forEach((tag) => {
-          counts[tag] = (counts[tag] || 0) + 1;
+    function getAllConceptTags() {
+      const counts = new Map();
+      state.notes.forEach((n) => {
+        extractConceptTags(n.content || "").forEach((tag) => {
+          counts.set(tag, (counts.get(tag) || 0) + 1);
         });
       });
-      return Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-    }
-
-    function highlightConceptTagsInHtml(htmlStr) {
-      return String(htmlStr || "").replace(/(^|[\s(>])(#[a-zA-ZÀ-ÿ0-9_-]{2,32})/g, (_match, prefix, tag) => {
-        const cleanTag = tag.slice(1).toLowerCase();
-        return `${prefix}<span class="concept-tag" data-tag="${esc(cleanTag)}" onclick="toggleFichaTagFilter(this.dataset.tag)">${esc(tag)}</span>`;
-      });
-    }
-
-    function toggleFichaTagFilter(tag) {
-      fichaFilterTag = fichaFilterTag === tag ? "all" : tag;
-      render();
+      return Array.from(counts.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
     }
 
     function sanitizeNoteHtml(rawHtmlOrText) {
@@ -2450,6 +2449,25 @@
       }
     }
 
+    function matchesFichaFilters(rawN, queryStr = "") {
+      const n = normalizeNote(rawN);
+      const q = String(queryStr || "").toLowerCase();
+      const matchSource = fichaFilterSource === "all"
+        || (fichaFilterSource === "__free__" && !n.sourceId)
+        || (n.sourceId === fichaFilterSource);
+      if (!matchSource) return false;
+
+      if (fichaFilterTag !== "all") {
+        const tags = extractConceptTags(n.content || "");
+        if (!tags.includes(fichaFilterTag)) return false;
+      }
+
+      const plain = extractPlainTextFromHtml(n.content || "").toLowerCase();
+      return (n.title || "").toLowerCase().includes(q)
+        || plain.includes(q)
+        || (n.page || "").toLowerCase().includes(q);
+    }
+
     function printFichasList(notesToPrint, subtitleText = "Caderno de Fichamento") {
       const printArea = document.getElementById("print-area");
       if (!printArea) return;
@@ -2483,27 +2501,9 @@
       printFichasList([n], n.title || "Ficha de Leitura");
     }
 
-    function getFilteredNotesArray(queryStr = "") {
-      const q = String(queryStr || "").toLowerCase();
-      return state.notes.filter((rawN) => {
-        const n = normalizeNote(rawN);
-        const matchSource = fichaFilterSource === "all"
-          || (fichaFilterSource === "__free__" && !n.sourceId)
-          || (n.sourceId === fichaFilterSource);
-        if (!matchSource) return false;
-        if (fichaFilterTag !== "all") {
-          const tags = getNoteConceptTags(n);
-          if (!tags.includes(fichaFilterTag)) return false;
-        }
-        const plain = extractPlainTextFromHtml(n.content || "").toLowerCase();
-        return (n.title || "").toLowerCase().includes(q)
-          || plain.includes(q)
-          || (n.page || "").toLowerCase().includes(q);
-      });
-    }
-
     function printFilteredFichas() {
-      const filtered = getFilteredNotesArray(window._fichaQuery || "");
+      const q = String(window._fichaQuery || "");
+      const filtered = state.notes.filter((rawN) => matchesFichaFilters(rawN, q));
       printFichasList(filtered, "Fichamento & Citações");
     }
 
@@ -2514,6 +2514,34 @@
       b.dailyGoal = Math.max(1, (Number(b.dailyGoal) || 10) + Number(delta));
       saveState();
       render();
+    }
+
+    async function advanceBookByDailyGoal(bookId) {
+      const b = state.books.find((x) => x.id === bookId);
+      if (!b || b.completed) return;
+      const goal = Math.max(1, Number(b.dailyGoal) || 10);
+      const ok = await maybeConfirm(
+        `Avançar +${goal} págs (Meta diária)?`,
+        `Registrar leitura de +${goal} página(s) em "${b.title}"?`
+      );
+      if (!ok) return;
+      const prev = b.currentPage;
+      b.currentPage = Math.min(b.totalPages, Math.max(0, b.currentPage + goal));
+      const actualDelta = b.currentPage - prev;
+      if (b.currentPage >= b.totalPages) b.completed = true;
+      state.sessions.push({
+        id: "ses-" + Date.now(),
+        bookId: b.id,
+        title: b.title,
+        pagesDelta: actualDelta,
+        detail: `+${actualDelta} págs · Meta (Pág. ${b.currentPage})`,
+        note: "",
+        localDate: getLocalDateKey(),
+        date: new Date().toISOString()
+      });
+      saveState();
+      render();
+      showToast(`+${actualDelta} págs! Agora na pág. ${b.currentPage}/${b.totalPages}.`);
     }
 
     function renderBookProjectionBox(b, allowQuickAdjust = true) {
@@ -2694,46 +2722,23 @@
       return `${y}-${m}-${d}`;
     }
 
+    function getCurrentWeekDateSet() {
+      const set = new Set();
+      const now = new Date();
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(now);
+        d.setDate(now.getDate() - i);
+        set.add(getLocalDateKey(d));
+      }
+      return set;
+    }
+
     function getSessionLocalDay(session) {
       if (session.localDate) return session.localDate;
       if (!session.date) return "";
       const parsed = new Date(session.date);
       if (Number.isNaN(parsed.getTime())) return String(session.date).slice(0, 10);
       return getLocalDateKey(parsed);
-    }
-
-    function getCurrentWeekStats() {
-      const now = new Date();
-      const dayOfWeek = now.getDay();
-      const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-      const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday);
-      const weekDateKeys = new Set();
-      const activeDayKeys = new Set();
-
-      for (let i = 0; i < 7; i++) {
-        const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
-        weekDateKeys.add(getLocalDateKey(d));
-      }
-
-      let pagesWeek = 0;
-      let minutesWeek = 0;
-
-      state.sessions.forEach((s) => {
-        const sDay = getSessionLocalDay(s);
-        if (weekDateKeys.has(sDay)) {
-          const parsed = new Date(sDay + "T12:00:00");
-          if (!Number.isNaN(parsed.getTime())) {
-            activeDayKeys.add(parsed.getDay());
-          }
-          if (s.routineId) {
-            minutesWeek += Number(s.minutes) || 0;
-          } else {
-            pagesWeek += Number(s.pagesDelta) || 0;
-          }
-        }
-      });
-
-      return { pagesWeek, minutesWeek, activeDayKeys };
     }
 
     function getDayQueueBooks(dayKey) {
@@ -3192,6 +3197,38 @@
         .reduce((acc, s) => acc + (Number(s.pagesDelta) || 0), 0);
     }
 
+    function getCurrentWeekStats() {
+      const weekDays = getCurrentWeekDateSet();
+      let pages = 0;
+      let formationMinutes = 0;
+      const activeDayKeys = new Set();
+
+      state.sessions.forEach((s) => {
+        const dayKey = getSessionLocalDay(s);
+        if (!weekDays.has(dayKey)) return;
+        activeDayKeys.add(dayKey);
+        if (s.routineId) {
+          formationMinutes += Number(s.minutes) || 0;
+        } else {
+          pages += Math.max(0, Number(s.pagesDelta) || 0);
+        }
+      });
+
+      return { pages, formationMinutes, activeDayKeys };
+    }
+
+    function dayHasRecentActivity(dayKey) {
+      const weekStats = getCurrentWeekStats();
+      for (const dateStr of weekStats.activeDayKeys) {
+        const parts = dateStr.split("-").map(Number);
+        if (parts.length === 3) {
+          const d = new Date(parts[0], parts[1] - 1, parts[2]);
+          if (d.getDay() === Number(dayKey)) return true;
+        }
+      }
+      return false;
+    }
+
     function switchRoutineMaterial(routineId, matIndex) {
       const r = state.routines.find((x) => x.id === routineId);
       if (!r) return;
@@ -3260,20 +3297,17 @@
       const totalTargetMin = state.routines.reduce((acc, r) => acc + (Number(r.targetMin) || 0), 0);
       const totalStudiedMin = state.routines.reduce((acc, r) => acc + getRoutineMinutesToday(r.id), 0);
       const pagesToday = getPagesReadToday();
-      const dayScheduledCount = activeBooks.filter((b) => bookHasDay(b, selectedDay)).length;
       const weekStats = getCurrentWeekStats();
+      const dayScheduledCount = activeBooks.filter((b) => bookHasDay(b, selectedDay)).length;
 
       const daysBar = DAYS.map((d) => {
         const count = activeBooks.filter((b) => bookHasDay(b, d.key)).length;
         const isSel = d.key === selectedDay && viewMode === "dia";
         const isToday = d.key === todayIdx;
-        const hasActivity = weekStats.activeDayKeys.has(d.key);
+        const hasAct = dayHasRecentActivity(d.key);
         return `
-          <button class="day-pill ${isSel ? "active" : ""} ${isToday ? "today-mark" : ""}" onclick="selectDay(${d.key})" title="${d.name}${hasActivity ? " · Atividade registrada nesta semana" : ""}">
-            <span class="day-pill-top">
-              <span>${d.short}</span>
-              ${hasActivity ? `<span class="day-activity-dot" aria-label="Concluído na semana"></span>` : ""}
-            </span>
+          <button class="day-pill ${isSel ? "active" : ""} ${isToday ? "today-mark" : ""} ${hasAct ? "has-activity" : ""}" onclick="selectDay(${d.key})">
+            <span>${d.short}</span>
             <span class="day-count">${count}</span>
           </button>
         `;
@@ -3322,8 +3356,8 @@
               ${elapsed > 0 ? `<button class="xs ghost" title="Zerar cronômetro" onclick="resetTimer('${spotlightBook.id}')">↺</button>` : ""}
               <button class="sm" onclick="openZen('${spotlightBook.id}')">Modo Foco</button>
               ${isSafeUrl(spotlightBook.url) ? `<a class="btn-link gold sm" href="${esc(spotlightBook.url.trim())}" target="_blank" rel="noopener noreferrer">Abrir ↗</a>` : ""}
+              <button class="xs gold" title="Avançar meta diária (+${goalStep} págs)" onclick="advanceBookByDailyGoal('${spotlightBook.id}')">+Meta (+${goalStep})</button>
               <button class="xs" title="Avançar +1 página" onclick="quickIncrementPage('${spotlightBook.id}', 1)">+1 pág</button>
-              <button class="xs gold" title="Avançar meta diária (+${goalStep} págs)" onclick="quickIncrementPage('${spotlightBook.id}', ${goalStep})">+Meta (${goalStep})</button>
               <button class="solid sm" onclick="openLogBookModal('${spotlightBook.id}')">Registrar</button>
             </div>
           </section>
@@ -3360,8 +3394,8 @@
               <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
               ${renderBookProjectionBox(b, true)}
               <div class="btn-row">
-                <button class="xs gold" onclick="quickIncrementPage('${b.id}', ${goalStep})">+Meta (${goalStep})</button>
-                <button class="sm gold" onclick="openLogBookModal('${b.id}')">+ Páginas</button>
+                <button class="sm gold" onclick="advanceBookByDailyGoal('${b.id}')">+Meta (+${goalStep})</button>
+                <button class="sm" onclick="openLogBookModal('${b.id}')">+ Páginas</button>
               </div>
             </div>
           `;
@@ -3379,9 +3413,9 @@
                 <div class="book-title" style="font-size:15px;">${esc(b.title)}</div>
                 <div class="book-author">${esc(b.author)} · ${esc(dName)} · Pág. ${b.currentPage}/${b.totalPages} (${pct}%)</div>
               </div>
-              <div style="display:flex;gap:5px;flex-wrap:wrap;">
-                <button class="xs gold" onclick="quickIncrementPage('${b.id}', ${goalStep})">+Meta</button>
-                <button class="sm gold" onclick="openLogBookModal('${b.id}')">+ Páginas</button>
+              <div style="display:flex;gap:5px;">
+                <button class="sm gold" onclick="advanceBookByDailyGoal('${b.id}')">+Meta (+${goalStep})</button>
+                <button class="sm" onclick="openLogBookModal('${b.id}')">+ Págs</button>
               </div>
             </div>
             <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
@@ -3468,6 +3502,11 @@
 
           <div class="days-strip">${daysBar}</div>
 
+          <div class="week-summary-bar">
+            <span>Semana corrente (7d): <strong>${weekStats.pages}</strong> págs lidas</span>
+            <span>Formação na semana: <strong>${weekStats.formationMinutes}</strong> min</span>
+          </div>
+
           <div class="day-summary-strip">
             <div class="day-summary-metrics">
               <span>Leituras em ${dayObj.short}: <strong>${dayScheduledCount}</strong></span>
@@ -3478,11 +3517,6 @@
               <button class="sm gold" onclick="openBookForm()">+ Livro</button>
               <button class="sm" onclick="openAdhocForm()">+ Rotina Avulsa</button>
             </div>
-          </div>
-
-          <div class="week-summary-bar">
-            <span>Semana corrente (Seg–Dom): <strong>${weekStats.pagesWeek}</strong> págs lidas · <strong>${weekStats.minutesWeek}</strong> min na formação</span>
-            <span><strong>${weekStats.activeDayKeys.size}/7</strong> dias ativos</span>
           </div>
         </section>
 
@@ -3573,8 +3607,8 @@
               <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
               ${renderBookProjectionBox(b, true)}
               <div class="btn-row">
-                <button class="xs gold" onclick="quickIncrementPage('${b.id}', ${goalStep})">+Meta (${goalStep})</button>
-                <button class="sm gold" onclick="openLogBookModal('${b.id}')">+ Páginas</button>
+                <button class="sm gold" onclick="advanceBookByDailyGoal('${b.id}')">+Meta (+${goalStep})</button>
+                <button class="sm" onclick="openLogBookModal('${b.id}')">+ Páginas</button>
                 <button class="sm primary" onclick="openScheduleModal('${b.id}')">Agendar dias</button>
                 ${isSafeUrl(b.url) ? `<a class="btn-link gold sm" href="${esc(b.url.trim())}" target="_blank" rel="noopener noreferrer">Abrir ↗</a>` : ""}
                 <button class="sm" onclick="openBookForm('${b.id}')">Editar</button>
@@ -3598,12 +3632,19 @@
       return (norm.title || "").split(" · ")[0].trim() || "Livre";
     }
 
+    function toggleConceptTagFilter(tag) {
+      fichaFilterTag = fichaFilterTag === tag ? "all" : tag;
+      render();
+    }
+
     function getFilteredNotesHtml(queryStr = "") {
-      const filtered = getFilteredNotesArray(queryStr);
+      const q = String(queryStr || "");
+      const filtered = state.notes.filter((rawN) => matchesFichaFilters(rawN, q));
       return filtered.map((rawN) => {
         const n = normalizeNote(rawN);
-        const safeHtml = highlightConceptTagsInHtml(sanitizeNoteHtml(n.content || ""));
+        const safeHtml = sanitizeNoteHtml(n.content || "");
         const linkedLabel = n.sourceId ? getNoteSourceLabel(n) : "";
+        const tags = extractConceptTags(n.content || "");
         return `
           <div class="card">
             <div class="row-between">
@@ -3611,6 +3652,11 @@
               <span class="badge">${n.page ? esc(n.page) : esc(formatSafeDateTime(n.date))}</span>
             </div>
             ${linkedLabel ? `<div style="margin-top:5px;"><span class="badge">Vínculo: ${esc(linkedLabel)}</span></div>` : ""}
+            ${tags.length ? `
+              <div style="margin-top:6px;display:flex;gap:5px;flex-wrap:wrap;">
+                ${tags.map((tg) => `<span class="badge gold clickable" data-tag="${esc(tg)}" onclick="toggleConceptTagFilter(this.dataset.tag)">${esc(tg)}</span>`).join("")}
+              </div>
+            ` : ""}
             <div class="note-rendered">${safeHtml}</div>
             <div class="btn-row">
               <button class="xs" onclick="copyNoteText('${n.id}')">Copiar citação</button>
@@ -3650,13 +3696,13 @@
         }
       });
       const freeCount = state.notes.filter((n) => !normalizeNote(n).sourceId).length;
-      const conceptTags = getAllConceptTagsWithCounts();
+      const conceptTags = getAllConceptTags();
 
-      const tagsBarHtml = conceptTags.length ? `
-        <div class="filter-chips" aria-label="Filtro rápido por conceitos">
-          <button class="xs ${fichaFilterTag === "all" ? "gold" : ""}" onclick="fichaFilterTag='all';render()">Todos os conceitos</button>
-          ${conceptTags.map(([tag, cnt]) => `
-            <button class="xs ${fichaFilterTag === tag ? "gold" : ""}" data-tag="${esc(tag)}" onclick="toggleFichaTagFilter(this.dataset.tag)">#${esc(tag)} (${cnt})</button>
+      const tagChipsHtml = conceptTags.length ? `
+        <div class="filter-chips" style="margin-bottom:10px;">
+          <button class="xs ${fichaFilterTag === "all" ? "gold" : ""}" onclick="fichaFilterTag='all';render()">Todos os #conceitos</button>
+          ${conceptTags.map(([tg, cnt]) => `
+            <button class="xs ${fichaFilterTag === tg ? "gold" : ""}" data-tag="${esc(tg)}" onclick="toggleConceptTagFilter(this.dataset.tag)">${esc(tg)} (${cnt})</button>
           `).join("")}
         </div>
       ` : "";
@@ -3665,22 +3711,24 @@
         <div class="row-between" style="margin-bottom:12px;">
           <div>
             <div class="card-label">Caderno Teórico</div>
-            <h2 style="font-family:var(--font-serif);font-size:18px;">Fichamento & Citações (${state.notes.length})</h2>
+            <h2 style="font-family:var(--font-serif);font-size:18px;">Fichamento &amp; Citações (${state.notes.length})</h2>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="sm" onclick="printFilteredFichas()">Imprimir</button>
             <button class="solid sm" onclick="openNoteForm()">+ Nova Ficha</button>
           </div>
         </div>
-        ${tagsBarHtml}
         <div class="filter-select-row" style="margin-bottom:8px;">
           <select aria-label="Filtrar fichas por obra ou frente" onchange="fichaFilterSource=this.value;render()">
             <option value="all" ${fichaFilterSource === "all" ? "selected" : ""}>Vínculo: Todas as fichas (${state.notes.length})</option>
             ${sourceOptions.map((o) => `<option value="${esc(o.id)}" ${fichaFilterSource === o.id ? "selected" : ""}>${esc(o.label)}</option>`).join("")}
             <option value="__free__" ${fichaFilterSource === "__free__" ? "selected" : ""}>Sem vínculo / Livre (${freeCount})</option>
           </select>
-          ${(fichaFilterSource !== "all" || fichaFilterTag !== "all") ? `<button class="xs" onclick="fichaFilterSource='all';fichaFilterTag='all';render()">Limpar</button>` : ""}
+          ${(fichaFilterSource !== "all" || fichaFilterTag !== "all")
+            ? `<button class="xs" onclick="fichaFilterSource='all';fichaFilterTag='all';render()">Limpar</button>`
+            : ""}
         </div>
+        ${tagChipsHtml}
         <div class="field">
           <input id="ficha-search-input" type="search" placeholder="Pesquisar por autor, #conceito, obra ou página..." value="${esc(q)}" oninput="onFichaSearchInput(this.value)" />
         </div>
@@ -3826,27 +3874,13 @@
 
     function renderAjustes() {
       const hasPin = Boolean(state.pinHash);
-      const isSepia = state.theme === "sepia";
       return `
         <div class="row-between" style="margin-bottom:10px;">
           <div>
             <div class="card-label">Configurações do Sistema</div>
-            <h2 style="font-family:var(--font-serif);font-size:18px;">Aparência, Segurança & Backup</h2>
+            <h2 style="font-family:var(--font-serif);font-size:18px;">Segurança, Sincronização &amp; Backup</h2>
           </div>
           <button class="sm" onclick="switchTab(previousTab || 'hoje')">← Voltar</button>
-        </div>
-
-        <!-- Estética & Tema -->
-        <div class="card">
-          <div class="row-between">
-            <div>
-              <div class="card-label" style="color:var(--gold);">Estética & Conforto Visual</div>
-              <div style="font-size:13.5px;font-weight:500;">Tema atual: ${isSepia ? "Papel / Sépia Claro" : "Escuro Editorial"}</div>
-            </div>
-            <button class="gold sm" onclick="toggleTheme();render()">
-              ${isSepia ? "☾ Mudar para Escuro" : "☀ Mudar para Sépia"}
-            </button>
-          </div>
         </div>
 
         <!-- Bloqueio por PIN (Offline-First) -->
@@ -3917,7 +3951,7 @@
 
         <!-- Nuvem & Backup -->
         <div class="card">
-          <div class="card-label">Nuvem & Backup Automático</div>
+          <div class="card-label">Nuvem &amp; Backup Automático</div>
           <h3 style="font-family:var(--font-serif);font-size:16px;margin-bottom:6px;">Supabase Tempo Real + Offline-First</h3>
           <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;">
             Seus registros são gravados instantaneamente no dispositivo mesmo sem internet e sincronizados automaticamente assim que a conexão volta, preservando seus dados existentes em futuras atualizações.
@@ -3931,7 +3965,7 @@
             <input id="cfg-key" value="${esc(state.supabaseKey)}" />
           </div>
           <div class="btn-row">
-            <button class="solid" onclick="saveSupabaseConfig()">Salvar & Sincronizar</button>
+            <button class="solid" onclick="saveSupabaseConfig()">Salvar &amp; Sincronizar</button>
             <button class="gold" onclick="pushToSupabase()">Enviar Backup Agora</button>
             <button onclick="pullFromSupabase(true)">Baixar da Nuvem</button>
           </div>
@@ -3953,7 +3987,7 @@
 
         <!-- Portabilidade -->
         <div class="card">
-          <div class="card-label">Aplicativo & Portabilidade</div>
+          <div class="card-label">Aplicativo &amp; Portabilidade</div>
           <div class="btn-row">
             <button class="gold" onclick="triggerInstall()">Instalar App (PWA)</button>
             <button onclick="exportJson()">Exportar Backup JSON</button>
@@ -3970,30 +4004,25 @@
     async function quickIncrementPage(bookId, delta) {
       const b = state.books.find((x) => x.id === bookId);
       if (!b) return;
-      const step = Math.max(1, Number(delta) || 1);
-      const ok = await maybeConfirm("Avançar leitura?", `Registrar +${step} página(s) em "${b.title}"?`);
+      const ok = await maybeConfirm("Avançar página?", `Registrar +${delta} página em "${b.title}"?`);
       if (!ok) return;
       const prev = b.currentPage;
-      b.currentPage = Math.min(b.totalPages, Math.max(0, b.currentPage + step));
+      b.currentPage = Math.min(b.totalPages, Math.max(0, b.currentPage + delta));
       const actualDelta = b.currentPage - prev;
-      if (actualDelta <= 0) {
-        showToast("Esta obra já está na página final.");
-        return;
-      }
       if (b.currentPage >= b.totalPages) b.completed = true;
       state.sessions.push({
         id: "ses-" + Date.now(),
         bookId: b.id,
         title: b.title,
         pagesDelta: actualDelta,
-        detail: `+${actualDelta} ${actualDelta === 1 ? "pág" : "págs"} (Pág. ${b.currentPage})`,
+        detail: `+${actualDelta} pág (Pág. ${b.currentPage})`,
         note: "",
         localDate: getLocalDateKey(),
         date: new Date().toISOString()
       });
       saveState();
       render();
-      showToast(`+${actualDelta} págs · Pág. ${b.currentPage}/${b.totalPages} salva!`);
+      showToast(`Pág. ${b.currentPage}/${b.totalPages} salva!`);
     }
 
     function openLogBookModal(bookId, presetNote = "") {
@@ -4665,7 +4694,6 @@
       const pageInput = document.getElementById("nt-page");
       if (!titleInput) return;
       if (val && val !== "__custom__") {
-        titleInput.value = val;
         const matchedBook = state.books.find((b) => b.id === val || b.title === val);
         const matchedRoutine = !matchedBook ? state.routines.find((r) => r.id === val || r.name === val) : null;
         if (matchedBook) {
@@ -4679,7 +4707,7 @@
       }
     }
 
-    function openNoteForm(noteId = null, presetContext = null) {
+    function openNoteForm(noteId = null, presetSourceId = null, presetTitle = "") {
       const rawN = noteId ? state.notes.find((x) => x.id === noteId) : null;
       const n = rawN ? normalizeNote(rawN) : null;
       const todayBooks = getDayQueueBooks(new Date().getDay());
@@ -4718,16 +4746,12 @@
         });
       });
 
-      const defaultSelectedBook = !n && !presetContext ? (todayBooks[0] || activeBooks[0] || null) : null;
+      const defaultSelectedBook = !n && !presetSourceId && !presetTitle ? (todayBooks[0] || activeBooks[0] || null) : null;
+      const initialSourceId = n ? n.sourceId : (presetSourceId || (defaultSelectedBook ? defaultSelectedBook.id : null));
+      const matchedOpt = initialSourceId ? options.find((o) => o.id === initialSourceId) : null;
       const initialTitle = n
         ? (n.title || "")
-        : (presetContext?.title ?? (defaultSelectedBook ? defaultSelectedBook.title : ""));
-      const initialSourceId = n
-        ? n.sourceId
-        : (presetContext ? presetContext.sourceId : (defaultSelectedBook ? defaultSelectedBook.id : null));
-      const matchedOpt = initialSourceId
-        ? options.find((o) => o.id === initialSourceId)
-        : options.find((o) => o.value === initialTitle);
+        : (presetTitle || (matchedOpt ? matchedOpt.value : (defaultSelectedBook ? defaultSelectedBook.title : "")));
       const initialContentHtml = n ? sanitizeNoteHtml(n.content || "") : "";
 
       document.getElementById("modal-main-body").innerHTML = `
@@ -4741,14 +4765,14 @@
         </div>
         <div class="field">
           <label>Obra / Conceito (selecionável ou editável)</label>
-          <input id="nt-title" value="${esc(initialTitle)}" placeholder="Ex.: A Interpretação dos Sonhos · #desejo" />
+          <input id="nt-title" value="${esc(initialTitle)}" placeholder="Ex.: A Interpretação dos Sonhos · #realizacao-de-desejo" />
         </div>
         <div class="field">
           <label>Página ou Referência</label>
           <input id="nt-page" value="${n ? esc(n.page || "") : ""}" placeholder="Ex.: Pág. 142 · Cap. 7" />
         </div>
         <div class="field">
-          <label>Texto / Citação (use #conceito para criar filtro rápido)</label>
+          <label>Texto / Citação (use #conceito para criar tags rápidas)</label>
           <div class="rte-toolbar" role="toolbar" aria-label="Formatação básica do texto">
             <button type="button" id="rte-btn-bold" class="rte-btn" onclick="applyRteCommand('bold')" title="Negrito"><strong>N</strong></button>
             <button type="button" id="rte-btn-italic" class="rte-btn" onclick="applyRteCommand('italic')" title="Itálico"><em>I</em></button>
@@ -4766,7 +4790,7 @@
             oninput="syncRteEmptyState();updateRteToolbarState()"
             onkeyup="syncRteEmptyState();updateRteToolbarState()"
             onmouseup="updateRteToolbarState()"
-            data-placeholder="Escreva a citação ou anotação (ex.: #transferência, #pulsão)..."
+            data-placeholder="Escreva a citação ou anotação e use #conceito para marcar conceitos..."
           >${initialContentHtml}</div>
         </div>
         <div class="btn-row" style="justify-content:flex-end;">
@@ -4778,12 +4802,9 @@
       document.getElementById("modal-main").classList.add("open");
       syncRteEmptyState();
       updateRteToolbarState();
-      if (presetContext) {
-        setTimeout(() => document.getElementById("rte-editor")?.focus(), 40);
-      }
     }
 
-    function saveNote(noteId = "", keepOpenForAnother = false) {
+    function saveNote(noteId = "", openAnotherAfter = false) {
       const title = document.getElementById("nt-title").value.trim();
       const sourceSelVal = document.getElementById("nt-source-select")?.value || "__custom__";
       const selectedSourceId = sourceSelVal !== "__custom__" ? sourceSelVal : null;
@@ -4819,10 +4840,9 @@
       }
       saveState();
       render();
-
-      if (keepOpenForAnother && !noteId) {
-        openNoteForm(null, { sourceId: selectedSourceId, title });
-        showToast("Ficha salva! Pronta para a próxima citação.");
+      if (openAnotherAfter) {
+        showToast("Ficha salva! Abra a próxima citação.");
+        openNoteForm(null, selectedSourceId, title);
       } else {
         closeModal("modal-main");
         showToast("Ficha salva!");
@@ -4836,18 +4856,17 @@
       const plain = extractPlainTextFromHtml(n.content || "");
       const linkedBook = n.sourceId ? state.books.find((b) => b.id === n.sourceId) : null;
 
-      let reference = n.title;
+      let formattedText = "";
       if (linkedBook) {
-        const parts = [];
-        if (linkedBook.author) parts.push(linkedBook.author);
-        parts.push(linkedBook.title);
-        if (linkedBook.publisher) parts.push(linkedBook.publisher);
-        reference = parts.join(", ");
+        const authorPart = linkedBook.author ? ` — ${linkedBook.author}` : "";
+        const pubPart = linkedBook.publisher ? ` (${linkedBook.publisher})` : "";
+        const pagePart = n.page ? `, ${n.page}` : "";
+        formattedText = `“${plain}”${authorPart}. ${linkedBook.title}${pubPart}${pagePart}.`;
+      } else {
+        formattedText = `"${plain}" - ${n.title}${n.page ? ` (${n.page})` : ""}`;
       }
 
-      const pageSuffix = n.page ? `, ${n.page}` : "";
-      const text = `"${plain}" (${reference}${pageSuffix})`;
-      navigator.clipboard?.writeText(text).then(() => showToast("Citação formatada copiada!"));
+      navigator.clipboard?.writeText(formattedText).then(() => showToast("Citação formatada copiada!"));
     }
 
     async function deleteNote(id) {
@@ -4923,7 +4942,7 @@
       showToast("Dados restaurados.");
     }
 
-    applyThemeToDocument();
+    applyThemeMode();
     updateLockIndicator();
     ensureGlobalTicker();
     render();
