@@ -354,6 +354,36 @@
       color: var(--gold);
     }
 
+    /* Multi-day Selector Pills inside Modals */
+    .multi-day-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    @media (min-width: 480px) {
+      .multi-day-grid {
+        grid-template-columns: repeat(7, 1fr);
+      }
+    }
+
+    .day-toggle-chip {
+      padding: 7px 4px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .day-toggle-chip.selected {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: 600;
+    }
+
     /* Spotlight Card */
     .spotlight {
       border-color: var(--gold-border);
@@ -1054,14 +1084,49 @@
       };
     }
 
+    function normalizeDaysList(daysVal, fallbackDay) {
+      const validKeys = new Set(DAYS.map((d) => d.key));
+      const rawArr = Array.isArray(daysVal)
+        ? daysVal
+        : (fallbackDay !== null && fallbackDay !== undefined && fallbackDay !== ""
+            ? [fallbackDay]
+            : []);
+      const cleaned = [];
+      for (const item of rawArr) {
+        const num = Number(item);
+        if (Number.isInteger(num) && validKeys.has(num) && !cleaned.includes(num)) {
+          cleaned.push(num);
+        }
+      }
+      return cleaned;
+    }
+
+    function bookHasDay(book, dayKey) {
+      const dNum = Number(dayKey);
+      const list = normalizeDaysList(book.days, book.day);
+      return list.includes(dNum);
+    }
+
+    function bookHasNoDays(book) {
+      return normalizeDaysList(book.days, book.day).length === 0;
+    }
+
+    function formatBookDaysLabel(book, short = false) {
+      const list = normalizeDaysList(book.days, book.day);
+      if (!list.length) return short ? "Sem dia" : "Sem dia · Lista Futura";
+      return list.map((dk) => {
+        const found = DAYS.find((d) => d.key === dk);
+        return found ? (short ? found.short : found.name) : "";
+      }).filter(Boolean).join(" · ");
+    }
+
     function normalizeBook(b, index = 0) {
-      const normalizedDay = (b.day === null || b.day === undefined || b.day === "")
-        ? null
-        : Number(b.day);
+      const days = normalizeDaysList(b.days, b.day);
       return {
         ...b,
         url: typeof b.url === "string" ? b.url : "",
-        day: normalizedDay,
+        days,
+        day: days[0] ?? null,
         queueOrder: typeof b.queueOrder === "number" ? b.queueOrder : index,
         totalPages: Math.max(1, Number(b.totalPages) || 100),
         currentPage: Math.max(0, Number(b.currentPage) || 0),
@@ -1867,7 +1932,7 @@
 
     function getDayQueueBooks(dayKey) {
       const list = state.books
-        .filter((b) => !b.completed && b.day !== null && b.day !== undefined && Number(b.day) === Number(dayKey))
+        .filter((b) => !b.completed && bookHasDay(b, dayKey))
         .sort((a, b) => (a.queueOrder ?? 0) - (b.queueOrder ?? 0));
 
       if (!list.length) return [];
@@ -1895,8 +1960,8 @@
 
     function promoteQueueBook(bookId) {
       const book = state.books.find((b) => b.id === bookId);
-      if (!book || book.day === null || book.day === undefined) return;
-      const dayKey = Number(book.day);
+      const dayKey = Number(selectedDay);
+      if (!book || !bookHasDay(book, dayKey)) return;
       const queue = getDayQueueBooks(dayKey);
       const currentSpotlight = queue[0];
       if (!currentSpotlight || currentSpotlight.id === bookId) return;
@@ -1909,33 +1974,63 @@
       showToast(`"${book.title}" priorizado como leitura titular.`);
     }
 
+    function toggleBookFormDayChip(dayKey) {
+      if (!Array.isArray(window._bookFormDays)) window._bookFormDays = [];
+      const dNum = Number(dayKey);
+      const idx = window._bookFormDays.indexOf(dNum);
+      if (idx >= 0) {
+        window._bookFormDays.splice(idx, 1);
+      } else {
+        window._bookFormDays.push(dNum);
+      }
+      const chip = document.getElementById("bk-day-chip-" + dNum);
+      if (chip) chip.classList.toggle("selected", window._bookFormDays.includes(dNum));
+      const hint = document.getElementById("bk-days-summary");
+      if (hint) {
+        hint.textContent = window._bookFormDays.length
+          ? `Selecionados: ${window._bookFormDays.map((k) => DAYS.find((d) => d.key === k)?.short || "").filter(Boolean).join(", ")}`
+          : "Nenhum dia marcado: entrará na Lista Futura (Sem dia).";
+      }
+    }
+
     function openScheduleModal(bookId) {
       const b = state.books.find((x) => x.id === bookId);
       if (!b) return;
       const activeBooks = state.books.filter((x) => !x.completed && x.id !== bookId);
+      const currentDays = normalizeDaysList(b.days, b.day);
 
       const daysRows = DAYS.map((d) => {
-        const dayBooks = activeBooks.filter((x) => x.day !== null && x.day !== undefined && Number(x.day) === d.key);
+        const isAssigned = currentDays.includes(d.key);
+        const dayBooks = activeBooks.filter((x) => bookHasDay(x, d.key));
         const isFree = dayBooks.length === 0;
         const firstBook = dayBooks[0];
+        const isSpotlight = state.spotlightsByDay?.[String(d.key)] === b.id;
+
         return `
-          <div class="card" style="padding:10px 12px;margin-bottom:8px;">
+          <div class="card" style="padding:10px 12px;margin-bottom:8px;border-color:${isAssigned ? "var(--gold-border)" : "var(--border)"};">
             <div class="row-between">
               <div>
                 <strong style="font-size:13px;">${d.name}</strong>
-                <div style="font-size:11.5px;color:${isFree ? "var(--success)" : "var(--text-muted)"};">
-                  ${isFree
-                    ? "Dia livre · entra como leitura titular"
-                    : `Ocupado (${dayBooks.length} obra${dayBooks.length > 1 ? "s" : ""}) · Titular: ${esc(firstBook.title)}`}
+                <div style="font-size:11.5px;color:${isAssigned ? "var(--gold)" : (isFree ? "var(--success)" : "var(--text-muted)")};">
+                  ${isAssigned
+                    ? `Vinculado${isSpotlight ? " · Titular do dia" : " · Na agenda"}`
+                    : (isFree
+                        ? "Dia livre · entra como leitura titular"
+                        : `Ocupado (${dayBooks.length} obra${dayBooks.length > 1 ? "s" : ""}) · Titular: ${esc(firstBook.title)}`)}
                 </div>
               </div>
               <div style="display:flex;gap:5px;flex-wrap:wrap;">
-                ${isFree
-                  ? `<button class="solid xs" onclick="applyScheduleBook('${b.id}', ${d.key}, 'spotlight')">Definir Titular</button>`
-                  : `
-                    <button class="gold xs" onclick="applyScheduleBook('${b.id}', ${d.key}, 'queue')">Na Fila</button>
-                    <button class="xs" onclick="applyScheduleBook('${b.id}', ${d.key}, 'spotlight')">Assumir Titular</button>
-                  `}
+                ${isAssigned
+                  ? `
+                    <button class="gold xs" onclick="applyScheduleBook('${b.id}', ${d.key}, 'spotlight')">Titular</button>
+                    <button class="danger xs" onclick="applyScheduleBook('${b.id}', ${d.key}, 'remove')">Remover</button>
+                  `
+                  : isFree
+                    ? `<button class="solid xs" onclick="applyScheduleBook('${b.id}', ${d.key}, 'spotlight')">Adicionar Titular</button>`
+                    : `
+                      <button class="gold xs" onclick="applyScheduleBook('${b.id}', ${d.key}, 'queue')">+ Na Fila</button>
+                      <button class="xs" onclick="applyScheduleBook('${b.id}', ${d.key}, 'spotlight')">+ Titular</button>
+                    `}
               </div>
             </div>
           </div>
@@ -1943,13 +2038,13 @@
       }).join("");
 
       document.getElementById("modal-main-body").innerHTML = `
-        <div class="card-label" style="color:var(--gold);">Agendar Leitura na Semana</div>
+        <div class="card-label" style="color:var(--gold);">Agendar Dias na Semana</div>
         <h3 class="book-title" style="margin-bottom:4px;">${esc(b.title)}</h3>
-        <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">Escolha um dia para vincular como titular ou entrar na fila de espera.</p>
+        <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">Você pode vincular esta obra a quantos dias quiser na semana. Dias atuais: <strong>${esc(formatBookDaysLabel(b, true))}</strong>.</p>
         ${daysRows}
         <div class="btn-row" style="justify-content:space-between;">
-          ${b.day !== null && b.day !== undefined
-            ? `<button class="xs ghost" onclick="applyScheduleBook('${b.id}', null, 'queue')">Mover para Sem Dia</button>`
+          ${currentDays.length
+            ? `<button class="xs ghost" onclick="applyScheduleBook('${b.id}', null, 'clear_all')">Limpar todos os dias</button>`
             : `<span></span>`}
           <button class="sm" onclick="closeModal('modal-main')">Fechar</button>
         </div>
@@ -1960,26 +2055,43 @@
     function applyScheduleBook(bookId, dayKey, mode) {
       const b = state.books.find((x) => x.id === bookId);
       if (!b) return;
-      if (dayKey === null || dayKey === undefined) {
-        b.day = null;
-      } else {
+      let days = normalizeDaysList(b.days, b.day);
+      if (!state.spotlightsByDay || typeof state.spotlightsByDay !== "object") state.spotlightsByDay = {};
+
+      if (mode === "clear_all") {
+        days.forEach((dk) => {
+          if (state.spotlightsByDay[String(dk)] === b.id) {
+            delete state.spotlightsByDay[String(dk)];
+          }
+        });
+        days = [];
+      } else if (dayKey !== null && dayKey !== undefined) {
         const dNum = Number(dayKey);
-        const existing = state.books.filter((x) => !x.completed && x.id !== bookId && x.day !== null && x.day !== undefined && Number(x.day) === dNum);
-        const maxOrder = existing.length ? Math.max(...existing.map((x) => x.queueOrder ?? 0)) : 0;
-        const minOrder = existing.length ? Math.min(...existing.map((x) => x.queueOrder ?? 0)) : 0;
-        b.day = dNum;
-        if (!state.spotlightsByDay || typeof state.spotlightsByDay !== "object") state.spotlightsByDay = {};
-        if (mode === "spotlight" || existing.length === 0) {
-          b.queueOrder = minOrder - 1;
-          state.spotlightsByDay[String(dNum)] = b.id;
+        if (mode === "remove") {
+          days = days.filter((dk) => dk !== dNum);
+          if (state.spotlightsByDay[String(dNum)] === b.id) {
+            delete state.spotlightsByDay[String(dNum)];
+          }
         } else {
-          b.queueOrder = maxOrder + 1;
+          if (!days.includes(dNum)) days.push(dNum);
+          const existing = state.books.filter((x) => !x.completed && x.id !== bookId && bookHasDay(x, dNum));
+          const maxOrder = existing.length ? Math.max(...existing.map((x) => x.queueOrder ?? 0)) : 0;
+          const minOrder = existing.length ? Math.min(...existing.map((x) => x.queueOrder ?? 0)) : 0;
+          if (mode === "spotlight" || existing.length === 0) {
+            b.queueOrder = minOrder - 1;
+            state.spotlightsByDay[String(dNum)] = b.id;
+          } else {
+            b.queueOrder = maxOrder + 1;
+          }
         }
       }
+
+      b.days = days;
+      b.day = days[0] ?? null;
       saveState();
-      closeModal("modal-main");
+      openScheduleModal(bookId);
       render();
-      showToast(dayKey === null ? "Movido para Leituras Futuras (Sem dia)." : "Agendamento atualizado!");
+      showToast("Dias de leitura atualizados!");
     }
 
     let confirmResolver = null;
@@ -2333,7 +2445,7 @@
       const activeBooks = state.books.filter((b) => !b.completed);
 
       const dayQueue = viewMode === "semana"
-        ? activeBooks.filter((b) => b.day !== null && b.day !== undefined)
+        ? activeBooks.filter((b) => !bookHasNoDays(b))
         : getDayQueueBooks(selectedDay);
 
       const spotlightBook = dayQueue[0];
@@ -2344,7 +2456,7 @@
       const pagesToday = getPagesReadToday();
 
       const daysBar = DAYS.map((d) => {
-        const count = activeBooks.filter((b) => b.day !== null && b.day !== undefined && Number(b.day) === d.key).length;
+        const count = activeBooks.filter((b) => bookHasDay(b, d.key)).length;
         const isSel = d.key === selectedDay && viewMode === "dia";
         const isToday = d.key === todayIdx;
         return `
@@ -2365,12 +2477,16 @@
         const elapsed = getElapsedSeconds(spotlightBook.id);
         const isRunning = Boolean(timers[spotlightBook.id]?.running);
         const pubText = spotlightBook.publisher ? ` · ${esc(spotlightBook.publisher)}` : "";
+        const daysBadge = formatBookDaysLabel(spotlightBook, true);
 
         spotlightHtml = `
           <section class="card spotlight">
             <div class="row-between">
               <span class="card-label" style="color:var(--gold);">Titular do Dia · ${dayObj.name}</span>
-              <span class="badge gold">${esc(spotlightBook.axis || "Psicanálise")}</span>
+              <div style="display:flex;gap:5px;align-items:center;">
+                <span class="badge">${esc(daysBadge)}</span>
+                <span class="badge gold">${esc(spotlightBook.axis || "Psicanálise")}</span>
+              </div>
             </div>
             <div class="spotlight-body">
               <div class="ring-wrap">
@@ -2441,14 +2557,14 @@
 
       const weeklyExtraHtml = viewMode === "semana" ? activeBooks.slice(1).map((b) => {
         const pct = Math.min(100, Math.round((b.currentPage / Math.max(1, b.totalPages)) * 100));
-        const dName = DAYS.find((d) => d.key === Number(b.day))?.short || "Sem dia";
+        const dName = formatBookDaysLabel(b, true);
         const pubText = b.publisher ? ` · ${esc(b.publisher)}` : "";
         return `
           <div class="card">
             <div class="row-between">
               <div style="min-width:0;flex:1;">
                 <div class="book-title" style="font-size:15px;">${esc(b.title)}</div>
-                <div class="book-author">${esc(b.author)}${pubText} · ${dName} · Pág. ${b.currentPage}/${b.totalPages} (${pct}%)</div>
+                <div class="book-author">${esc(b.author)}${pubText} · ${esc(dName)} · Pág. ${b.currentPage}/${b.totalPages} (${pct}%)</div>
               </div>
               <button class="sm gold" onclick="openLogBookModal('${b.id}')">+ Páginas</button>
             </div>
@@ -2579,14 +2695,14 @@
 
     function renderAcervo() {
       const activeBooks = state.books.filter((b) => !b.completed);
-      const futureBooksCount = activeBooks.filter((b) => b.day === null || b.day === undefined).length;
+      const futureBooksCount = activeBooks.filter((b) => bookHasNoDays(b)).length;
       const allAxes = getAllAvailableAxes();
 
       const filteredBooks = activeBooks.filter((b) => {
-        const isNoDay = b.day === null || b.day === undefined;
+        const isNoDay = bookHasNoDays(b);
         const matchDay = acervoFilterDay === "all"
           || (acervoFilterDay === "none" && isNoDay)
-          || (!isNoDay && Number(b.day) === Number(acervoFilterDay));
+          || (!isNoDay && bookHasDay(b, Number(acervoFilterDay)));
         const matchAxis = acervoFilterAxis === "all" || (b.axis || "Psicanálise") === acervoFilterAxis;
         return matchDay && matchAxis;
       });
@@ -2596,7 +2712,7 @@
           <button class="xs ${acervoFilterDay === "all" ? "gold" : ""}" onclick="acervoFilterDay='all';render()">Todos (${activeBooks.length})</button>
           <button class="xs ${acervoFilterDay === "none" ? "gold" : ""}" onclick="acervoFilterDay='none';render()">Sem dia (${futureBooksCount})</button>
           ${DAYS.map((d) => {
-            const c = activeBooks.filter((b) => b.day !== null && b.day !== undefined && Number(b.day) === d.key).length;
+            const c = activeBooks.filter((b) => bookHasDay(b, d.key)).length;
             return `<button class="xs ${String(acervoFilterDay) === String(d.key) ? "gold" : ""}" onclick="acervoFilterDay=${d.key};render()">${d.short} (${c})</button>`;
           }).join("")}
         </div>
@@ -2628,14 +2744,14 @@
         ${filterBar}
         ${filteredBooks.map((b) => {
           const pct = Math.min(100, Math.round((b.currentPage / Math.max(1, b.totalPages)) * 100));
-          const hasDay = b.day !== null && b.day !== undefined;
-          const dName = hasDay ? (DAYS.find((d) => d.key === Number(b.day))?.name || "") : "Sem dia · Lista Futura";
+          const isNoDay = bookHasNoDays(b);
+          const dName = formatBookDaysLabel(b, false);
           const pubText = b.publisher ? ` · ${esc(b.publisher)}` : "";
           const axisLabel = b.axis || "Psicanálise";
           return `
             <div class="card">
               <div class="row-between">
-                <span class="badge ${!hasDay ? "gold" : ""}">${dName}</span>
+                <span class="badge ${isNoDay ? "gold" : ""}">${esc(dName)}</span>
                 <span class="badge gold clickable" title="Filtrar por este eixo teórico" data-axis="${esc(axisLabel)}" onclick="toggleAxisFilter(this.dataset.axis)">${esc(axisLabel)}</span>
               </div>
               <div class="book-title" style="margin-top:8px;">${esc(b.title)}</div>
@@ -2644,7 +2760,7 @@
               <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
               <div class="btn-row">
                 <button class="sm gold" onclick="openLogBookModal('${b.id}')">+ Páginas</button>
-                <button class="sm primary" onclick="openScheduleModal('${b.id}')">Agendar dia</button>
+                <button class="sm primary" onclick="openScheduleModal('${b.id}')">Agendar dias</button>
                 ${isSafeUrl(b.url) ? `<a class="btn-link gold sm" href="${esc(b.url.trim())}" target="_blank" rel="noopener noreferrer">Abrir ↗</a>` : ""}
                 <button class="sm" onclick="openBookForm('${b.id}')">Editar</button>
                 <button class="sm success" onclick="completeBook('${b.id}')">Concluir</button>
@@ -3426,9 +3542,23 @@
       const b = bookId ? state.books.find((x) => x.id === bookId) : null;
       const currentAxis = b ? (b.axis || "Psicanálise") : THEORETICAL_AXES[0];
       const allAxes = getAllAvailableAxes();
-      const currentDayValue = b
-        ? (b.day === null || b.day === undefined ? "none" : String(b.day))
-        : (defaultFuture ? "none" : String(selectedDay));
+      const initialDays = b
+        ? normalizeDaysList(b.days, b.day)
+        : (defaultFuture ? [] : [Number(selectedDay)]);
+
+      window._bookFormDays = [...initialDays];
+
+      const dayChipsHtml = DAYS.map((d) => {
+        const isSel = initialDays.includes(d.key);
+        return `
+          <button
+            type="button"
+            id="bk-day-chip-${d.key}"
+            class="day-toggle-chip ${isSel ? "selected" : ""}"
+            onclick="toggleBookFormDayChip(${d.key})"
+          >${d.short}</button>
+        `;
+      }).join("");
 
       document.getElementById("modal-main-body").innerHTML = `
         <div class="card-label" style="color:var(--gold);">${b ? "Editar Obra" : (defaultFuture ? "Nova Obra · Lista Futura" : "Nova Obra")}</div>
@@ -3448,11 +3578,13 @@
         <div class="field"><label>Editora</label><input id="bk-publisher" placeholder="Ex.: Zahar, Imago, Companhia das Letras..." value="${b ? esc(b.publisher || "") : ""}" /></div>
         <div class="field"><label>Link / URL (opcional · PDF, e-book ou referência)</label><input id="bk-url" type="url" placeholder="https://..." value="${b ? esc(b.url || "") : ""}" /></div>
         <div class="field">
-          <label>Dia da Semana ou Fila Futura</label>
-          <select id="bk-day">
-            <option value="none" ${currentDayValue === "none" ? "selected" : ""}>Sem dia fixo (Banco de Leituras Futuras)</option>
-            ${DAYS.map((d) => `<option value="${d.key}" ${currentDayValue === String(d.key) ? "selected" : ""}>${d.name}</option>`).join("")}
-          </select>
+          <label>Dias da Semana (pode marcar um ou vários)</label>
+          <div class="multi-day-grid">${dayChipsHtml}</div>
+          <div id="bk-days-summary" style="font-size:11.5px;color:var(--text-muted);margin-top:6px;">
+            ${initialDays.length
+              ? `Selecionados: ${initialDays.map((k) => DAYS.find((d) => d.key === k)?.short || "").filter(Boolean).join(", ")}`
+              : "Nenhum dia marcado: entrará na Lista Futura (Sem dia)."}
+          </div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
           <div class="field"><label>Total Págs</label><input id="bk-total" type="number" value="${b ? b.totalPages : 200}" /></div>
@@ -3475,13 +3607,16 @@
       const axis = axisSelect === "__custom__" ? (customAxis || "Psicanálise") : axisSelect;
       const totalPages = Math.max(1, Number(document.getElementById("bk-total").value || 100));
       const currentPage = Math.min(totalPages, Math.max(0, Number(document.getElementById("bk-curr").value || 0)));
-      const rawDay = document.getElementById("bk-day").value;
-      const day = rawDay === "none" ? null : Number(rawDay);
+      const days = normalizeDaysList(window._bookFormDays, null);
+      const primaryDay = days[0] ?? null;
 
-      const existingSameDay = day !== null
-        ? state.books.filter((x) => !x.completed && x.id !== bookId && x.day !== null && x.day !== undefined && Number(x.day) === day)
-        : [];
-      const maxOrder = existingSameDay.length ? Math.max(...existingSameDay.map((x) => x.queueOrder ?? 0)) : 0;
+      let maxOrder = 0;
+      days.forEach((dk) => {
+        const existingSameDay = state.books.filter((x) => !x.completed && x.id !== bookId && bookHasDay(x, dk));
+        if (existingSameDay.length) {
+          maxOrder = Math.max(maxOrder, ...existingSameDay.map((x) => x.queueOrder ?? 0));
+        }
+      });
 
       const payload = {
         title,
@@ -3489,7 +3624,8 @@
         axis,
         publisher: document.getElementById("bk-publisher").value.trim(),
         url: (document.getElementById("bk-url")?.value || "").trim(),
-        day,
+        days,
+        day: primaryDay,
         totalPages,
         currentPage,
         dailyGoal: Math.max(1, Number(document.getElementById("bk-goal").value || 10))
@@ -3498,12 +3634,17 @@
       if (bookId) {
         const idx = state.books.findIndex((x) => x.id === bookId);
         if (idx >= 0) {
-          const prevDay = state.books[idx].day;
-          const dayChanged = String(prevDay) !== String(day);
+          const prevDays = normalizeDaysList(state.books[idx].days, state.books[idx].day);
+          const addedNewDay = days.some((dk) => !prevDays.includes(dk));
+          prevDays.forEach((dk) => {
+            if (!days.includes(dk) && state.spotlightsByDay?.[String(dk)] === bookId) {
+              delete state.spotlightsByDay[String(dk)];
+            }
+          });
           state.books[idx] = {
             ...state.books[idx],
             ...payload,
-            queueOrder: day !== null && dayChanged ? maxOrder + 1 : (state.books[idx].queueOrder ?? maxOrder + 1)
+            queueOrder: addedNewDay ? maxOrder + 1 : (state.books[idx].queueOrder ?? maxOrder + 1)
           };
         }
       } else {
@@ -3515,6 +3656,7 @@
           ...payload
         });
       }
+      window._bookFormDays = null;
       saveState();
       closeModal("modal-main");
       render();
@@ -3522,20 +3664,20 @@
     }
 
     async function completeBook(bookId) {
-      const ok = await askConfirm("Concluir obra?", "O livro será arquivado na aba Concluídos e o próximo da fila (se houver) assumirá o dia.");
+      const ok = await askConfirm("Concluir obra?", "O livro será arquivado na aba Concluídos e o próximo da fila (se houver) assumirá os dias.");
       if (!ok) return;
       const b = state.books.find((x) => x.id === bookId);
       if (b) {
-        const dayKey = b.day;
+        const bookDays = normalizeDaysList(b.days, b.day);
         b.completed = true;
         b.currentPage = b.totalPages;
-        if (dayKey !== null && dayKey !== undefined) {
+        if (!state.spotlightsByDay || typeof state.spotlightsByDay !== "object") state.spotlightsByDay = {};
+        bookDays.forEach((dk) => {
           const nextBooks = state.books
-            .filter((x) => !x.completed && x.id !== b.id && x.day !== null && x.day !== undefined && Number(x.day) === Number(dayKey))
+            .filter((x) => !x.completed && x.id !== b.id && bookHasDay(x, dk))
             .sort((x, y) => (x.queueOrder ?? 0) - (y.queueOrder ?? 0));
-          if (!state.spotlightsByDay || typeof state.spotlightsByDay !== "object") state.spotlightsByDay = {};
-          state.spotlightsByDay[String(dayKey)] = nextBooks[0]?.id || null;
-        }
+          state.spotlightsByDay[String(dk)] = nextBooks[0]?.id || null;
+        });
         saveState();
         render();
         showToast("Obra concluída!");
@@ -3558,6 +3700,11 @@
       const ok = await askConfirm("Excluir obra?", "Esta ação removerá o livro permanentemente.", true);
       if (!ok) return;
       state.books = state.books.filter((x) => x.id !== bookId);
+      if (state.spotlightsByDay && typeof state.spotlightsByDay === "object") {
+        Object.keys(state.spotlightsByDay).forEach((k) => {
+          if (state.spotlightsByDay[k] === bookId) delete state.spotlightsByDay[k];
+        });
+      }
       clearTimer(bookId);
       saveState();
       render();
