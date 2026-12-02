@@ -468,6 +468,41 @@
       line-height: 1.45;
     }
 
+    /* Projeção de Sessões Restantes nos Cards */
+    .projection-box {
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .projection-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .projection-main strong {
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .projection-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
     .material-switcher {
       display: flex;
       gap: 6px;
@@ -586,7 +621,7 @@
     }
 
     .rte-btn {
-      padding: 4px 9px;
+      padding: 4px 8px;
       font-size: 12px;
       border-radius: 6px;
       background: var(--surface);
@@ -634,6 +669,15 @@
 
     .rte-editor li, .note-rendered li {
       margin-bottom: 3px;
+    }
+
+    .rte-editor blockquote, .note-rendered blockquote {
+      margin: 6px 0;
+      padding: 6px 11px;
+      border-left: 2.5px solid var(--gold);
+      background: rgba(212, 175, 106, 0.06);
+      border-radius: 0 7px 7px 0;
+      color: #dbe4f3;
     }
 
     .note-rendered {
@@ -708,6 +752,12 @@
       .print-ficha-body ul, .print-ficha-body ol {
         padding-left: 20px;
         margin: 4px 0;
+      }
+      .print-ficha-body blockquote {
+        margin: 6px 0;
+        padding: 5px 10px;
+        border-left: 2.5px solid #6b7280;
+        background: #f9fafb;
       }
     }
 
@@ -1243,13 +1293,23 @@
             stopPoint: r.lastLocation || "",
             currentPage: Number(r.currentPage) || 0,
             totalPages: Number(r.totalPages) || 0,
+            estimatedMinutes: Number(r.estimatedMinutes) || 0,
+            sessionMinutes: Number(r.sessionMinutes) || 0,
             completed: false
           }];
-      const activeIdx = Math.max(0, Math.min(formats.length - 1, Number(r.activeMaterialIndex) || 0));
-      const activeMat = formats[activeIdx] || formats[0];
+      const cleanedMats = formats.map((m) => ({
+        ...m,
+        currentPage: Math.max(0, Number(m.currentPage) || 0),
+        totalPages: Math.max(0, Number(m.totalPages) || 0),
+        estimatedMinutes: Math.max(0, Number(m.estimatedMinutes) || 0),
+        sessionMinutes: Math.max(0, Number(m.sessionMinutes) || 0),
+        completed: Boolean(m.completed)
+      }));
+      const activeIdx = Math.max(0, Math.min(cleanedMats.length - 1, Number(r.activeMaterialIndex) || 0));
+      const activeMat = cleanedMats[activeIdx] || cleanedMats[0];
       return {
         ...r,
-        materials: formats,
+        materials: cleanedMats,
         activeMaterialIndex: activeIdx,
         lastMaterial: activeMat.title || r.lastMaterial || "",
         lastLocation: activeMat.stopPoint || r.lastLocation || "",
@@ -2053,7 +2113,7 @@
     });
 
     // =========================================================================
-    // 5. UTILITÁRIOS, FILA POR DIA, EDITOR BÁSICO, IMPRESSÃO E CONFIRMAÇÃO
+    // 5. UTILITÁRIOS, PROJEÇÕES, EDITOR BÁSICO, IMPRESSÃO E CONFIRMAÇÃO
     // =========================================================================
     function esc(str) {
       return String(str ?? "")
@@ -2098,7 +2158,10 @@
 
         for (const line of lines) {
           const trimmed = line.trim();
-          if (/^[•*]\s+/.test(trimmed)) {
+          if (/^>\s+/.test(trimmed)) {
+            closeLists();
+            parts.push(`<blockquote><p>${esc(trimmed.replace(/^>\s+/, ""))}</p></blockquote>`);
+          } else if (/^[•*]\s+/.test(trimmed)) {
             if (inOl) { parts.push("</ol>"); inOl = false; }
             if (!inUl) { parts.push("<ul>"); inUl = true; }
             parts.push(`<li>${esc(trimmed.replace(/^[•*]\s+/, ""))}</li>`);
@@ -2117,7 +2180,7 @@
         container.innerHTML = parts.join("") || `<p>${esc(input)}</p>`;
       }
 
-      const allowedTags = new Set(["B", "STRONG", "I", "EM", "U", "UL", "OL", "LI", "P", "BR", "DIV", "SPAN"]);
+      const allowedTags = new Set(["B", "STRONG", "I", "EM", "U", "S", "STRIKE", "DEL", "BLOCKQUOTE", "UL", "OL", "LI", "P", "BR", "DIV", "SPAN"]);
       function cleanNode(node) {
         if (node.nodeType === Node.TEXT_NODE) {
           return document.createTextNode(node.textContent || "");
@@ -2137,6 +2200,7 @@
           let targetTag = tag;
           if (tag === "B") targetTag = "STRONG";
           if (tag === "I") targetTag = "EM";
+          if (tag === "STRIKE" || tag === "DEL") targetTag = "S";
           const el = document.createElement(targetTag);
           Array.from(node.childNodes).forEach((ch) => el.appendChild(cleanNode(ch)));
           frag.appendChild(el);
@@ -2166,6 +2230,12 @@
             li.prepend(document.createTextNode(`${idx + 1}. `));
           }
         });
+      });
+      div.querySelectorAll("blockquote").forEach((bq) => {
+        const txt = (bq.textContent || "").trim();
+        if (txt && !txt.startsWith(">")) {
+          bq.prepend(document.createTextNode("> "));
+        }
       });
       return (div.innerText || div.textContent || "")
         .replace(/\n{3,}/g, "\n\n")
@@ -2197,7 +2267,20 @@
                 document.execCommand(listParent.tagName === "OL" ? "insertOrderedList" : "insertUnorderedList", false, null);
               }
             }
+            const bq = hostEl?.closest?.("blockquote");
+            if (bq) {
+              document.execCommand("formatBlock", false, "P");
+            }
           }
+        } else if (cmd === "toggleBlockquote") {
+          const sel = window.getSelection();
+          let insideBq = false;
+          if (sel && sel.rangeCount > 0) {
+            const container = sel.getRangeAt(0).commonAncestorContainer;
+            const hostEl = container.nodeType === Node.ELEMENT_NODE ? container : container.parentElement;
+            insideBq = Boolean(hostEl?.closest?.("blockquote"));
+          }
+          document.execCommand("formatBlock", false, insideBq ? "P" : "BLOCKQUOTE");
         } else {
           document.execCommand(cmd, false, null);
         }
@@ -2215,6 +2298,7 @@
         bold: "rte-btn-bold",
         italic: "rte-btn-italic",
         underline: "rte-btn-underline",
+        strikeThrough: "rte-btn-strike",
         insertUnorderedList: "rte-btn-list",
         insertOrderedList: "rte-btn-olist"
       };
@@ -2229,6 +2313,18 @@
         }
         btn.classList.toggle("active", active);
       });
+
+      const bqBtn = document.getElementById("rte-btn-quote");
+      if (bqBtn) {
+        let isBq = false;
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount > 0) {
+          const container = sel.getRangeAt(0).commonAncestorContainer;
+          const hostEl = container.nodeType === Node.ELEMENT_NODE ? container : container.parentElement;
+          isBq = Boolean(hostEl?.closest?.("blockquote"));
+        }
+        bqBtn.classList.toggle("active", isBq);
+      }
     }
 
     function printFichasList(notesToPrint, subtitleText = "Caderno de Fichamento") {
@@ -2278,6 +2374,165 @@
           || (n.page || "").toLowerCase().includes(q);
       });
       printFichasList(filtered, "Fichamento & Citações");
+    }
+
+    // Projeções de sessões restantes (Livros e Formação Continuada)
+    function adjustBookDailyGoal(bookId, delta) {
+      const b = state.books.find((x) => x.id === bookId);
+      if (!b) return;
+      b.dailyGoal = Math.max(1, (Number(b.dailyGoal) || 10) + Number(delta));
+      saveState();
+      render();
+    }
+
+    function renderBookProjectionBox(b, allowQuickAdjust = true) {
+      const total = Math.max(1, Number(b.totalPages) || 100);
+      const curr = Math.max(0, Number(b.currentPage) || 0);
+      const goal = Math.max(1, Number(b.dailyGoal) || 10);
+      const remainingPages = Math.max(0, total - curr);
+      const sessionsLeft = remainingPages === 0 ? 0 : Math.ceil(remainingPages / goal);
+
+      const summaryText = remainingPages === 0
+        ? `<strong>Leitura concluída</strong> · 0 sessões restantes`
+        : `Projeção: <strong>~${sessionsLeft} ${sessionsLeft === 1 ? "sessão" : "sessões"}</strong> · faltam <strong>${remainingPages}</strong> ${remainingPages === 1 ? "pág." : "págs."} (meta ${goal}/dia)`;
+
+      return `
+        <div class="projection-box">
+          <div class="projection-main">${summaryText}</div>
+          ${allowQuickAdjust ? `
+            <div class="projection-controls">
+              <button type="button" class="xs" title="Diminuir meta diária de páginas" onclick="adjustBookDailyGoal('${b.id}', -1)">− Meta</button>
+              <button type="button" class="xs" title="Aumentar meta diária de páginas" onclick="adjustBookDailyGoal('${b.id}', 1)">+ Meta</button>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function getRoutineProjectionInfo(routine, mat) {
+      const r = normalizeRoutine(routine);
+      const m = mat || r.materials[r.activeMaterialIndex] || r.materials[0];
+      const studiedToday = getRoutineMinutesToday(r.id);
+      const targetMin = Math.max(1, Number(r.targetMin) || 30);
+
+      if (m && m.completed) {
+        return {
+          text: `Material marcado como <strong>concluído</strong> · 0 sessões restantes`,
+          canEditDuration: true
+        };
+      }
+
+      if (m && Number(m.totalPages) > 0) {
+        const totPages = Number(m.totalPages);
+        const curPages = Math.min(totPages, Math.max(0, Number(m.currentPage) || 0));
+        const remPages = Math.max(0, totPages - curPages);
+        const perSession = Math.max(1, Number(r.pagesPerSession) || 10);
+        const sessions = remPages === 0 ? 0 : Math.ceil(remPages / perSession);
+        return {
+          text: remPages === 0
+            ? `Páginas concluídas (${curPages}/${totPages}) · 0 sessões restantes`
+            : `Projeção: <strong>~${sessions} ${sessions === 1 ? "sessão" : "sessões"}</strong> · faltam <strong>${remPages}</strong> ${remPages === 1 ? "pág." : "págs."} (${curPages}/${totPages})`,
+          canEditDuration: true
+        };
+      }
+
+      const totalEstMin = Math.max(0, Number(m?.estimatedMinutes) || 0);
+      if (totalEstMin > 0) {
+        const perSessionMin = Math.max(1, Number(m?.sessionMinutes) || targetMin);
+        const remMin = Math.max(0, totalEstMin - studiedToday);
+        const sessions = remMin === 0 ? 0 : Math.ceil(remMin / perSessionMin);
+        return {
+          text: remMin === 0
+            ? `Tempo previsto concluído (${totalEstMin} min) · 0 sessões restantes`
+            : `Projeção: <strong>~${sessions} ${sessions === 1 ? "sessão" : "sessões"}</strong> · faltam <strong>${remMin} min</strong> de ${totalEstMin} min (${perSessionMin} min/sessão)`,
+          canEditDuration: true
+        };
+      }
+
+      const remTodayMin = Math.max(0, targetMin - studiedToday);
+      if (remTodayMin > 0) {
+        return {
+          text: `Meta de hoje: faltam <strong>${remTodayMin} min</strong> (1 sessão de ${targetMin} min) · sem duração total definida`,
+          canEditDuration: true
+        };
+      }
+
+      return {
+        text: `Meta diária de <strong>${targetMin} min</strong> atingida hoje · cadastre duração total para projeção completa`,
+        canEditDuration: true
+      };
+    }
+
+    function renderRoutineProjectionBox(r, activeMat) {
+      const info = getRoutineProjectionInfo(r, activeMat);
+      return `
+        <div class="projection-box">
+          <div class="projection-main">${info.text}</div>
+          <div class="projection-controls">
+            <button type="button" class="xs" onclick="openRoutineProjectionModal('${r.id}')">Definir duração/págs</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function openRoutineProjectionModal(routineId) {
+      const idx = state.routines.findIndex((x) => x.id === routineId);
+      if (idx < 0) return;
+      const r = normalizeRoutine(state.routines[idx]);
+      const mat = r.materials[r.activeMaterialIndex] || r.materials[0];
+
+      document.getElementById("modal-main-body").innerHTML = `
+        <div class="card-label" style="color:var(--gold);">Projeção de Sessões · Formação</div>
+        <h3 class="book-title" style="margin-bottom:4px;">${esc(r.name)}</h3>
+        <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">
+          Material ativo: <strong>${esc(mat?.title || r.lastMaterial || "Material")}</strong> (${esc(mat?.format || "Estudo")}). Informe páginas ou duração para estimar quantas sessões faltam.
+        </p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="field">
+            <label>Página atual (se houver)</label>
+            <input id="proj-cur-page" type="number" min="0" value="${Number(mat?.currentPage) || 0}" />
+          </div>
+          <div class="field">
+            <label>Total de páginas (se houver)</label>
+            <input id="proj-tot-page" type="number" min="0" value="${Number(mat?.totalPages) || 0}" />
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="field">
+            <label>Duração total estimada (min)</label>
+            <input id="proj-est-min" type="number" min="0" value="${Number(mat?.estimatedMinutes) || 0}" placeholder="Ex.: 180" />
+          </div>
+          <div class="field">
+            <label>Tempo por sessão (min)</label>
+            <input id="proj-ses-min" type="number" min="1" value="${Number(mat?.sessionMinutes) || Number(r.targetMin) || 30}" />
+          </div>
+        </div>
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button onclick="closeModal('modal-main')">Cancelar</button>
+          <button class="solid" onclick="saveRoutineProjection('${r.id}')">Atualizar Projeção</button>
+        </div>
+      `;
+      document.getElementById("modal-main").classList.add("open");
+    }
+
+    function saveRoutineProjection(routineId) {
+      const idx = state.routines.findIndex((x) => x.id === routineId);
+      if (idx < 0) return;
+      const r = normalizeRoutine(state.routines[idx]);
+      const mat = r.materials[r.activeMaterialIndex] || r.materials[0];
+      if (!mat) return;
+
+      mat.currentPage = Math.max(0, Number(document.getElementById("proj-cur-page")?.value || 0));
+      mat.totalPages = Math.max(0, Number(document.getElementById("proj-tot-page")?.value || 0));
+      mat.estimatedMinutes = Math.max(0, Number(document.getElementById("proj-est-min")?.value || 0));
+      mat.sessionMinutes = Math.max(1, Number(document.getElementById("proj-ses-min")?.value || r.targetMin || 30));
+
+      r.lastLocation = formatMaterialStopSummary(mat) || r.lastLocation;
+      state.routines[idx] = r;
+      saveState();
+      closeModal("modal-main");
+      render();
+      showToast("Projeção da frente atualizada!");
     }
 
     function getAllAvailableAxes() {
@@ -2887,6 +3142,7 @@
                 <div style="font-size:11.5px;color:var(--text-dim);margin-top:2px;">Meta diária: +${spotlightBook.dailyGoal} págs</div>
               </div>
             </div>
+            ${renderBookProjectionBox(spotlightBook, true)}
             ${spotlightBook.lastNote ? `<div class="bookmark-callout">${esc(spotlightBook.lastNote)}</div>` : ""}
             <div class="btn-row">
               <button class="gold sm" onclick="toggleTimer('${spotlightBook.id}')">
@@ -2929,6 +3185,7 @@
                 <div class="book-author">${esc(b.author)} · Pág. ${b.currentPage}/${b.totalPages} (${pct}%)</div>
               </div>
               <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+              ${renderBookProjectionBox(b, true)}
               <div class="btn-row">
                 <button class="sm gold" onclick="openLogBookModal('${b.id}')">+ Páginas</button>
               </div>
@@ -2950,6 +3207,7 @@
               <button class="sm gold" onclick="openLogBookModal('${b.id}')">+ Páginas</button>
             </div>
             <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+            ${renderBookProjectionBox(b, true)}
           </div>
         `;
       }).join("") : "";
@@ -2992,6 +3250,7 @@
             </div>
             ${switcherHtml}
             <div class="progress-bar"><div class="progress-fill ${isDone ? "green" : "blue"}" style="width:${pctToday}%"></div></div>
+            ${renderRoutineProjectionBox(r, activeMat)}
             <div class="btn-row">
               <button class="primary sm" onclick="toggleTimer('${r.id}')">${isRunning ? "Pausar" : "Cronometrar"}</button>
               ${elapsed > 0 ? `<button class="xs ghost" title="Zerar cronômetro" onclick="resetTimer('${r.id}')">↺</button>` : ""}
@@ -3128,6 +3387,7 @@
               <div class="book-author">${esc(b.author)}${pubText} · Pág. ${b.currentPage} de ${b.totalPages} (${pct}%)</div>
               ${b.lastNote ? `<div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;font-style:italic;">“${esc(b.lastNote)}”</div>` : ""}
               <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+              ${renderBookProjectionBox(b, true)}
               <div class="btn-row">
                 <button class="sm gold" onclick="openLogBookModal('${b.id}')">+ Páginas</button>
                 <button class="sm primary" onclick="openScheduleModal('${b.id}')">Agendar dias</button>
@@ -3727,6 +3987,8 @@
           stopPoint: "",
           currentPage: 0,
           totalPages: 0,
+          estimatedMinutes: 0,
+          sessionMinutes: 30,
           completed: false
         }]
       });
@@ -3767,7 +4029,7 @@
           window._customFormatDrafts[idx] = true;
           return;
         }
-        if (field === "currentPage" || field === "totalPages") {
+        if (field === "currentPage" || field === "totalPages" || field === "estimatedMinutes" || field === "sessionMinutes") {
           draft.materials[idx][field] = Number(el.value) || 0;
         } else {
           draft.materials[idx][field] = el.value;
@@ -3795,6 +4057,8 @@
         stopPoint: "",
         currentPage: 0,
         totalPages: 0,
+        estimatedMinutes: 0,
+        sessionMinutes: Number(draft.targetMin) || 30,
         completed: false
       });
       draft.activeMaterialIndex = draft.materials.length - 1;
@@ -3861,7 +4125,12 @@
                 <div class="field"><label>Página atual</label><input data-mat-idx="${i}" data-field="currentPage" type="number" min="0" value="${Number(m.currentPage) || 0}" /></div>
                 <div class="field"><label>Total de páginas</label><input data-mat-idx="${i}" data-field="totalPages" type="number" min="0" value="${Number(m.totalPages) || 0}" /></div>
               </div>
-            ` : ""}
+            ` : `
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div class="field"><label>Duração total estimada (min)</label><input data-mat-idx="${i}" data-field="estimatedMinutes" type="number" min="0" value="${Number(m.estimatedMinutes) || 0}" placeholder="Ex.: 120" /></div>
+                <div class="field"><label>Tempo por sessão (min)</label><input data-mat-idx="${i}" data-field="sessionMinutes" type="number" min="1" value="${Number(m.sessionMinutes) || Number(r.targetMin) || 30}" /></div>
+              </div>
+            `}
             <div class="field">
               <label>${m.format === "Vídeo / Aula" ? "Minuto ou aula onde parou" : m.format === "Artigo" ? "Página ou seção" : m.format === "Página Web" ? "Trecho ou tópico" : "Ponto de parada / capítulo"}</label>
               <input data-mat-idx="${i}" data-field="stopPoint" value="${esc(m.stopPoint || "")}" placeholder="Ex.: Aula 05 · 19min ou Cap. 3" />
@@ -3909,6 +4178,8 @@
         stopPoint: (m.stopPoint || "").trim(),
         currentPage: Math.max(0, Number(m.currentPage) || 0),
         totalPages: Math.max(0, Number(m.totalPages) || 0),
+        estimatedMinutes: Math.max(0, Number(m.estimatedMinutes) || 0),
+        sessionMinutes: Math.max(1, Number(m.sessionMinutes) || Number(draft.targetMin) || 30),
         completed: Boolean(m.completed)
       }));
 
@@ -4274,6 +4545,8 @@
             <button type="button" id="rte-btn-bold" class="rte-btn" onclick="applyRteCommand('bold')" title="Negrito"><strong>N</strong></button>
             <button type="button" id="rte-btn-italic" class="rte-btn" onclick="applyRteCommand('italic')" title="Itálico"><em>I</em></button>
             <button type="button" id="rte-btn-underline" class="rte-btn" onclick="applyRteCommand('underline')" title="Sublinhado"><span style="text-decoration:underline;">S</span></button>
+            <button type="button" id="rte-btn-strike" class="rte-btn" onclick="applyRteCommand('strikeThrough')" title="Tachado"><span style="text-decoration:line-through;">T</span></button>
+            <button type="button" id="rte-btn-quote" class="rte-btn" onclick="applyRteCommand('toggleBlockquote')" title="Citação em bloco">“”</button>
             <button type="button" id="rte-btn-list" class="rte-btn" onclick="applyRteCommand('insertUnorderedList')" title="Pontinhos / Marcadores">• Pontos</button>
             <button type="button" id="rte-btn-olist" class="rte-btn" onclick="applyRteCommand('insertOrderedList')" title="Lista numerada">1. Lista</button>
             <button type="button" id="rte-btn-clear" class="rte-btn" onclick="applyRteCommand('removeFormat')" title="Limpar formatação">Tx</button>
@@ -4285,7 +4558,7 @@
             oninput="syncRteEmptyState();updateRteToolbarState()"
             onkeyup="syncRteEmptyState();updateRteToolbarState()"
             onmouseup="updateRteToolbarState()"
-            data-placeholder="Escreva a citação ou anotação e use os botões acima para negrito, itálico, sublinhado, pontos, lista ou limpar..."
+            data-placeholder="Escreva a citação ou anotação e use os botões acima..."
           >${initialContentHtml}</div>
         </div>
         <div class="btn-row" style="justify-content:flex-end;">
