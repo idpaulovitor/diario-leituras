@@ -60,7 +60,7 @@
     body { padding-bottom: 84px; }
 
     .container {
-      max-width: 840px;
+      max-width: 820px;
       margin: 0 auto;
       padding: 16px 14px;
     }
@@ -204,8 +204,41 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 15px;
+      padding: 15px 16px;
       margin-bottom: 12px;
+    }
+
+    .clean-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .day-summary-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      padding-top: 11px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .day-summary-metrics {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .day-summary-metrics strong {
+      color: var(--text);
+      font-weight: 600;
     }
 
     .card-label {
@@ -221,7 +254,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin: 18px 0 8px;
+      margin: 20px 0 10px;
     }
 
     .row-between {
@@ -387,7 +420,7 @@
     /* Spotlight Card */
     .spotlight {
       border-color: var(--gold-border);
-      background: linear-gradient(165deg, rgba(212, 175, 106, 0.08) 0%, var(--surface) 58%);
+      background: var(--surface);
     }
 
     .spotlight-body {
@@ -399,12 +432,12 @@
 
     .ring-wrap {
       position: relative;
-      width: 66px;
-      height: 66px;
+      width: 64px;
+      height: 64px;
       flex-shrink: 0;
     }
 
-    .ring-wrap svg { transform: rotate(-90deg); width: 66px; height: 66px; }
+    .ring-wrap svg { transform: rotate(-90deg); width: 64px; height: 64px; }
     .ring-bg { fill: none; stroke: var(--surface-3); stroke-width: 5.5; }
     .ring-fg { fill: none; stroke: var(--gold); stroke-width: 5.5; stroke-linecap: round; transition: stroke-dashoffset 0.45s ease; }
     .ring-text {
@@ -502,7 +535,7 @@
 
     .progress-bar {
       width: 100%;
-      height: 6px;
+      height: 5px;
       background: var(--surface-3);
       border-radius: 999px;
       overflow: hidden;
@@ -525,7 +558,7 @@
 
     .timer-display {
       font-variant-numeric: tabular-nums;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 700;
       color: #f6f8fc;
       background: var(--surface-2);
@@ -537,6 +570,145 @@
     .timer-display.running {
       border-color: var(--gold-border);
       color: var(--gold);
+    }
+
+    /* Rich Text / Basic Formatting Editor */
+    .rte-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      padding: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    }
+
+    .rte-btn {
+      padding: 4px 9px;
+      font-size: 12px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .rte-btn.active {
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+      color: var(--gold);
+    }
+
+    .rte-editor {
+      min-height: 112px;
+      max-height: 240px;
+      overflow-y: auto;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--text);
+      outline: none;
+      text-align: left;
+      hyphens: auto;
+    }
+
+    .rte-editor:focus {
+      border-color: var(--gold);
+    }
+
+    .rte-editor.is-empty::before {
+      content: attr(data-placeholder);
+      color: var(--text-dim);
+      pointer-events: none;
+      display: block;
+    }
+
+    .rte-editor ul, .rte-editor ol, .note-rendered ul, .note-rendered ol {
+      padding-left: 20px;
+      margin: 4px 0;
+    }
+
+    .rte-editor li, .note-rendered li {
+      margin-bottom: 3px;
+    }
+
+    .note-rendered {
+      font-size: 13px;
+      margin-top: 8px;
+      text-align: justify;
+      hyphens: auto;
+      color: #dbe4f3;
+      line-height: 1.6;
+    }
+
+    /* Print Area */
+    #print-area { display: none; }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      body > *:not(#print-area) {
+        display: none !important;
+      }
+      #print-area {
+        display: block !important;
+        padding: 20px;
+        font-family: Georgia, "Times New Roman", serif;
+        color: #111827;
+        background: #ffffff;
+      }
+      .print-header {
+        border-bottom: 1.5px solid #d1d5db;
+        padding-bottom: 10px;
+        margin-bottom: 16px;
+      }
+      .print-header h1 {
+        font-size: 20px;
+        color: #111827;
+        margin-bottom: 4px;
+      }
+      .print-meta {
+        font-size: 11.5px;
+        color: #4b5563;
+      }
+      .print-ficha {
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        padding: 12px 14px;
+        margin-bottom: 12px;
+        page-break-inside: avoid;
+      }
+      .print-ficha-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-weight: 700;
+        font-size: 14px;
+        color: #111827;
+        margin-bottom: 4px;
+      }
+      .print-ficha-sub {
+        font-size: 11px;
+        color: #4b5563;
+        margin-bottom: 8px;
+      }
+      .print-ficha-body {
+        font-size: 13px;
+        line-height: 1.55;
+        color: #111827;
+      }
+      .print-ficha-body ul, .print-ficha-body ol {
+        padding-left: 20px;
+        margin: 4px 0;
+      }
     }
 
     /* Bottom Mobile Nav */
@@ -594,7 +766,7 @@
       border: 1px solid var(--border-strong);
       border-radius: var(--radius);
       width: 100%;
-      max-width: 490px;
+      max-width: 500px;
       max-height: 88vh;
       overflow-y: auto;
       padding: 18px;
@@ -845,6 +1017,7 @@
 </head>
 <body>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="print-area" aria-hidden="true"></div>
   <input type="file" id="import-json-input" accept=".json,application/json" style="display:none" onchange="handleImportJson(event)" />
 
   <!-- Tela de Bloqueio (PIN / Supabase Auth) -->
@@ -1134,6 +1307,13 @@
       };
     }
 
+    function normalizeNote(n) {
+      return {
+        ...n,
+        sourceId: typeof n.sourceId === "string" && n.sourceId.trim() ? n.sourceId.trim() : null
+      };
+    }
+
     const DEFAULT_STATE = {
       updatedAt: EPOCH_DATE,
       supabaseUrl: DEFAULT_SUPABASE_URL,
@@ -1187,6 +1367,7 @@
     let viewMode = "dia";
     let acervoFilterDay = "all";
     let acervoFilterAxis = "all";
+    let fichaFilterSource = "all";
     let timers = loadTimers();
     let globalTicker = null;
     let zenContext = null;
@@ -1211,6 +1392,7 @@
       const base = structuredClone(defaults);
       const rawBooks = Array.isArray(incoming.books) ? incoming.books : base.books;
       const rawRoutines = Array.isArray(incoming.routines) ? incoming.routines : base.routines;
+      const rawNotes = Array.isArray(incoming.notes) ? incoming.notes : base.notes;
       return {
         ...base,
         ...incoming,
@@ -1229,7 +1411,7 @@
         books: rawBooks.map((b, idx) => normalizeBook(b, idx)),
         routines: rawRoutines.map((r) => normalizeRoutine(r)),
         adhoc: Array.isArray(incoming.adhoc) ? incoming.adhoc : base.adhoc,
-        notes: Array.isArray(incoming.notes) ? incoming.notes : base.notes,
+        notes: rawNotes.map((n) => normalizeNote(n)),
         sessions: Array.isArray(incoming.sessions) ? incoming.sessions : base.sessions,
         updatedAt: incoming.updatedAt || base.updatedAt
       };
@@ -1871,7 +2053,7 @@
     });
 
     // =========================================================================
-    // 5. UTILITÁRIOS, FILA POR DIA, CRONÔMETRO PRECISO E CONFIRMAÇÃO
+    // 5. UTILITÁRIOS, FILA POR DIA, EDITOR BÁSICO, IMPRESSÃO E CONFIRMAÇÃO
     // =========================================================================
     function esc(str) {
       return String(str ?? "")
@@ -1892,6 +2074,210 @@
       const d = new Date(rawDate);
       if (Number.isNaN(d.getTime())) return String(rawDate);
       return d.toLocaleString("pt-BR");
+    }
+
+    function sanitizeNoteHtml(rawHtmlOrText) {
+      const input = String(rawHtmlOrText || "").trim();
+      if (!input) return "";
+
+      const hasHtmlTags = /<\/?[a-z][\s\S]*>/i.test(input);
+      const container = document.createElement("div");
+
+      if (hasHtmlTags) {
+        container.innerHTML = input;
+      } else {
+        const lines = input.split(/\r?\n/);
+        const parts = [];
+        let inUl = false;
+        let inOl = false;
+
+        function closeLists() {
+          if (inUl) { parts.push("</ul>"); inUl = false; }
+          if (inOl) { parts.push("</ol>"); inOl = false; }
+        }
+
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (/^[•*]\s+/.test(trimmed)) {
+            if (inOl) { parts.push("</ol>"); inOl = false; }
+            if (!inUl) { parts.push("<ul>"); inUl = true; }
+            parts.push(`<li>${esc(trimmed.replace(/^[•*]\s+/, ""))}</li>`);
+          } else if (/^\d+[.)]\s+/.test(trimmed)) {
+            if (inUl) { parts.push("</ul>"); inUl = false; }
+            if (!inOl) { parts.push("<ol>"); inOl = true; }
+            parts.push(`<li>${esc(trimmed.replace(/^\d+[.)]\s+/, ""))}</li>`);
+          } else {
+            closeLists();
+            if (trimmed) {
+              parts.push(`<p>${esc(trimmed)}</p>`);
+            }
+          }
+        }
+        closeLists();
+        container.innerHTML = parts.join("") || `<p>${esc(input)}</p>`;
+      }
+
+      const allowedTags = new Set(["B", "STRONG", "I", "EM", "U", "UL", "OL", "LI", "P", "BR", "DIV", "SPAN"]);
+      function cleanNode(node) {
+        if (node.nodeType === Node.TEXT_NODE) {
+          return document.createTextNode(node.textContent || "");
+        }
+        if (node.nodeType !== Node.ELEMENT_NODE) {
+          return document.createDocumentFragment();
+        }
+        const tag = node.tagName.toUpperCase();
+        const frag = document.createDocumentFragment();
+
+        if (tag === "BR") {
+          frag.appendChild(document.createElement("br"));
+          return frag;
+        }
+
+        if (allowedTags.has(tag)) {
+          let targetTag = tag;
+          if (tag === "B") targetTag = "STRONG";
+          if (tag === "I") targetTag = "EM";
+          const el = document.createElement(targetTag);
+          Array.from(node.childNodes).forEach((ch) => el.appendChild(cleanNode(ch)));
+          frag.appendChild(el);
+          return frag;
+        }
+
+        Array.from(node.childNodes).forEach((ch) => frag.appendChild(cleanNode(ch)));
+        return frag;
+      }
+
+      const out = document.createElement("div");
+      Array.from(container.childNodes).forEach((ch) => out.appendChild(cleanNode(ch)));
+      return out.innerHTML.trim();
+    }
+
+    function extractPlainTextFromHtml(htmlStr) {
+      const div = document.createElement("div");
+      div.innerHTML = sanitizeNoteHtml(htmlStr);
+      div.querySelectorAll("ul > li").forEach((li) => {
+        if (!li.textContent.trim().startsWith("•")) {
+          li.prepend(document.createTextNode("• "));
+        }
+      });
+      div.querySelectorAll("ol").forEach((ol) => {
+        Array.from(ol.children).forEach((li, idx) => {
+          if (li.tagName === "LI" && !/^\d+[.)]\s/.test(li.textContent.trim())) {
+            li.prepend(document.createTextNode(`${idx + 1}. `));
+          }
+        });
+      });
+      return (div.innerText || div.textContent || "")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+    }
+
+    function syncRteEmptyState() {
+      const editor = document.getElementById("rte-editor");
+      if (!editor) return;
+      const hasContent = Boolean(extractPlainTextFromHtml(editor.innerHTML));
+      editor.classList.toggle("is-empty", !hasContent);
+    }
+
+    function applyRteCommand(cmd) {
+      const editor = document.getElementById("rte-editor");
+      if (!editor) return;
+      editor.focus();
+      try {
+        if (cmd === "removeFormat") {
+          document.execCommand("removeFormat", false, null);
+          const sel = window.getSelection();
+          if (sel && sel.rangeCount > 0) {
+            const container = sel.getRangeAt(0).commonAncestorContainer;
+            const hostEl = container.nodeType === Node.ELEMENT_NODE ? container : container.parentElement;
+            const listItem = hostEl?.closest?.("li");
+            if (listItem) {
+              const listParent = listItem.parentElement;
+              if (listParent && (listParent.tagName === "UL" || listParent.tagName === "OL")) {
+                document.execCommand(listParent.tagName === "OL" ? "insertOrderedList" : "insertUnorderedList", false, null);
+              }
+            }
+          }
+        } else {
+          document.execCommand(cmd, false, null);
+        }
+      } catch (e) {
+        showToast("Formatação indisponível neste navegador.");
+      }
+      syncRteEmptyState();
+      updateRteToolbarState();
+    }
+
+    function updateRteToolbarState() {
+      const editor = document.getElementById("rte-editor");
+      if (!editor) return;
+      const map = {
+        bold: "rte-btn-bold",
+        italic: "rte-btn-italic",
+        underline: "rte-btn-underline",
+        insertUnorderedList: "rte-btn-list",
+        insertOrderedList: "rte-btn-olist"
+      };
+      Object.entries(map).forEach(([cmd, btnId]) => {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+        let active = false;
+        try {
+          active = Boolean(document.queryCommandState(cmd));
+        } catch (e) {
+          active = false;
+        }
+        btn.classList.toggle("active", active);
+      });
+    }
+
+    function printFichasList(notesToPrint, subtitleText = "Caderno de Fichamento") {
+      const printArea = document.getElementById("print-area");
+      if (!printArea) return;
+      const items = Array.isArray(notesToPrint) ? notesToPrint : [];
+      printArea.innerHTML = `
+        <div class="print-header">
+          <h1>Diário de Leituras Psicanalíticas · ${esc(subtitleText)}</h1>
+          <div class="print-meta">Emitido em ${new Date().toLocaleString("pt-BR")} · ${items.length} ${items.length === 1 ? "ficha" : "fichas"}</div>
+        </div>
+        ${items.map((rawN) => {
+          const n = normalizeNote(rawN);
+          const safeHtml = sanitizeNoteHtml(n.content || "");
+          return `
+            <div class="print-ficha">
+              <div class="print-ficha-top">
+                <span>${esc(n.title || "Sem título")}</span>
+                <span>${esc(n.page || n.date || "")}</span>
+              </div>
+              <div class="print-ficha-sub">Data: ${esc(n.date || "")}</div>
+              <div class="print-ficha-body">${safeHtml}</div>
+            </div>
+          `;
+        }).join("") || "<p>Nenhuma ficha selecionada para impressão.</p>"}
+      `;
+      window.print();
+    }
+
+    function printSingleNote(noteId) {
+      const n = state.notes.find((x) => x.id === noteId);
+      if (!n) return;
+      printFichasList([n], n.title || "Ficha de Leitura");
+    }
+
+    function printFilteredFichas() {
+      const q = String(window._fichaQuery || "").toLowerCase();
+      const filtered = state.notes.filter((rawN) => {
+        const n = normalizeNote(rawN);
+        const matchSource = fichaFilterSource === "all"
+          || (fichaFilterSource === "__free__" && !n.sourceId)
+          || (n.sourceId === fichaFilterSource);
+        if (!matchSource) return false;
+        const plain = extractPlainTextFromHtml(n.content || "").toLowerCase();
+        return (n.title || "").toLowerCase().includes(q)
+          || plain.includes(q)
+          || (n.page || "").toLowerCase().includes(q);
+      });
+      printFichasList(filtered, "Fichamento & Citações");
     }
 
     function getAllAvailableAxes() {
@@ -2454,6 +2840,7 @@
       const totalTargetMin = state.routines.reduce((acc, r) => acc + (Number(r.targetMin) || 0), 0);
       const totalStudiedMin = state.routines.reduce((acc, r) => acc + getRoutineMinutesToday(r.id), 0);
       const pagesToday = getPagesReadToday();
+      const dayScheduledCount = activeBooks.filter((b) => bookHasDay(b, selectedDay)).length;
 
       const daysBar = DAYS.map((d) => {
         const count = activeBooks.filter((b) => bookHasDay(b, d.key)).length;
@@ -2472,17 +2859,15 @@
         const pct = Math.min(100, Math.round((spotlightBook.currentPage / Math.max(1, spotlightBook.totalPages)) * 100));
         const circ = 2 * Math.PI * 27;
         const offset = circ - (pct / 100) * circ;
-        const remPages = Math.max(0, spotlightBook.totalPages - spotlightBook.currentPage);
-        const remSessions = Math.ceil(remPages / Math.max(1, spotlightBook.dailyGoal || 10));
         const elapsed = getElapsedSeconds(spotlightBook.id);
         const isRunning = Boolean(timers[spotlightBook.id]?.running);
         const pubText = spotlightBook.publisher ? ` · ${esc(spotlightBook.publisher)}` : "";
         const daysBadge = formatBookDaysLabel(spotlightBook, true);
 
         spotlightHtml = `
-          <section class="card spotlight">
+          <section class="clean-card spotlight">
             <div class="row-between">
-              <span class="card-label" style="color:var(--gold);">Titular do Dia · ${dayObj.name}</span>
+              <span class="card-label" style="color:var(--gold);margin:0;">Leitura Titular · ${dayObj.short}</span>
               <div style="display:flex;gap:5px;align-items:center;">
                 <span class="badge">${esc(daysBadge)}</span>
                 <span class="badge gold">${esc(spotlightBook.axis || "Psicanálise")}</span>
@@ -2498,45 +2883,42 @@
               </div>
               <div style="flex:1;min-width:0;">
                 <div class="book-title">${esc(spotlightBook.title)}</div>
-                <div class="book-author">${esc(spotlightBook.author)}${pubText} · Pág. ${spotlightBook.currentPage} de ${spotlightBook.totalPages}</div>
-                <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">
-                  Meta diária: ${spotlightBook.dailyGoal} págs · ~${remSessions} sessões restantes
-                </div>
+                <div class="book-author">${esc(spotlightBook.author)}${pubText} · Pág. ${spotlightBook.currentPage}/${spotlightBook.totalPages}</div>
+                <div style="font-size:11.5px;color:var(--text-dim);margin-top:2px;">Meta diária: +${spotlightBook.dailyGoal} págs</div>
               </div>
             </div>
-            ${spotlightBook.lastNote ? `<div class="bookmark-callout"><strong style="color:var(--gold);">Continuar de onde parei:</strong> ${esc(spotlightBook.lastNote)}</div>` : ""}
+            ${spotlightBook.lastNote ? `<div class="bookmark-callout">${esc(spotlightBook.lastNote)}</div>` : ""}
             <div class="btn-row">
-              <button class="gold" onclick="toggleTimer('${spotlightBook.id}')">
+              <button class="gold sm" onclick="toggleTimer('${spotlightBook.id}')">
                 ${isRunning ? "Pausar" : "Iniciar"} (<span id="timer-${spotlightBook.id}">${formatTime(elapsed)}</span>)
               </button>
               ${elapsed > 0 ? `<button class="xs ghost" title="Zerar cronômetro" onclick="resetTimer('${spotlightBook.id}')">↺</button>` : ""}
-              <button onclick="openZen('${spotlightBook.id}')">Modo Foco</button>
+              <button class="sm" onclick="openZen('${spotlightBook.id}')">Modo Foco</button>
               ${isSafeUrl(spotlightBook.url) ? `<a class="btn-link gold sm" href="${esc(spotlightBook.url.trim())}" target="_blank" rel="noopener noreferrer">Abrir ↗</a>` : ""}
               <button class="xs" title="Avançar +1 página" onclick="quickIncrementPage('${spotlightBook.id}', 1)">+1 pág</button>
-              <button class="solid" onclick="openLogBookModal('${spotlightBook.id}')">Registrar Páginas</button>
+              <button class="solid sm" onclick="openLogBookModal('${spotlightBook.id}')">Registrar</button>
             </div>
           </section>
         `;
       } else {
         spotlightHtml = `
-          <section class="card">
+          <section class="clean-card">
             <div class="card-label">${dayObj.name}</div>
-            <p class="book-author">Nenhuma obra vinculada a este dia. Adicione um livro, agende da lista futura ou alterne para Semanal.</p>
+            <p class="book-author">Nenhuma obra vinculada a este dia. Adicione um livro ou alterne para Semanal.</p>
           </section>
         `;
       }
 
       const queuedBooksHtml = queuedBooks.length ? `
         <div class="section-header">
-          <span class="card-label" style="margin:0;">Na espera · ${dayObj.short} (${queuedBooks.length})</span>
+          <span class="card-label" style="margin:0;">Na espera (${queuedBooks.length})</span>
         </div>
         ${queuedBooks.map((b, idx) => {
           const pct = Math.min(100, Math.round((b.currentPage / Math.max(1, b.totalPages)) * 100));
-          const pubText = b.publisher ? ` · ${esc(b.publisher)}` : "";
           return `
-            <div class="card">
+            <div class="clean-card">
               <div class="row-between">
-                <span class="badge">Na espera · #${idx + 1}</span>
+                <span class="badge">#${idx + 1}</span>
                 <div style="display:flex;gap:5px;">
                   <button class="xs gold" onclick="promoteQueueBook('${b.id}')">↑ Priorizar</button>
                   <button class="xs primary" onclick="setSpotlightForDay(${selectedDay}, '${b.id}', true)">Focar</button>
@@ -2544,7 +2926,7 @@
               </div>
               <div style="margin-top:7px;">
                 <div class="book-title" style="font-size:15px;">${esc(b.title)}</div>
-                <div class="book-author">${esc(b.author)}${pubText} · Pág. ${b.currentPage}/${b.totalPages} (${pct}%)</div>
+                <div class="book-author">${esc(b.author)} · Pág. ${b.currentPage}/${b.totalPages} (${pct}%)</div>
               </div>
               <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
               <div class="btn-row">
@@ -2558,13 +2940,12 @@
       const weeklyExtraHtml = viewMode === "semana" ? activeBooks.slice(1).map((b) => {
         const pct = Math.min(100, Math.round((b.currentPage / Math.max(1, b.totalPages)) * 100));
         const dName = formatBookDaysLabel(b, true);
-        const pubText = b.publisher ? ` · ${esc(b.publisher)}` : "";
         return `
-          <div class="card">
+          <div class="clean-card">
             <div class="row-between">
               <div style="min-width:0;flex:1;">
                 <div class="book-title" style="font-size:15px;">${esc(b.title)}</div>
-                <div class="book-author">${esc(b.author)}${pubText} · ${esc(dName)} · Pág. ${b.currentPage}/${b.totalPages} (${pct}%)</div>
+                <div class="book-author">${esc(b.author)} · ${esc(dName)} · Pág. ${b.currentPage}/${b.totalPages} (${pct}%)</div>
               </div>
               <button class="sm gold" onclick="openLogBookModal('${b.id}')">+ Páginas</button>
             </div>
@@ -2590,31 +2971,19 @@
                 ${m.completed ? "✓ " : ""}${esc(m.format)}: ${esc(m.title || "Material")}
               </button>
             `).join("")}
-            ${activeMat ? `
-              <button type="button" class="xs ${activeMat.completed ? "green" : ""}" onclick="toggleRoutineMaterialCompleted('${r.id}', ${r.activeMaterialIndex})">
-                ${activeMat.completed ? "✓ Concluído" : "✓ Concluir"}
-              </button>
-            ` : ""}
           </div>
         ` : "";
 
-        const bookProgressHtml = activeMat?.format === "Livro" && Number(activeMat.totalPages) > 0
-          ? `<div class="progress-bar" style="margin:6px 0 2px;"><div class="progress-fill blue" style="width:${Math.min(100, Math.round(((Number(activeMat.currentPage) || 0) / Number(activeMat.totalPages)) * 100))}%"></div></div>`
-          : "";
-
         return `
-          <div class="card routine-card ${isDone ? "done-today" : ""}">
+          <div class="clean-card routine-card ${isDone ? "done-today" : ""}">
             <div class="row-between">
               <div style="flex:1;min-width:0;">
-                <div class="card-label">Formação · Hoje: ${studiedToday}/${r.targetMin} min ${isDone ? "✓" : ""}</div>
+                <div class="card-label" style="margin-bottom:2px;">${studiedToday}/${r.targetMin} min hoje ${isDone ? "✓" : ""}</div>
                 <div class="book-title" style="font-size:15px;">${esc(r.name)}</div>
                 <div class="book-author">
-                  <span class="badge ${activeMat?.completed ? "green" : ""}" style="margin-right:4px;">${esc(activeMat?.format || "Material")}${activeMat?.completed ? " · Concluído" : ""}</span>
                   ${esc(activeMat?.title || r.lastMaterial || "Material de estudo")}
                   ${stopSummary ? ` · <strong style="color:var(--text);">${esc(stopSummary)}</strong>` : ""}
                 </div>
-                ${bookProgressHtml}
-                ${r.description ? `<div class="routine-desc">${esc(r.description)}</div>` : ""}
               </div>
               <div style="display:flex;align-items:center;gap:5px;">
                 <div class="timer-display ${isRunning ? "running" : ""}" id="timer-${r.id}">${formatTime(elapsed)}</div>
@@ -2628,14 +2997,14 @@
               ${elapsed > 0 ? `<button class="xs ghost" title="Zerar cronômetro" onclick="resetTimer('${r.id}')">↺</button>` : ""}
               <button class="sm" onclick="openZen('${r.id}')">Modo Foco</button>
               ${isSafeUrl(activeMat?.url) ? `<a class="btn-link gold sm" href="${esc(activeMat.url.trim())}" target="_blank" rel="noopener noreferrer">Abrir ↗</a>` : ""}
-              <button class="success sm" onclick="openLogRoutineModal('${r.id}')">Registrar Estudo</button>
+              <button class="success sm" onclick="openLogRoutineModal('${r.id}')">Registrar</button>
             </div>
           </div>
         `;
       }).join("");
 
       const adhocHtml = state.adhoc.map((a) => `
-        <div class="card">
+        <div class="clean-card">
           <div class="row-between">
             <div style="flex:1;min-width:0;">
               <span class="badge">${esc(a.type)}</span>
@@ -2648,10 +3017,9 @@
       `).join("");
 
       return `
-        <section class="card">
+        <section class="clean-card">
           <div class="row-between">
             <div>
-              <div class="card-label">Dia Selecionado</div>
               <h2 style="font-family:var(--font-serif);font-size:18px;">${dayObj.name}${selectedDay === todayIdx ? " · Hoje" : ""}</h2>
             </div>
             <div style="display:flex;gap:5px;">
@@ -2663,14 +3031,16 @@
 
           <div class="days-strip">${daysBar}</div>
 
-          <div class="row-between" style="margin-top:12px;">
+          <div class="day-summary-strip">
+            <div class="day-summary-metrics">
+              <span>Leituras em ${dayObj.short}: <strong>${dayScheduledCount}</strong></span>
+              <span>Hoje: <strong>${pagesToday}</strong> págs</span>
+              <span>Formação: <strong>${totalStudiedMin}/${totalTargetMin}</strong> min</span>
+            </div>
             <div style="display:flex;gap:7px;flex-wrap:wrap;">
-              <button class="sm gold" onclick="openBookForm()">+ Adicionar Livro</button>
+              <button class="sm gold" onclick="openBookForm()">+ Livro</button>
               <button class="sm" onclick="openAdhocForm()">+ Rotina Avulsa</button>
             </div>
-            <span class="badge ${totalStudiedMin >= totalTargetMin && totalTargetMin > 0 ? "green" : ""}">
-              Hoje: ${pagesToday} págs · ${totalStudiedMin}/${totalTargetMin} min
-            </span>
           </div>
         </section>
 
@@ -2679,7 +3049,7 @@
         ${weeklyExtraHtml}
 
         <div class="section-header">
-          <span class="card-label" style="margin:0;">Formação Continuada (${totalStudiedMin}/${totalTargetMin} min)</span>
+          <span class="card-label" style="margin:0;">Formação Continuada</span>
           <button class="xs ghost" onclick="openRoutineForm()">+ Frente</button>
         </div>
         ${routinesHtml}
@@ -2772,27 +3142,51 @@
       `;
     }
 
+    function getNoteSourceLabel(note) {
+      const norm = normalizeNote(note);
+      if (norm.sourceId) {
+        const bk = state.books.find((b) => b.id === norm.sourceId);
+        if (bk) return bk.title;
+        const rt = state.routines.find((r) => r.id === norm.sourceId);
+        if (rt) return rt.name;
+      }
+      return (norm.title || "").split(" · ")[0].trim() || "Livre";
+    }
+
     function getFilteredNotesHtml(queryStr = "") {
       const q = String(queryStr || "").toLowerCase();
-      const filtered = state.notes.filter((n) =>
-        (n.title || "").toLowerCase().includes(q) ||
-        (n.content || "").toLowerCase().includes(q) ||
-        (n.page || "").toLowerCase().includes(q)
-      );
-      return filtered.map((n) => `
-        <div class="card">
-          <div class="row-between">
-            <strong style="font-family:var(--font-serif);font-size:14.5px;color:var(--gold);">${esc(n.title)}</strong>
-            <span class="badge">${n.page ? esc(n.page) : esc(formatSafeDateTime(n.date))}</span>
+      const filtered = state.notes.filter((rawN) => {
+        const n = normalizeNote(rawN);
+        const matchSource = fichaFilterSource === "all"
+          || (fichaFilterSource === "__free__" && !n.sourceId)
+          || (n.sourceId === fichaFilterSource);
+        if (!matchSource) return false;
+        const plain = extractPlainTextFromHtml(n.content || "").toLowerCase();
+        return (n.title || "").toLowerCase().includes(q)
+          || plain.includes(q)
+          || (n.page || "").toLowerCase().includes(q);
+      });
+      return filtered.map((rawN) => {
+        const n = normalizeNote(rawN);
+        const safeHtml = sanitizeNoteHtml(n.content || "");
+        const linkedLabel = n.sourceId ? getNoteSourceLabel(n) : "";
+        return `
+          <div class="card">
+            <div class="row-between">
+              <strong style="font-family:var(--font-serif);font-size:14.5px;color:var(--gold);">${esc(n.title)}</strong>
+              <span class="badge">${n.page ? esc(n.page) : esc(formatSafeDateTime(n.date))}</span>
+            </div>
+            ${linkedLabel ? `<div style="margin-top:5px;"><span class="badge">Vínculo: ${esc(linkedLabel)}</span></div>` : ""}
+            <div class="note-rendered">${safeHtml}</div>
+            <div class="btn-row">
+              <button class="xs" onclick="copyNoteText('${n.id}')">Copiar citação</button>
+              <button class="xs" onclick="printSingleNote('${n.id}')">Imprimir</button>
+              <button class="xs" onclick="openNoteForm('${n.id}')">Editar</button>
+              <button class="xs danger" onclick="deleteNote('${n.id}')">Excluir</button>
+            </div>
           </div>
-          <p style="font-size:13px;margin-top:8px;text-align:justify;hyphens:auto;color:#dbe4f3;white-space:pre-line;">${esc(n.content)}</p>
-          <div class="btn-row">
-            <button class="xs" onclick="copyNoteText('${n.id}')">Copiar citação</button>
-            <button class="xs" onclick="openNoteForm('${n.id}')">Editar</button>
-            <button class="xs danger" onclick="deleteNote('${n.id}')">Excluir</button>
-          </div>
-        </div>
-      `).join("") || `<div class="card"><p class="book-author">Nenhuma ficha registrada ainda. Suas anotações de leitura aparecem aqui automaticamente.</p></div>`;
+        `;
+      }).join("") || `<div class="card"><p class="book-author">Nenhuma ficha encontrada com este filtro.</p></div>`;
     }
 
     function onFichaSearchInput(val) {
@@ -2807,13 +3201,40 @@
 
     function renderFichamento() {
       const q = window._fichaQuery || "";
+      const sourceOptions = [];
+      state.books.forEach((b) => {
+        const count = state.notes.filter((n) => normalizeNote(n).sourceId === b.id).length;
+        if (count > 0 || !b.completed) {
+          sourceOptions.push({ id: b.id, label: `Livro · ${b.title} (${count})` });
+        }
+      });
+      state.routines.forEach((rawR) => {
+        const r = normalizeRoutine(rawR);
+        const count = state.notes.filter((n) => normalizeNote(n).sourceId === r.id).length;
+        if (count > 0) {
+          sourceOptions.push({ id: r.id, label: `Formação · ${r.name} (${count})` });
+        }
+      });
+      const freeCount = state.notes.filter((n) => !normalizeNote(n).sourceId).length;
+
       return `
         <div class="row-between" style="margin-bottom:12px;">
           <div>
             <div class="card-label">Caderno Teórico</div>
             <h2 style="font-family:var(--font-serif);font-size:18px;">Fichamento &amp; Citações (${state.notes.length})</h2>
           </div>
-          <button class="solid sm" onclick="openNoteForm()">+ Nova Ficha</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="sm" onclick="printFilteredFichas()">Imprimir</button>
+            <button class="solid sm" onclick="openNoteForm()">+ Nova Ficha</button>
+          </div>
+        </div>
+        <div class="filter-select-row" style="margin-bottom:8px;">
+          <select aria-label="Filtrar fichas por obra ou frente" onchange="fichaFilterSource=this.value;render()">
+            <option value="all" ${fichaFilterSource === "all" ? "selected" : ""}>Vínculo: Todas as fichas (${state.notes.length})</option>
+            ${sourceOptions.map((o) => `<option value="${esc(o.id)}" ${fichaFilterSource === o.id ? "selected" : ""}>${esc(o.label)}</option>`).join("")}
+            <option value="__free__" ${fichaFilterSource === "__free__" ? "selected" : ""}>Sem vínculo / Livre (${freeCount})</option>
+          </select>
+          ${fichaFilterSource !== "all" ? `<button class="xs" onclick="fichaFilterSource='all';render()">Limpar</button>` : ""}
         </div>
         <div class="field">
           <input id="ficha-search-input" type="search" placeholder="Pesquisar por autor, conceito, obra ou página..." value="${esc(q)}" oninput="onFichaSearchInput(this.value)" />
@@ -3159,13 +3580,14 @@
       });
 
       if (note) {
-        state.notes.unshift({
+        state.notes.unshift(normalizeNote({
           id: "nt-" + Date.now(),
+          sourceId: b.id,
           title: b.title,
           page: String(b.currentPage),
-          content: note,
+          content: sanitizeNoteHtml(note),
           date: new Date().toLocaleDateString("pt-BR")
-        });
+        }));
       }
 
       saveState();
@@ -3274,13 +3696,14 @@
       });
 
       if (note) {
-        state.notes.unshift({
+        state.notes.unshift(normalizeNote({
           id: "nt-" + Date.now(),
+          sourceId: r.id,
           title: `${r.name} · ${title}`,
           page: detailLabel,
-          content: note,
+          content: sanitizeNoteHtml(note),
           date: new Date().toLocaleDateString("pt-BR")
-        });
+        }));
       }
 
       saveState();
@@ -3762,39 +4185,152 @@
       showToast("Concluído!");
     }
 
+    function onNoteSourceSelectChange(val) {
+      const titleInput = document.getElementById("nt-title");
+      const pageInput = document.getElementById("nt-page");
+      if (!titleInput) return;
+      if (val && val !== "__custom__") {
+        titleInput.value = val;
+        const matchedBook = state.books.find((b) => b.id === val || b.title === val);
+        const matchedRoutine = !matchedBook ? state.routines.find((r) => r.id === val || r.name === val) : null;
+        if (matchedBook) {
+          titleInput.value = matchedBook.title;
+          if (pageInput && !pageInput.value.trim() && matchedBook.currentPage > 0) {
+            pageInput.value = `Pág. ${matchedBook.currentPage}`;
+          }
+        } else if (matchedRoutine) {
+          titleInput.value = matchedRoutine.name;
+        }
+      }
+    }
+
     function openNoteForm(noteId = null) {
-      const n = noteId ? state.notes.find((x) => x.id === noteId) : null;
+      const rawN = noteId ? state.notes.find((x) => x.id === noteId) : null;
+      const n = rawN ? normalizeNote(rawN) : null;
+      const todayBooks = getDayQueueBooks(new Date().getDay());
+      const todayBookIds = new Set(todayBooks.map((b) => b.id));
+      const activeBooks = state.books.filter((b) => !b.completed);
+      const completedBooks = state.books.filter((b) => b.completed);
+
+      const options = [];
+      todayBooks.forEach((b) => {
+        options.push({
+          id: b.id,
+          value: b.title,
+          label: `Na leitura hoje · ${b.title} (Pág. ${b.currentPage}/${b.totalPages})`
+        });
+      });
+      activeBooks.filter((b) => !todayBookIds.has(b.id)).forEach((b) => {
+        options.push({
+          id: b.id,
+          value: b.title,
+          label: `No acervo · ${b.title} (${b.author})`
+        });
+      });
+      state.routines.forEach((rawR) => {
+        const r = normalizeRoutine(rawR);
+        options.push({
+          id: r.id,
+          value: r.name,
+          label: `Formação · ${r.name}`
+        });
+      });
+      completedBooks.forEach((b) => {
+        options.push({
+          id: b.id,
+          value: b.title,
+          label: `Concluído · ${b.title}`
+        });
+      });
+
+      const defaultSelectedBook = !n ? (todayBooks[0] || activeBooks[0] || null) : null;
+      const initialTitle = n ? (n.title || "") : (defaultSelectedBook ? defaultSelectedBook.title : "");
+      const initialSourceId = n ? n.sourceId : (defaultSelectedBook ? defaultSelectedBook.id : null);
+      const matchedOpt = initialSourceId
+        ? options.find((o) => o.id === initialSourceId)
+        : options.find((o) => o.value === initialTitle);
+      const initialContentHtml = n ? sanitizeNoteHtml(n.content || "") : "";
+
       document.getElementById("modal-main-body").innerHTML = `
         <div class="card-label" style="color:var(--gold);">${n ? "Editar Fichamento" : "Novo Fichamento"}</div>
-        <div class="field"><label>Obra / Conceito</label><input id="nt-title" value="${n ? esc(n.title) : ""}" /></div>
-        <div class="field"><label>Página ou Referência</label><input id="nt-page" value="${n ? esc(n.page || "") : ""}" /></div>
-        <div class="field"><label>Texto / Citação</label><textarea id="nt-content">${n ? esc(n.content) : ""}</textarea></div>
+        <div class="field">
+          <label>Selecionar do Acervo / Leitura em Andamento</label>
+          <select id="nt-source-select" onchange="onNoteSourceSelectChange(this.value)">
+            <option value="__custom__" ${!matchedOpt ? "selected" : ""}>Personalizado / Conceito livre</option>
+            ${options.map((o) => `<option value="${esc(o.id)}" ${matchedOpt && matchedOpt.id === o.id ? "selected" : ""}>${esc(o.label)}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field">
+          <label>Obra / Conceito (selecionável ou editável)</label>
+          <input id="nt-title" value="${esc(initialTitle)}" placeholder="Ex.: A Interpretação dos Sonhos · Realização de desejo" />
+        </div>
+        <div class="field">
+          <label>Página ou Referência</label>
+          <input id="nt-page" value="${n ? esc(n.page || "") : ""}" placeholder="Ex.: Pág. 142 · Cap. 7" />
+        </div>
+        <div class="field">
+          <label>Texto / Citação</label>
+          <div class="rte-toolbar" role="toolbar" aria-label="Formatação básica do texto">
+            <button type="button" id="rte-btn-bold" class="rte-btn" onclick="applyRteCommand('bold')" title="Negrito"><strong>N</strong></button>
+            <button type="button" id="rte-btn-italic" class="rte-btn" onclick="applyRteCommand('italic')" title="Itálico"><em>I</em></button>
+            <button type="button" id="rte-btn-underline" class="rte-btn" onclick="applyRteCommand('underline')" title="Sublinhado"><span style="text-decoration:underline;">S</span></button>
+            <button type="button" id="rte-btn-list" class="rte-btn" onclick="applyRteCommand('insertUnorderedList')" title="Pontinhos / Marcadores">• Pontos</button>
+            <button type="button" id="rte-btn-olist" class="rte-btn" onclick="applyRteCommand('insertOrderedList')" title="Lista numerada">1. Lista</button>
+            <button type="button" id="rte-btn-clear" class="rte-btn" onclick="applyRteCommand('removeFormat')" title="Limpar formatação">Tx</button>
+          </div>
+          <div
+            id="rte-editor"
+            class="rte-editor"
+            contenteditable="true"
+            oninput="syncRteEmptyState();updateRteToolbarState()"
+            onkeyup="syncRteEmptyState();updateRteToolbarState()"
+            onmouseup="updateRteToolbarState()"
+            data-placeholder="Escreva a citação ou anotação e use os botões acima para negrito, itálico, sublinhado, pontos, lista ou limpar..."
+          >${initialContentHtml}</div>
+        </div>
         <div class="btn-row" style="justify-content:flex-end;">
           <button onclick="closeModal('modal-main')">Cancelar</button>
           <button class="solid" onclick="saveNote('${n ? n.id : ""}')">Salvar Ficha</button>
         </div>
       `;
       document.getElementById("modal-main").classList.add("open");
+      syncRteEmptyState();
+      updateRteToolbarState();
     }
 
     function saveNote(noteId = "") {
       const title = document.getElementById("nt-title").value.trim();
-      const content = document.getElementById("nt-content").value.trim();
-      if (!title || !content) return showToast("Preencha o título e o conteúdo.");
+      const sourceSelVal = document.getElementById("nt-source-select")?.value || "__custom__";
+      const selectedSourceId = sourceSelVal !== "__custom__" ? sourceSelVal : null;
+      const editorEl = document.getElementById("rte-editor");
+      const rawHtml = editorEl ? editorEl.innerHTML : "";
+      const plainText = extractPlainTextFromHtml(rawHtml);
+      const safeHtml = plainText ? sanitizeNoteHtml(rawHtml) : "";
+
+      if (!title || !plainText) return showToast("Informe a obra/conceito e o texto da ficha.");
       const page = document.getElementById("nt-page").value.trim();
+
       if (noteId) {
         const idx = state.notes.findIndex((x) => x.id === noteId);
         if (idx >= 0) {
-          state.notes[idx] = { ...state.notes[idx], title, page, content };
+          const prevNote = normalizeNote(state.notes[idx]);
+          state.notes[idx] = normalizeNote({
+            ...prevNote,
+            sourceId: selectedSourceId !== null ? selectedSourceId : prevNote.sourceId,
+            title,
+            page,
+            content: safeHtml
+          });
         }
       } else {
-        state.notes.unshift({
+        state.notes.unshift(normalizeNote({
           id: "nt-" + Date.now(),
+          sourceId: selectedSourceId,
           title,
           page,
-          content,
+          content: safeHtml,
           date: new Date().toLocaleDateString("pt-BR")
-        });
+        }));
       }
       saveState();
       closeModal("modal-main");
@@ -3805,7 +4341,8 @@
     function copyNoteText(id) {
       const n = state.notes.find((x) => x.id === id);
       if (!n) return;
-      const text = `"${n.content}" - ${n.title}${n.page ? ` (${n.page})` : ""}`;
+      const plain = extractPlainTextFromHtml(n.content || "");
+      const text = `"${plain}" - ${n.title}${n.page ? ` (${n.page})` : ""}`;
       navigator.clipboard?.writeText(text).then(() => showToast("Citação copiada!"));
     }
 
